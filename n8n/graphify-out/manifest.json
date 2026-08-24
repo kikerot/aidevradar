@@ -1,0 +1,20 @@
+{
+  "ai-radar-github-collector.json": {
+    "mtime": 1787510999.310997,
+    "seen": 1787511018.6818204,
+    "ast_hash": "7f2093f03895683c8bc52bf70200417f",
+    "semantic_hash": ""
+  },
+  "start.ps1": {
+    "mtime": 1787510815.7477713,
+    "seen": 1787511018.6818204,
+    "ast_hash": "8b70998eb72ae4dcaff6197b370183f8",
+    "semantic_hash": ""
+  },
+  "docker-compose.yml": {
+    "mtime": 1787510812.4844365,
+    "seen": 1787511018.6818204,
+    "ast_hash": "01b9118451b197834bd6453b8e61f680",
+    "semantic_hash": ""
+  }
+}

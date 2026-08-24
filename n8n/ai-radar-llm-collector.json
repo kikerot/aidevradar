@@ -1,0 +1,426 @@
+{
+  "id": "aiRadarLlmCollector",
+  "name": "AI Radar — LLM Collector",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Radar — LLM Collector\n\nOpenRouter `/api/v1/models?output_modalities=all` (catálogo público).\n\nSchedule: 07:15 Europe/Madrid.\nGitHub 07:00 · Skills 07:05 · MCP 07:10 · LLMs 07:15.\n\n`first_seen` **no se envía**: lo pone Postgres en el INSERT.\n`last_seen` sí, en cada ejecución.\n\nPrecios: `pricing.prompt/completion` × 1_000_000 → USD / 1M tokens.\n`weekly_rank`: segunda llamada `sort=top-weekly`.\n\n**API key (opcional):** el listado funciona sin auth. Si quieres identificar las peticiones o evitas rate limit, crea Header Auth **OpenRouter API**:\n- Name: `Authorization`\n- Value: `Bearer TU_OPENROUTER_API_KEY`\n\nY enlázala en los dos nodos OpenRouter. No pongas la key en este JSON.\n\nSin analista LLM. El score vive en la vista `llm_trending`.",
+        "height": 520,
+        "width": 400,
+        "color": 4
+      },
+      "id": "note-setup",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-460, 60]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 200]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 420]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/models",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "sort",
+              "value": "top-weekly"
+            },
+            {
+              "name": "output_modalities",
+              "value": "all"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "openrouter-top-weekly",
+      "name": "OpenRouter Top Weekly",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://openrouter.ai/api/v1/models",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "output_modalities",
+              "value": "all"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "openrouter-models",
+      "name": "OpenRouter Models",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [560, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "split-items",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [840, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f-type",
+              "name": "type",
+              "value": "llm",
+              "type": "string"
+            },
+            {
+              "id": "f-source",
+              "name": "source",
+              "value": "openrouter",
+              "type": "string"
+            },
+            {
+              "id": "f-external",
+              "name": "external_id",
+              "value": "={{ $json.canonical_slug || $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f-slug",
+              "name": "canonical_slug",
+              "value": "={{ $json.canonical_slug || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-name",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f-provider",
+              "name": "provider",
+              "value": "={{ String($json.id || '').split('/')[0] || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-desc",
+              "name": "description",
+              "value": "={{ $json.description || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-url",
+              "name": "url",
+              "value": "={{ $json.id ? ('https://openrouter.ai/' + $json.id) : null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-context",
+              "name": "context_length",
+              "value": "={{ $json.context_length ?? null }}",
+              "type": "number"
+            },
+            {
+              "id": "f-created",
+              "name": "model_created_at",
+              "value": "={{ $json.created ? DateTime.fromSeconds($json.created).toISO() : null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-in-mod",
+              "name": "input_modalities",
+              "value": "={{ $json.architecture?.input_modalities || null }}",
+              "type": "array"
+            },
+            {
+              "id": "f-out-mod",
+              "name": "output_modalities",
+              "value": "={{ $json.architecture?.output_modalities || null }}",
+              "type": "array"
+            },
+            {
+              "id": "f-params",
+              "name": "supported_parameters",
+              "value": "={{ $json.supported_parameters || null }}",
+              "type": "array"
+            },
+            {
+              "id": "f-cutoff",
+              "name": "knowledge_cutoff",
+              "value": "={{ $json.knowledge_cutoff == null ? null : String($json.knowledge_cutoff) }}",
+              "type": "string"
+            },
+            {
+              "id": "f-price-in",
+              "name": "price_input",
+              "value": "={{ (() => { const n = Number($json.pricing?.prompt || 0); return Number.isFinite(n) && n >= 0 ? Number((n * 1000000).toFixed(8)) : null; })() }}",
+              "type": "number"
+            },
+            {
+              "id": "f-price-out",
+              "name": "price_output",
+              "value": "={{ (() => { const n = Number($json.pricing?.completion || 0); return Number.isFinite(n) && n >= 0 ? Number((n * 1000000).toFixed(8)) : null; })() }}",
+              "type": "number"
+            },
+            {
+              "id": "f-free",
+              "name": "is_free",
+              "value": "={{ String($json.id || '').endsWith(':free') || (Number($json.pricing?.prompt || 0) === 0 && Number($json.pricing?.completion || 0) === 0 && Number($json.pricing?.request || 0) === 0) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f-deprecated",
+              "name": "is_deprecated",
+              "value": "={{ Boolean($json.deprecated) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f-tools",
+              "name": "supports_tools",
+              "value": "={{ ($json.supported_parameters || []).includes('tools') }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f-reasoning",
+              "name": "supports_reasoning",
+              "value": "={{ ($json.supported_parameters || []).includes('reasoning') }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f-structured",
+              "name": "supports_structured_outputs",
+              "value": "={{ ($json.supported_parameters || []).includes('structured_outputs') }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f-rank",
+              "name": "weekly_rank",
+              "value": "={{ (() => { const list = $('OpenRouter Top Weekly').first().json.data || []; const id = $json.id; const idx = list.findIndex((m) => m.id === id); return idx === -1 ? null : idx + 1; })() }}",
+              "type": "number"
+            },
+            {
+              "id": "f-raw",
+              "name": "raw_data",
+              "value": "={{ $json }}",
+              "type": "object"
+            },
+            {
+              "id": "f-last-seen",
+              "name": "last_seen",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "normalize",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_items?on_conflict=source,external_id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $json.name, type: $json.type, source: $json.source, url: $json.url, external_id: $json.external_id, canonical_slug: $json.canonical_slug, description: $json.description, provider: $json.provider, context_length: $json.context_length, model_created_at: $json.model_created_at, input_modalities: $json.input_modalities, output_modalities: $json.output_modalities, supported_parameters: $json.supported_parameters, knowledge_cutoff: $json.knowledge_cutoff, price_input: $json.price_input, price_output: $json.price_output, is_free: $json.is_free, is_deprecated: $json.is_deprecated, supports_tools: $json.supports_tools, supports_reasoning: $json.supports_reasoning, supports_structured_outputs: $json.supports_structured_outputs, raw_data: $json.raw_data, last_seen: $json.last_seen }) }}",
+        "options": {}
+      },
+      "id": "upsert-items",
+      "name": "Upsert radar_items",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1400, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m-item",
+              "name": "item_id",
+              "value": "={{ Array.isArray($json) ? $json[0].id : $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "m-date",
+              "name": "metric_date",
+              "value": "={{ $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "m-price-in",
+              "name": "price_input_per_million",
+              "value": "={{ $('Normalize').item.json.price_input }}",
+              "type": "number"
+            },
+            {
+              "id": "m-price-out",
+              "name": "price_output_per_million",
+              "value": "={{ $('Normalize').item.json.price_output }}",
+              "type": "number"
+            },
+            {
+              "id": "m-context",
+              "name": "context_length",
+              "value": "={{ $('Normalize').item.json.context_length }}",
+              "type": "number"
+            },
+            {
+              "id": "m-rank",
+              "name": "weekly_rank",
+              "value": "={{ $('Normalize').item.json.weekly_rank }}",
+              "type": "number"
+            },
+            {
+              "id": "m-available",
+              "name": "available",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare-metric",
+      "name": "Prepare Daily Metric",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_metrics?on_conflict=item_id,metric_date",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ item_id: $json.item_id, metric_date: $json.metric_date, price_input_per_million: $json.price_input_per_million, price_output_per_million: $json.price_output_per_million, context_length: $json.context_length || null, weekly_rank: ($json.weekly_rank > 0 ? $json.weekly_rank : null), available: $json.available }) }}",
+        "options": {}
+      },
+      "id": "upsert-metrics",
+      "name": "Save Daily Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1960, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [[{ "node": "OpenRouter Top Weekly", "type": "main", "index": 0 }]]
+    },
+    "Schedule Trigger": {
+      "main": [[{ "node": "OpenRouter Top Weekly", "type": "main", "index": 0 }]]
+    },
+    "OpenRouter Top Weekly": {
+      "main": [[{ "node": "OpenRouter Models", "type": "main", "index": 0 }]]
+    },
+    "OpenRouter Models": {
+      "main": [[{ "node": "Split Out", "type": "main", "index": 0 }]]
+    },
+    "Split Out": {
+      "main": [[{ "node": "Normalize", "type": "main", "index": 0 }]]
+    },
+    "Normalize": {
+      "main": [[{ "node": "Upsert radar_items", "type": "main", "index": 0 }]]
+    },
+    "Upsert radar_items": {
+      "main": [[{ "node": "Prepare Daily Metric", "type": "main", "index": 0 }]]
+    },
+    "Prepare Daily Metric": {
+      "main": [[{ "node": "Save Daily Metrics", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "executionTimeout": 7200
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

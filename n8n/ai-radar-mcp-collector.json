@@ -1,0 +1,504 @@
+{
+  "id": "aiRadarMcpCollector",
+  "name": "AI Radar — MCP Collector",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Radar — MCP Collector\n\nOfficial MCP Registry `/v0.1/servers` (público, sin auth).\n\nSchedule: 07:10 Europe/Madrid.\nGitHub 07:00 · Skills 07:05 · MCP 07:10.\n\nIncremental: `updated_since` = ahora − 2 días.\nPaginación por `cursor` / `metadata.nextCursor`.\n\nSi el MCP declara repo GitHub → stars/forks en `radar_metrics`.\nSin LLM y sin histórico de versiones todavía.",
+        "height": 420,
+        "width": 380,
+        "color": 6
+      },
+      "id": "note-setup",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-420, 80]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 200]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 10
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 420]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://registry.modelcontextprotocol.io/v0.1/servers",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "version",
+              "value": "latest"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            },
+            {
+              "name": "updated_since",
+              "value": "={{ $now.minus({ days: 2 }).toUTC().toISO() }}"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "paginationMode": "updateAParameterInEachRequest",
+              "parameters": {
+                "parameters": [
+                  {
+                    "type": "qs",
+                    "name": "cursor",
+                    "value": "={{ $response.body.metadata.nextCursor }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ !$response.body.metadata.nextCursor }}",
+              "limitPagesFetched": true,
+              "maxRequests": 20,
+              "requestInterval": 200
+            }
+          }
+        }
+      },
+      "id": "mcp-registry",
+      "name": "Official MCP Registry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [280, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "servers",
+        "options": {}
+      },
+      "id": "split-items",
+      "name": "Split Out",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [560, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f-type",
+              "name": "type",
+              "value": "mcp",
+              "type": "string"
+            },
+            {
+              "id": "f-source",
+              "name": "source",
+              "value": "mcp-registry",
+              "type": "string"
+            },
+            {
+              "id": "f-external",
+              "name": "external_id",
+              "value": "={{ $json.server.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f-name",
+              "name": "name",
+              "value": "={{ $json.server.title || $json.server.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f-desc",
+              "name": "description",
+              "value": "={{ $json.server.description }}",
+              "type": "string"
+            },
+            {
+              "id": "f-version",
+              "name": "version",
+              "value": "={{ $json.server.version }}",
+              "type": "string"
+            },
+            {
+              "id": "f-repo",
+              "name": "repository_url",
+              "value": "={{ $json.server.repository?.url || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-repo-source",
+              "name": "repo_source",
+              "value": "={{ $json.server.repository?.source || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-github",
+              "name": "github_full_name",
+              "value": "={{ (() => { const u = $json.server.repository?.url || ''; const m = String(u).match(/github\\.com\\/([^\\/]+)\\/([^\\/#?]+)/i); return m ? `${m[1]}/${m[2].replace(/\\.git$/,'')}` : null; })() }}",
+              "type": "string"
+            },
+            {
+              "id": "f-web",
+              "name": "website_url",
+              "value": "={{ $json.server.websiteUrl || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-url",
+              "name": "url",
+              "value": "={{ $json.server.websiteUrl || $json.server.repository?.url || $json.server.remotes?.[0]?.url || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-pkg",
+              "name": "package_registry",
+              "value": "={{ $json.server.packages?.[0]?.registryType || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-transport",
+              "name": "transport_type",
+              "value": "={{ $json.server.remotes?.[0]?.type || $json.server.packages?.[0]?.transport?.type || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-remote",
+              "name": "is_remote",
+              "value": "={{ ($json.server.remotes?.length || 0) > 0 }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f-creds",
+              "name": "requires_credentials",
+              "value": "={{ ($json.server.remotes || []).some(r => (r.headers || []).some(h => h.isSecret || h.isRequired)) }}",
+              "type": "boolean"
+            },
+            {
+              "id": "f-status",
+              "name": "registry_status",
+              "value": "={{ $json._meta?.['io.modelcontextprotocol.registry/official']?.status || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-published",
+              "name": "published_at",
+              "value": "={{ $json._meta?.['io.modelcontextprotocol.registry/official']?.publishedAt || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-updated",
+              "name": "source_updated_at",
+              "value": "={{ $json._meta?.['io.modelcontextprotocol.registry/official']?.updatedAt || null }}",
+              "type": "string"
+            },
+            {
+              "id": "f-raw",
+              "name": "raw_data",
+              "value": "={{ $json }}",
+              "type": "object"
+            },
+            {
+              "id": "f-last-seen",
+              "name": "last_seen",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "normalize",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [840, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_items?on_conflict=source,external_id",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ name: $json.name, type: $json.type, source: $json.source, url: $json.url, external_id: $json.external_id, description: $json.description, version: $json.version, repository_url: $json.repository_url, website_url: $json.website_url, package_registry: $json.package_registry, transport_type: $json.transport_type, published_at: $json.published_at, source_updated_at: $json.source_updated_at, registry_status: $json.registry_status, is_remote: $json.is_remote, requires_credentials: $json.requires_credentials, raw_data: $json.raw_data, last_seen: $json.last_seen }) }}",
+        "options": {}
+      },
+      "id": "upsert-items",
+      "name": "Upsert radar_items",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1120, 300],
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "is-github",
+              "leftValue": "={{ $('Normalize').item.json.repo_source }}",
+              "rightValue": "github",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "has-repo",
+              "leftValue": "={{ $('Normalize').item.json.github_full_name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if-github",
+      "name": "Has GitHub repo",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1400, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.github.com/repos/{{ $('Normalize').item.json.github_full_name }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2026-03-10"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "github-repo",
+      "name": "GitHub API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1680, 220],
+      "continueOnFail": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "b20a46ae-d529-4370-a599-7169420b2666",
+          "name": "GitHub Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_items?id=eq.{{ Array.isArray($('Upsert radar_items').item.json) ? $('Upsert radar_items').item.json[0].id : $('Upsert radar_items').item.json.id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ stars: $json.stargazers_count ?? null, forks: $json.forks_count ?? null, language: $json.language ?? null }) }}",
+        "options": {}
+      },
+      "id": "patch-github-fields",
+      "name": "Patch GitHub fields",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1960, 220],
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "m-item",
+              "name": "item_id",
+              "value": "={{ Array.isArray($('Upsert radar_items').item.json) ? $('Upsert radar_items').item.json[0].id : $('Upsert radar_items').item.json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "m-date",
+              "name": "metric_date",
+              "value": "={{ $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "m-stars",
+              "name": "stars",
+              "value": "={{ $('GitHub API').item.json.stargazers_count }}",
+              "type": "number"
+            },
+            {
+              "id": "m-forks",
+              "name": "forks",
+              "value": "={{ $('GitHub API').item.json.forks_count }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "prepare-metric",
+      "name": "Prepare Daily Metric",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [2240, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_metrics?on_conflict=item_id,metric_date",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ item_id: $json.item_id, metric_date: $json.metric_date, stars: $json.stars, forks: $json.forks }) }}",
+        "options": {}
+      },
+      "id": "upsert-metrics",
+      "name": "Save Daily Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2520, 220],
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [[{ "node": "Official MCP Registry", "type": "main", "index": 0 }]]
+    },
+    "Schedule Trigger": {
+      "main": [[{ "node": "Official MCP Registry", "type": "main", "index": 0 }]]
+    },
+    "Official MCP Registry": {
+      "main": [[{ "node": "Split Out", "type": "main", "index": 0 }]]
+    },
+    "Split Out": {
+      "main": [[{ "node": "Normalize", "type": "main", "index": 0 }]]
+    },
+    "Normalize": {
+      "main": [[{ "node": "Upsert radar_items", "type": "main", "index": 0 }]]
+    },
+    "Upsert radar_items": {
+      "main": [[{ "node": "Has GitHub repo", "type": "main", "index": 0 }]]
+    },
+    "Has GitHub repo": {
+      "main": [
+        [{ "node": "GitHub API", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "GitHub API": {
+      "main": [[{ "node": "Patch GitHub fields", "type": "main", "index": 0 }]]
+    },
+    "Patch GitHub fields": {
+      "main": [[{ "node": "Prepare Daily Metric", "type": "main", "index": 0 }]]
+    },
+    "Prepare Daily Metric": {
+      "main": [[{ "node": "Save Daily Metrics", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

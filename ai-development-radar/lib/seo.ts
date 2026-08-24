@@ -1,0 +1,274 @@
+import type { Metadata } from "next";
+import { BRAND_NAME } from "@/lib/brand";
+import { getSiteUrl } from "@/lib/site";
+import type { Locale } from "@/lib/i18n/config";
+import { ogLocale, withLocalePath } from "@/lib/i18n/routing";
+
+export type PageCopy = { title: string; description: string };
+
+export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
+  home: {
+    es: {
+      title: "Novedades IA para desarrolladores",
+      description:
+        "Radar diario de novedades de IA para desarrolladores: repos, skills, MCP y modelos LLM ordenados por señal, no por hype. Actualizado cada mañana.",
+    },
+    en: {
+      title: "AI news for developers",
+      description:
+        "Daily radar of AI news for developers: repos, agent skills, MCP servers and LLM models ranked by signal, not hype. Updated every morning.",
+    },
+  },
+  trending: {
+    es: {
+      title: "Tendencias IA para developers",
+      description:
+        "Herramientas de IA que más crecen hoy para desarrolladores, ordenadas por Radar Score: repos, skills, MCP y modelos.",
+    },
+    en: {
+      title: "Trending AI tools for developers",
+      description:
+        "AI tools growing fastest today for developers, ranked by Radar Score: repos, agent skills, MCP servers and models.",
+    },
+  },
+  new: {
+    es: {
+      title: "Nuevas herramientas de IA",
+      description:
+        "Novedades de IA para desarrolladores vistas por primera vez hoy: repositorios, skills de agentes, servidores MCP y modelos.",
+    },
+    en: {
+      title: "New AI tools for developers",
+      description:
+        "AI news for developers first seen today: repositories, agent skills, MCP servers and language models.",
+    },
+  },
+  rising: {
+    es: {
+      title: "IA en alza para developers",
+      description:
+        "Herramientas de IA que superan el umbral de vigilancia en AI Dev Radar y merecen seguimiento.",
+    },
+    en: {
+      title: "Rising AI tools for developers",
+      description:
+        "AI tools that crossed the watch threshold on AI Dev Radar and deserve a closer look.",
+    },
+  },
+  repositories: {
+    es: {
+      title: "Repositorios de IA en GitHub",
+      description:
+        "Repositorios de inteligencia artificial en GitHub que siguen los developers: stars, crecimiento y Radar Score.",
+    },
+    en: {
+      title: "AI GitHub repositories",
+      description:
+        "AI repositories on GitHub that developers are actually using: stars, growth and Radar Score.",
+    },
+  },
+  skills: {
+    es: {
+      title: "Skills de agentes de IA",
+      description:
+        "Skills de agentes de IA (Skills.sh) con más instalaciones y señal para desarrolladores.",
+    },
+    en: {
+      title: "AI agent skills",
+      description: "AI agent skills from Skills.sh ranked by installs and developer signal.",
+    },
+  },
+  mcp: {
+    es: {
+      title: "Servidores MCP para developers",
+      description:
+        "Servidores Model Context Protocol que importan para desarrolladores: registro oficial, señal y Radar Score.",
+    },
+    en: {
+      title: "MCP servers for developers",
+      description:
+        "Model Context Protocol servers that matter for developers: official registry, signal and Radar Score.",
+    },
+  },
+  models: {
+    es: {
+      title: "Modelos LLM: precios y novedades",
+      description:
+        "Novedades de modelos LLM para desarrolladores: precio, contexto, capacidades y cambios en OpenRouter.",
+    },
+    en: {
+      title: "LLM models: prices and what's new",
+      description:
+        "LLM model news for developers: price, context, capabilities and OpenRouter changes.",
+    },
+  },
+  drops: {
+    es: {
+      title: "Bajadas de precio de modelos IA",
+      description:
+        "Modelos de IA que han bajado de precio en OpenRouter. Útil para developers que optimizan coste.",
+    },
+    en: {
+      title: "AI model price drops",
+      description:
+        "AI models that got cheaper on OpenRouter. Useful for developers watching inference cost.",
+    },
+  },
+  radar: {
+    es: {
+      title: "Radar diario de IA para developers",
+      description:
+        "Archivo del radar diario de novedades de IA para desarrolladores: una edición por día, sin relleno.",
+    },
+    en: {
+      title: "Daily AI radar for developers",
+      description:
+        "Archive of the daily AI news radar for developers: one edition per day, no filler.",
+    },
+  },
+};
+
+export function localizedUrl(path: string, locale: Locale) {
+  const base = getSiteUrl();
+  return `${base}${withLocalePath(path, locale)}`;
+}
+
+export function languageAlternates(path: string): Record<string, string> {
+  return {
+    es: localizedUrl(path, "es"),
+    en: localizedUrl(path, "en"),
+    "x-default": localizedUrl(path, "es"),
+  };
+}
+
+export function pageMetadata({
+  locale,
+  path,
+  title,
+  description,
+  absoluteTitle = false,
+  index = true,
+  ogType = "website",
+  publishedTime,
+  modifiedTime,
+}: {
+  locale: Locale;
+  path: string;
+  title: string;
+  description: string;
+  absoluteTitle?: boolean;
+  index?: boolean;
+  ogType?: "website" | "article";
+  publishedTime?: string;
+  modifiedTime?: string;
+}): Metadata {
+  const url = localizedUrl(path, locale);
+  const fullTitle = `${title} | ${BRAND_NAME}`;
+  const robots = {
+    index,
+    follow: true,
+    googleBot: {
+      index,
+      follow: true,
+      "max-image-preview": "large" as const,
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  };
+  return {
+    title: absoluteTitle ? { absolute: fullTitle } : title,
+    description,
+    alternates: {
+      canonical: url,
+      languages: languageAlternates(path),
+    },
+    robots,
+    openGraph: {
+      title: fullTitle,
+      description,
+      url,
+      siteName: BRAND_NAME,
+      locale: ogLocale(locale),
+      alternateLocale: locale === "en" ? ["es_ES"] : ["en_US"],
+      type: ogType,
+      ...(ogType === "article" && publishedTime ? { publishedTime, modifiedTime } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description,
+    },
+  };
+}
+
+export function siteJsonLd(locale: Locale) {
+  const url = localizedUrl("/", locale);
+  const copy = PAGE_COPY.home[locale];
+  const searchPath = withLocalePath("/trending", locale);
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name: BRAND_NAME,
+      url: getSiteUrl(),
+      logo: `${getSiteUrl()}/opengraph-image`,
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: BRAND_NAME,
+      url,
+      inLanguage: locale === "en" ? "en" : "es",
+      description: copy.description,
+      publisher: { "@type": "Organization", name: BRAND_NAME, url: getSiteUrl() },
+      potentialAction: {
+        "@type": "SearchAction",
+        target: {
+          "@type": "EntryPoint",
+          urlTemplate: `${getSiteUrl()}${searchPath}?q={search_term_string}`,
+        },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
+}
+
+export function faqJsonLd(items: Array<{ q: string; a: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
+}
+
+export function breadcrumbJsonLd(items: Array<{ name: string; url: string }>) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
+export function entitySeoTitle(name: string, locale: Locale, stored?: string | null) {
+  if (locale === "en") return `${name}: trends, growth and AI developer analysis`;
+  return stored || `${name}: tendencias, crecimiento y análisis para developers`;
+}
+
+export function entitySeoDescription(name: string, locale: Locale, stored?: string | null) {
+  if (locale === "en") {
+    return `Track ${name} growth, developer value and Radar Score. AI news and analysis for developers on AI Dev Radar.`;
+  }
+  return (
+    stored ||
+    `Sigue el crecimiento, el valor para developers y el Radar Score de ${name}. Novedades de IA en AI Dev Radar.`
+  );
+}

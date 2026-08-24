@@ -1,0 +1,50 @@
+---
+description: Consultar Graphify antes de cada petición y actualizar el grafo después de cambios
+alwaysApply: true
+---
+
+# Ciclo Graphify (antes y después)
+
+Si existe `graphify-out/graph.json`, este ciclo es obligatorio en cada petición que toque el repo.
+
+## Antes — primera acción
+
+Antes de Read, Grep, Glob, planificar o editar, ejecuta:
+
+```powershell
+graphify query "<resumen de la petición del usuario>"
+```
+
+Usa ese subgrafo como contexto. Si hace falta más detalle:
+
+```powershell
+graphify explain "<concepto>"
+graphify path "<A>" "<B>"
+```
+
+No empieces por explorar archivos a ciegas. Solo salta Graphify si `graphify-out/graph.json` no existe todavía.
+
+## Después — última acción si hubo cambios
+
+Si creaste, editaste o borraste código, SQL, JSON, workflows n8n o scripts, cierra el turno con:
+
+```powershell
+graphify update .
+```
+
+Eso regenera `graph.json` (AST, sin coste de API). No des la tarea por terminada sin este paso.
+
+Si solo cambiaste markdown/docs y hace falta reextraer semántica, indica que conviene `/graphify --update`.
+
+## Excepciones
+
+- Petición que no toca el repo (solo explicación): no actualices.
+- Fallo de `graphify query` o grafo ausente: continúa y, si modificaste código, ejecuta `graphify update .` al final.
+
+## Ejemplo
+
+Petición: "añade forks a radar_items".
+
+1. `graphify query "añade forks a radar_items"`
+2. Implementa con el contexto del grafo
+3. `graphify update .`

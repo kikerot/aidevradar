@@ -1,0 +1,870 @@
+{
+  "id": "aiRadarDailyBuilder",
+  "name": "AI Radar — Daily Builder",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Radar — Daily Builder\n\nSchedule: 07:30 Europe/Madrid\n\n1. Lee candidatos en paralelo.\n2. El editor (Gemini 2.5 Flash, Google AI Studio) selecciona vía HTTP JSON.\n3. Radar Score: Trend×0.40 + Value×0.45 + (100−Hype)×0.15\n4. UPSERT en radar_daily.\n\nModelo: `gemini-2.5-flash`\nPOST https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent\nAuth: header x-goog-api-key = $env.GEMINI_API_KEY (en .env, no en el workflow).\nJSON mode: generationConfig.responseMimeType = application/json\nthinkingConfig.thinkingBudget = 0 (evita gastar tokens en reasoning).",
+        "height": 480,
+        "width": 380,
+        "color": 3
+      },
+      "id": "note-setup",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -460,
+        80
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        420
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "start-daily-fetch",
+      "name": "Start Daily Fetch",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        280,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_daily",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "radar_date,title,repos,skills,mcps,llms,try_this_week"
+            },
+            {
+              "name": "order",
+              "value": "radar_date.desc"
+            },
+            {
+              "name": "limit",
+              "value": "7"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "get-last-7",
+      "name": "Get Last 7 Radars",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        80
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_trending",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "item_id,name,url,description,stars,stars_gained,growth_percentage,trend_score,trend_status,developer_value_score,hype_risk,recommendation,ai_summary,category,analyzed_at"
+            },
+            {
+              "name": "order",
+              "value": "trend_score.desc"
+            },
+            {
+              "name": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "get-top-repos",
+      "name": "Get Top Repos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        220
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/skill_growth",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "item_id,name,url,install_url,description,installs,installs_gained,growth_percentage,developer_value_score,hype_risk,is_duplicate"
+            },
+            {
+              "name": "metric_date",
+              "value": "={{ 'eq.' + $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "name": "or",
+              "value": "(is_duplicate.is.false,is_duplicate.is.null)"
+            },
+            {
+              "name": "order",
+              "value": "growth_percentage.desc.nullslast"
+            },
+            {
+              "name": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "get-top-skills",
+      "name": "Get Top Skills",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        360
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/mcp_trending",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "item_id,name,url,external_id,stars,stars_gained,growth_percentage,published_at,source_updated_at,is_remote,package_registry,trend_score,trend_status"
+            },
+            {
+              "name": "order",
+              "value": "trend_score.desc"
+            },
+            {
+              "name": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "get-top-mcps",
+      "name": "Get Top MCPs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        500
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_items",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "id,name,provider,external_id,description,context_length,price_input,price_output,is_free,supports_tools,supports_reasoning,supports_structured_outputs,first_seen,model_created_at"
+            },
+            {
+              "name": "type",
+              "value": "eq.llm"
+            },
+            {
+              "name": "first_seen",
+              "value": "={{ 'gte.' + $now.setZone('Europe/Madrid').minus({ days: 2 }).startOf('day').toISO() }}"
+            },
+            {
+              "name": "order",
+              "value": "first_seen.desc,model_created_at.desc"
+            },
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "get-new-llms",
+      "name": "Get New LLMs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        640
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/llm_price_changes",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "item_id,name,provider,external_id,metric_date,price_input_per_million,previous_input_price,input_price_change_percentage,price_output_per_million,previous_output_price,output_price_change_percentage"
+            },
+            {
+              "name": "metric_date",
+              "value": "={{ 'eq.' + $now.setZone('Europe/Madrid').toFormat('yyyy-MM-dd') }}"
+            },
+            {
+              "name": "or",
+              "value": "(input_price_change_percentage.lt.0,output_price_change_percentage.lt.0)"
+            },
+            {
+              "name": "order",
+              "value": "input_price_change_percentage.asc.nullslast"
+            },
+            {
+              "name": "limit",
+              "value": "5"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "get-price-changes",
+      "name": "Get Price Changes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        780
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/llm_trending",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "item_id,name,provider,external_id,weekly_rank,price_input_per_million,price_output_per_million,context_length,trend_score,is_free,supports_tools,supports_reasoning,supports_structured_outputs,first_seen"
+            },
+            {
+              "name": "weekly_rank",
+              "value": "not.is.null"
+            },
+            {
+              "name": "order",
+              "value": "weekly_rank.asc"
+            },
+            {
+              "name": "limit",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000,
+          "response": {
+            "response": {
+              "responseFormat": "json",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "get-popular-llms",
+      "name": "Get Popular LLMs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        920
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "chooseBranch",
+        "chooseBranchMode": "waitForAll",
+        "useDataOfInput": 1,
+        "numberInputs": 7
+      },
+      "id": "wait-all-sources",
+      "name": "Wait for All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        900,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "function rows(nodeName) {\n  try {\n    const items = $(nodeName).all();\n    const out = [];\n    for (const it of items) {\n      const j = it.json || {};\n      if (Array.isArray(j.data)) {\n        out.push(...j.data);\n        continue;\n      }\n      if (Array.isArray(j)) {\n        out.push(...j);\n        continue;\n      }\n      if (!j.id && !j.item_id && !j.name && !j.radar_date && !j.external_id) continue;\n      out.push(j);\n    }\n    return out.filter((r) => r && (r.id || r.item_id || r.name || r.radar_date));\n  } catch (e) {\n    return [];\n  }\n}\n\nfunction clip(v, n) {\n  if (v == null) return null;\n  const s = String(v);\n  return s.length > n ? s.slice(0, n) : s;\n}\n\nfunction slimRepo(r) {\n  return {\n    id: r.item_id || r.id,\n    name: r.name,\n    url: r.url || null,\n    description: clip(r.description, 160),\n    stars: r.stars ?? null,\n    stars_gained: r.stars_gained ?? null,\n    growth_percentage: r.growth_percentage ?? null,\n    trend_score: r.trend_score ?? null,\n    developer_value: r.developer_value_score ?? null,\n    hype_risk: r.hype_risk ?? null,\n    recommendation: r.recommendation ?? null,\n    summary: clip(r.ai_summary, 140)\n  };\n}\n\nfunction slimSkill(r) {\n  return {\n    id: r.item_id || r.id,\n    name: r.name,\n    url: r.url || null,\n    description: clip(r.description, 140),\n    installs: r.installs ?? null,\n    installs_gained: r.installs_gained ?? null,\n    growth_percentage: r.growth_percentage ?? null,\n    developer_value: r.developer_value_score ?? null,\n    hype_risk: r.hype_risk ?? null\n  };\n}\n\nfunction slimMcp(r) {\n  return {\n    id: r.item_id || r.id,\n    name: r.name,\n    url: r.url || null,\n    stars: r.stars ?? null,\n    stars_gained: r.stars_gained ?? null,\n    growth_percentage: r.growth_percentage ?? null,\n    is_remote: r.is_remote ?? null,\n    trend_score: r.trend_score ?? null\n  };\n}\n\nfunction slimLlm(r) {\n  return {\n    id: r.item_id || r.id,\n    name: r.name,\n    provider: r.provider || null,\n    price_input: r.price_input ?? r.price_input_per_million ?? null,\n    price_output: r.price_output ?? r.price_output_per_million ?? null,\n    is_free: r.is_free ?? null,\n    weekly_rank: r.weekly_rank ?? null,\n    trend_score: r.trend_score ?? null,\n    supports_tools: r.supports_tools ?? null,\n    first_seen: r.first_seen || null\n  };\n}\n\nfunction slimPrice(r) {\n  return {\n    id: r.item_id || r.id,\n    model: r.name,\n    provider: r.provider || null,\n    previous_input: r.previous_input_price ?? null,\n    current_input: r.price_input_per_million ?? null,\n    input_change_percentage: r.input_price_change_percentage ?? null,\n    previous_output: r.previous_output_price ?? null,\n    current_output: r.price_output_per_million ?? null,\n    output_change_percentage: r.output_price_change_percentage ?? null\n  };\n}\n\nfunction recentNames(editions) {\n  const seen = [];\n  for (const edition of editions) {\n    for (const key of [\"repos\", \"skills\", \"mcps\", \"llms\", \"try_this_week\"]) {\n      for (const el of edition[key] || []) {\n        if (el && el.name) seen.push(el.name);\n      }\n    }\n  }\n  return [...new Set(seen)];\n}\n\nconst date = $now.setZone(\"Europe/Madrid\").toFormat(\"yyyy-MM-dd\");\nconst titleDate = $now.setZone(\"Europe/Madrid\").setLocale(\"es\").toFormat(\"d LLLL yyyy\");\nconst payload = {\n  date,\n  title: \"AI Development Radar — \" + titleDate,\n  recent_publications: recentNames(rows(\"Get Last 7 Radars\")),\n  repos_candidates: rows(\"Get Top Repos\").map(slimRepo),\n  skills_candidates: rows(\"Get Top Skills\").map(slimSkill),\n  mcp_candidates: rows(\"Get Top MCPs\").map(slimMcp),\n  new_llms: rows(\"Get New LLMs\").map(slimLlm),\n  price_changes: rows(\"Get Price Changes\").map(slimPrice),\n  popular_llms: rows(\"Get Popular LLMs\").map(slimLlm)\n};\n\nconst editor_prompt = [\n  \"Eres el editor tecnico de AI Development Radar.\",\n  \"Las metricas ya estan calculadas. NO inventes items que no esten en las listas.\",\n  \"Fecha Europe/Madrid: \" + payload.date,\n  \"Titulo: \" + payload.title,\n  \"Prioriza utilidad practica, agentic coding, bajadas de coste y crecimiento real.\",\n  \"Penaliza hype, wrappers y duplicados.\",\n  \"Maximos: 5 repos, 5 skills, 3 MCP, 3 LLM, 3 price_changes, 3 try_this_week. Mejor menos y buenos.\",\n  \"Usa id/name de los candidatos. recommendation debe ser try, watch o ignore.\",\n  \"Escribe summary, why_it_matters, selection_reason y daily_summary en espanol.\",\n  \"daily_summary es OBLIGATORIO: 4 a 6 parrafos separados por una linea en blanco.\",\n  \"Estructura de daily_summary: 1) tesis del dia, 2) repos, 3) skills, 4) MCP/modelos, 5) precios si hay, 6) que probaria esta semana.\",\n  \"Estilo: editorial para developers, concreto, con senales numericas, sin marketing.\",\n  \"Pon daily_summary al PRINCIPIO del JSON para no truncarlo.\",\n  \"Responde SOLO JSON valido, sin markdown ni texto extra, con esta forma:\",\n  JSON.stringify({\n    date: payload.date,\n    daily_summary: \"Parrafo 1.\\n\\nParrafo 2.\\n\\nParrafo 3.\",\n    repos: [{ id: \"uuid\", name: \"owner/repo\", trend_score: 0, developer_value: 0, hype_risk: 0, summary: \"\", why_it_matters: \"\", recommendation: \"try\", selection_reason: \"\" }],\n    skills: [{ id: \"uuid\", name: \"Skill\", trend_score: 0, developer_value: 0, hype_risk: 0, summary: \"\", why_it_matters: \"\", recommendation: \"try\", selection_reason: \"\" }],\n    mcps: [{ id: \"uuid\", name: \"MCP\", trend_score: 0, developer_value: 0, hype_risk: 0, summary: \"\", why_it_matters: \"\", recommendation: \"watch\", selection_reason: \"\" }],\n    llms: [{ id: \"uuid\", name: \"Model\", provider: \"google\", price_input: 0, price_output: 0, trend_score: 0, developer_value: 0, hype_risk: 0, summary: \"\", why_it_matters: \"\", selection_reason: \"\" }],\n    price_changes: [{ model: \"Model\", previous_price: 0, current_price: 0, change_percentage: 0, why_it_matters: \"\" }],\n    try_this_week: [{ name: \"Project\", type: \"repo\", reason: \"\" }]\n  }),\n  \"Evita repetir estos nombres recientes salvo novedad material:\",\n  JSON.stringify(payload.recent_publications),\n  \"Candidatos:\",\n  JSON.stringify({\n    repos_candidates: payload.repos_candidates,\n    skills_candidates: payload.skills_candidates,\n    mcp_candidates: payload.mcp_candidates,\n    new_llms: payload.new_llms,\n    price_changes: payload.price_changes,\n    popular_llms: payload.popular_llms\n  })\n].join(\"\\n\");\n\nreturn [{ json: Object.assign({}, payload, { editor_prompt }) }];\n",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "build-candidates",
+      "name": "Build Daily Candidates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-goog-api-key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ role: 'user', parts: [{ text: $json.editor_prompt }] }], generationConfig: { temperature: 0.4, maxOutputTokens: 8192, responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 } } }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "groq-daily-editor",
+      "name": "Gemini Daily Editor",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 8000,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1460,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $json.error?.message || $json.promptFeedback?.blockReason || \"\";\nconst parts = $json.candidates?.[0]?.content?.parts || [];\nconst content = parts.map((p) => p.text || \"\").join(\"\");\nif (!content) {\n  throw new Error(\"Gemini no devolvio contenido: \" + (err || \"sin candidates\"));\n}\nlet parsed;\ntry {\n  parsed = JSON.parse(content);\n} catch (e) {\n  const start = content.indexOf(\"{\");\n  const end = content.lastIndexOf(\"}\");\n  if (start < 0 || end <= start) {\n    throw new Error(\"Gemini no devolvio JSON. Inicio: \" + String(content).slice(0, 280));\n  }\n  parsed = JSON.parse(content.slice(start, end + 1));\n}\nif (parsed && parsed.output && typeof parsed.output === \"object\") parsed = parsed.output;\nreturn [{ json: parsed }];\n",
+        "mode": "runOnceForAllItems"
+      },
+      "id": "parse-groq-edition",
+      "name": "Parse Gemini Edition",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const parsed = $json.output || $json;\nconst candidates = $('Build Daily Candidates').first().json;\nconst date = parsed.date || candidates.date;\nconst title = candidates.title;\n\nfunction num(v) {\n  const n = Number(v);\n  return Number.isFinite(n) ? n : null;\n}\n\nfunction radarScore(trend, value, hype) {\n  const t = Math.max(0, Math.min(100, Number(trend) || 0));\n  const v = Math.max(0, Math.min(100, Number(value) || 0));\n  const h = Math.max(0, Math.min(100, Number.isFinite(Number(hype)) ? Number(hype) : 50));\n  return Math.round((t * 0.40 + v * 0.45 + (100 - h) * 0.15) * 100) / 100;\n}\n\nfunction radarLabel(score) {\n  if (score >= 90) return { radar_priority: 'must_try', radar_label: 'MUST TRY' };\n  if (score >= 75) return { radar_priority: 'try', radar_label: 'TRY' };\n  if (score >= 60) return { radar_priority: 'watch', radar_label: 'WATCH' };\n  if (score >= 40) return { radar_priority: 'low_priority', radar_label: 'LOW PRIORITY' };\n  return { radar_priority: 'ignore', radar_label: 'IGNORE' };\n}\n\nfunction decorate(item) {\n  const trend = item.trend_score;\n  const value = item.developer_value ?? item.developer_value_score;\n  const hype = item.hype_risk;\n  const score = radarScore(trend, value, hype);\n  return Object.assign({}, item, {\n    trend_score: num(trend),\n    developer_value: num(value),\n    hype_risk: num(hype),\n    radar_score: score,\n    selection_reason: item.selection_reason || null\n  }, radarLabel(score));\n}\n\nfunction composeSummary(data) {\n  const parts = [];\n  const repos = data.repos || [];\n  const skills = data.skills || [];\n  const mcps = data.mcps || [];\n  const llms = data.llms || [];\n  const prices = data.price_changes || [];\n  const pick = (data.try_this_week && data.try_this_week[0]) || repos[0] || skills[0] || llms[0];\n  const why = (item) => (item && (item.why_it_matters || item.selection_reason || item.summary || item.reason || \"\")).trim();\n  if (pick) {\n    parts.push(\"La senal mas clara de hoy esta en \" + pick.name + (why(pick) ? \": \" + why(pick) : \".\"));\n  }\n  if (repos.length) {\n    parts.push(\"En repositorios: \" + repos.map((r) => r.name + (why(r) ? \" (\" + why(r) + \")\" : \"\")).join(\"; \") + \".\");\n  }\n  if (skills.length) {\n    parts.push(\"En skills: \" + skills.map((r) => r.name + (why(r) ? \" (\" + why(r) + \")\" : \"\")).join(\"; \") + \".\");\n  }\n  if (mcps.length) {\n    parts.push(\"En MCP: \" + mcps.map((r) => r.name + (why(r) ? \" (\" + why(r) + \")\" : \"\")).join(\"; \") + \".\");\n  }\n  if (llms.length) {\n    parts.push(\"En modelos: \" + llms.map((r) => r.name + (why(r) ? \" (\" + why(r) + \")\" : \"\")).join(\"; \") + \".\");\n  }\n  if (prices.length) {\n    parts.push(\"Cambios de precio: \" + prices.map((r) => r.model || r.name).filter(Boolean).join(\", \") + \".\");\n  }\n  if (pick) {\n    parts.push(\"Que probaria esta semana: \" + pick.name + \". No perseguira otro wrapper de chat generico; la oportunidad esta en modelos de ejecucion, skills, contexto persistente y confianza MCP.\");\n  }\n  return parts.filter(Boolean).join(\"\\n\\n\");\n}\n\nconst edition = {\n  date,\n  title,\n  daily_summary: String(parsed.daily_summary || '').trim(),\n  repos: (Array.isArray(parsed.repos) ? parsed.repos : []).slice(0, 5).map(decorate),\n  skills: (Array.isArray(parsed.skills) ? parsed.skills : []).slice(0, 5).map(decorate),\n  mcps: (Array.isArray(parsed.mcps) ? parsed.mcps : []).slice(0, 3).map(decorate),\n  llms: (Array.isArray(parsed.llms) ? parsed.llms : []).slice(0, 3).map(decorate),\n  price_changes: (Array.isArray(parsed.price_changes) ? parsed.price_changes : []).slice(0, 3),\n  try_this_week: (Array.isArray(parsed.try_this_week) ? parsed.try_this_week : []).slice(0, 3)\n};\n\nif (!edition.daily_summary) edition.daily_summary = composeSummary(edition);\nreturn [{ json: Object.assign({}, edition, { raw_output: parsed }) }];"
+      },
+      "id": "compute-scores",
+      "name": "Compute Radar Scores",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3040,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_daily?on_conflict=radar_date",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Prefer",
+              "value": "resolution=merge-duplicates,return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ radar_date: $json.date, title: $json.title, daily_summary: $json.daily_summary, repos: $json.repos, skills: $json.skills, mcps: $json.mcps, llms: $json.llms, price_changes: $json.price_changes, try_this_week: $json.try_this_week, raw_output: $json.raw_output, status: 'generated' }) }}",
+        "options": {}
+      },
+      "id": "save-daily",
+      "name": "Save radar_daily",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3320,
+        300
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/rpc/refresh_radar_seo",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {}
+      },
+      "id": "refresh-seo",
+      "name": "Refresh SEO slugs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3600,
+        300
+      ],
+      "continueOnFail": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
+          "name": "Supabase Radar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.RADAR_WEB_URL || 'http://host.docker.internal:3000') + '/api/revalidate' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-radar-secret",
+              "value": "={{ $env.REVALIDATE_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {}
+      },
+      "id": "revalidate-web",
+      "name": "Revalidate Next.js",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3880,
+        300
+      ],
+      "continueOnFail": true
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Start Daily Fetch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Start Daily Fetch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start Daily Fetch": {
+      "main": [
+        [
+          {
+            "node": "Get Last 7 Radars",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Top Repos",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Top Skills",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Top MCPs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get New LLMs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Price Changes",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Popular LLMs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Last 7 Radars": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Top Repos": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get Top Skills": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Get Top MCPs": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Get New LLMs": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Sources",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Get Price Changes": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Sources",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Get Popular LLMs": {
+      "main": [
+        [
+          {
+            "node": "Wait for All Sources",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Wait for All Sources": {
+      "main": [
+        [
+          {
+            "node": "Build Daily Candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Radar Scores": {
+      "main": [
+        [
+          {
+            "node": "Save radar_daily",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save radar_daily": {
+      "main": [
+        [
+          {
+            "node": "Refresh SEO slugs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh SEO slugs": {
+      "main": [
+        [
+          {
+            "node": "Revalidate Next.js",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Daily Candidates": {
+      "main": [
+        [
+          {
+            "node": "Gemini Daily Editor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Daily Editor": {
+      "main": [
+        [
+          {
+            "node": "Parse Gemini Edition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Gemini Edition": {
+      "main": [
+        [
+          {
+            "node": "Compute Radar Scores",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "executionTimeout": 600
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,168 @@
+"use client";
+
+import { LocaleLink } from "@/components/radar/locale-link";
+import { RadarLevelPopover } from "@/components/radar/radar-level-popover";
+import { RadarLevelLegend } from "@/components/radar/radar-level-legend";
+import { TrendBadge } from "@/components/radar/trend-badge";
+import { itemPath, formatCompact, formatPct } from "@/lib/site";
+import type { RadarCatalogItem } from "@/lib/radar";
+import { radarLevelFrom, trendFromScore } from "@/lib/radar";
+import { radarMessageKey, trendMessageKey, typeMessageKey } from "@/lib/i18n";
+import { useI18n } from "@/components/radar/language-provider";
+import { JsonLd } from "@/components/radar/json-ld";
+import { cn } from "@/lib/utils";
+
+export { JsonLd };
+
+export function SectionTitle({
+  kicker,
+  title,
+  href,
+  as = "h2",
+}: {
+  kicker: string;
+  title: string;
+  href?: string;
+  as?: "h1" | "h2";
+}) {
+  const { t } = useI18n();
+  const Heading = as;
+  return (
+    <div className="mb-4 flex items-end justify-between gap-4">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400">
+          {kicker}
+        </p>
+        <Heading className="text-xl font-semibold text-zinc-50">{title}</Heading>
+      </div>
+      {href ? (
+        <LocaleLink href={href} className="text-sm text-zinc-400 hover:text-zinc-100">
+          {t("common.viewAll")}
+        </LocaleLink>
+      ) : null}
+    </div>
+  );
+}
+
+export function RankingTable({
+  items,
+  columns,
+  showLegend = false,
+}: {
+  items: RadarCatalogItem[];
+  columns: "home" | "repos" | "skills" | "models" | "generic";
+  showLegend?: boolean;
+}) {
+  const { t, locale } = useI18n();
+
+  if (!items.length) {
+    return <p className="text-sm text-zinc-500">{t("common.empty")}</p>;
+  }
+
+  return (
+    <div>
+      <div className="overflow-x-auto rounded-2xl border border-white/10">
+        <table className="w-full min-w-[720px] text-left text-sm">
+          <thead className="bg-white/[0.03] text-[11px] uppercase tracking-wider text-zinc-500">
+            <tr>
+              <th className="px-4 py-3 font-medium">#</th>
+              <th className="px-4 py-3 font-medium">{t("table.name")}</th>
+              {columns === "home" ? <th className="px-4 py-3 font-medium">{t("table.type")}</th> : null}
+              {columns === "repos" || columns === "home" ? (
+                <th className="px-4 py-3 font-medium">{t("table.stars")}</th>
+              ) : null}
+              {columns === "skills" ? <th className="px-4 py-3 font-medium">{t("table.installs")}</th> : null}
+              {columns === "models" ? (
+                <>
+                  <th className="px-4 py-3 font-medium">{t("table.provider")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.input")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.output")}</th>
+                  <th className="px-4 py-3 font-medium">{t("table.context")}</th>
+                </>
+              ) : null}
+              <th className="px-4 py-3 font-medium">+24h</th>
+              <th className="px-4 py-3 font-medium">{t("table.trend")}</th>
+              <th className="px-4 py-3 font-medium">{t("table.radar")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item, index) => {
+              const level = radarLevelFrom(item.radar_score, item.radar_priority);
+              const trend = trendFromScore(item.trend_score);
+              const trendKey = trendMessageKey(trend);
+              return (
+                <tr
+                  key={item.id}
+                  className={cn(
+                    "border-t border-white/5 hover:bg-white/[0.03]",
+                    level === "breakout" && "bg-amber-200/[0.06] hover:bg-amber-200/[0.09]",
+                    level === "must_try" && "bg-amber-300/[0.03]",
+                  )}
+                >
+                  <td className="px-4 py-3 font-mono text-zinc-500">{index + 1}</td>
+                  <td className="px-4 py-3">
+                    {item.slug ? (
+                      <LocaleLink href={itemPath(item.type, item.slug)} className="font-medium text-zinc-100 hover:text-amber-300">
+                        {item.name}
+                      </LocaleLink>
+                    ) : (
+                      <span className="text-zinc-100">{item.name}</span>
+                    )}
+                  </td>
+                  {columns === "home" ? (
+                    <td className="px-4 py-3 text-zinc-400">{t(typeMessageKey(item.type))}</td>
+                  ) : null}
+                  {columns === "repos" || columns === "home" ? (
+                    <td className="px-4 py-3 font-mono text-zinc-300">{formatCompact(item.stars, locale)}</td>
+                  ) : null}
+                  {columns === "skills" ? (
+                    <td className="px-4 py-3 font-mono text-zinc-300">{formatCompact(item.installs, locale)}</td>
+                  ) : null}
+                  {columns === "models" ? (
+                    <>
+                      <td className="px-4 py-3 text-zinc-300">{item.provider ?? "—"}</td>
+                      <td className="px-4 py-3 font-mono text-zinc-300">
+                        {item.price_input == null ? "—" : `$${Number(item.price_input).toFixed(2)}`}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-zinc-300">
+                        {item.price_output == null ? "—" : `$${Number(item.price_output).toFixed(2)}`}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-zinc-300">
+                        {item.context_length
+                          ? item.context_length >= 1_000_000
+                            ? `${item.context_length / 1_000_000}M`
+                            : `${Math.round(item.context_length / 1000)}K`
+                          : "—"}
+                      </td>
+                    </>
+                  ) : null}
+                  <td className="px-4 py-3 font-mono text-emerald-400">
+                    {formatPct(
+                      item.type === "skill"
+                        ? item.installs_growth_percentage
+                        : item.stars_growth_percentage,
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    {trend && trendKey ? <TrendBadge status={trend} label={t(trendKey)} /> : <span className="text-zinc-600">—</span>}
+                  </td>
+                  <td className="px-4 py-3">
+                    {item.radar_score == null && !item.radar_priority ? (
+                      <span className="text-zinc-600">—</span>
+                    ) : (
+                      <RadarLevelPopover
+                        level={level}
+                        label={t(radarMessageKey(item.radar_priority, item.radar_score))}
+                      />
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {showLegend ? <RadarLevelLegend /> : null}
+    </div>
+  );
+}

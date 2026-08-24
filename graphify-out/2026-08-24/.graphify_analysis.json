@@ -1,0 +1,150 @@
+{
+  "communities": {
+    "0": [
+      "public",
+      "public_touch_radar_item_last_seen",
+      "supabase_migrations_20260823180813_create_radar_tables",
+      "supabase_migrations_20260823180813_create_radar_tables_public_radar_items",
+      "supabase_migrations_20260823180813_create_radar_tables_public_radar_metrics",
+      "supabase_migrations_20260823180813_create_radar_tables_public_radar_metrics_daily_delta",
+      "supabase_migrations_20260823180813_create_radar_tables_public_touch_radar_item_last_seen",
+      "supabase_migrations_20260823180813_create_radar_tables_radar_items_touch_last_seen"
+    ],
+    "1": [
+      "specify_scripts_powershell_create_new_feature",
+      "specify_scripts_powershell_create_new_feature_convertto_cleanbranchname",
+      "specify_scripts_powershell_create_new_feature_get_branchname",
+      "specify_scripts_powershell_create_new_feature_get_fittedbranchname",
+      "specify_scripts_powershell_create_new_feature_get_highestnumberfromspecs",
+      "specify_scripts_powershell_create_new_feature_test_specprefixinuse"
+    ],
+    "2": [
+      "specify_scripts_powershell_common",
+      "specify_scripts_powershell_common_format_speckitcommand",
+      "specify_scripts_powershell_common_get_invokeseparator",
+      "specify_scripts_powershell_common_test_dirhasfiles",
+      "specify_scripts_powershell_common_test_fileexists"
+    ],
+    "3": [
+      "specify_scripts_powershell_common_get_normalizedpriority",
+      "specify_scripts_powershell_common_get_python3command",
+      "specify_scripts_powershell_common_get_sortedextensionids",
+      "specify_scripts_powershell_common_resolve_template",
+      "specify_scripts_powershell_common_resolve_templatecontent"
+    ],
+    "4": [
+      "specify_scripts_powershell_common_find_specifyroot",
+      "specify_scripts_powershell_common_get_reporoot",
+      "specify_scripts_powershell_common_resolve_specifyinitdir"
+    ],
+    "5": [
+      "specify_scripts_powershell_common_get_currentbranch",
+      "specify_scripts_powershell_common_get_featurepathsenv",
+      "specify_scripts_powershell_common_save_featurejson"
+    ],
+    "6": [
+      "public_radar_items"
+    ],
+    "7": [
+      "specify_scripts_powershell_check_prerequisites"
+    ],
+    "8": [
+      "specify_scripts_powershell_resolve_template"
+    ],
+    "9": [
+      "specify_scripts_powershell_setup_plan"
+    ],
+    "10": [
+      "specify_scripts_powershell_setup_tasks"
+    ],
+    "11": [
+      "supabase_migrations_20260823182500_add_radar_items_forks_language"
+    ]
+  },
+  "cohesion": {
+    "0": 0.32142857142857145,
+    "1": 0.4,
+    "2": 0.5,
+    "3": 0.6,
+    "4": 0.6666666666666666,
+    "5": 0.6666666666666666,
+    "6": 1.0,
+    "7": 1.0,
+    "8": 1.0,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0
+  },
+  "gods": [
+    {
+      "id": "supabase_migrations_20260823180813_create_radar_tables_public_radar_metrics",
+      "label": "public.radar_metrics",
+      "degree": 4
+    },
+    {
+      "id": "specify_scripts_powershell_common_get_normalizedpriority",
+      "label": "Get-NormalizedPriority()",
+      "degree": 4
+    },
+    {
+      "id": "specify_scripts_powershell_common_get_sortedextensionids",
+      "label": "Get-SortedExtensionIds()",
+      "degree": 4
+    },
+    {
+      "id": "specify_scripts_powershell_common_resolve_templatecontent",
+      "label": "Resolve-TemplateContent()",
+      "degree": 4
+    },
+    {
+      "id": "specify_scripts_powershell_common_get_reporoot",
+      "label": "Get-RepoRoot()",
+      "degree": 4
+    },
+    {
+      "id": "specify_scripts_powershell_common_get_featurepathsenv",
+      "label": "Get-FeaturePathsEnv()",
+      "degree": 4
+    },
+    {
+      "id": "specify_scripts_powershell_common_resolve_template",
+      "label": "Resolve-Template()",
+      "degree": 3
+    },
+    {
+      "id": "supabase_migrations_20260823180813_create_radar_tables_public_radar_items",
+      "label": "public.radar_items",
+      "degree": 2
+    },
+    {
+      "id": "supabase_migrations_20260823180813_create_radar_tables_public_radar_metrics_daily_delta",
+      "label": "public.radar_metrics_daily_delta",
+      "degree": 2
+    },
+    {
+      "id": "supabase_migrations_20260823180813_create_radar_tables_radar_items_touch_last_seen",
+      "label": "radar_items_touch_last_seen",
+      "degree": 2
+    }
+  ],
+  "surprises": [
+    {
+      "source": "Get-FeaturePathsEnv()",
+      "target": "Get-RepoRoot()",
+      "source_files": [
+        ".specify/scripts/powershell/common.ps1",
+        ".specify/scripts/powershell/common.ps1"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "note": "Bridges community 4 → community 5"
+    }
+  ],
+  "questions": [
+    {
+      "type": "bridge_node",
+      "question": "Why does `Get-RepoRoot()` connect `Community 4` to `Community 2`, `Community 5`?",
+      "why": "High betweenness centrality (0.003) - this node is a cross-community bridge."
+    }
+  ]
+}
