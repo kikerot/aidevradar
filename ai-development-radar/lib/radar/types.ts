@@ -85,6 +85,115 @@ export type RadarCatalogItem = {
   views_gained?: number | null;
   growth_velocity?: number | null;
   acceleration?: number | null;
+  short_description?: string | null;
+  pricing_url?: string | null;
+  docs_url?: string | null;
+  changelog_url?: string | null;
+  github_url?: string | null;
+  official_domain?: string | null;
+  pricing_labels?: string[] | null;
+  free_available?: boolean | null;
+  free_type?: string | null;
+  free_plan_name?: string | null;
+  free_limit_value?: number | null;
+  free_limit_unit?: string | null;
+  free_limit_period?: string | null;
+  free_limit_text?: string | null;
+  cheapest_paid_price?: number | null;
+  cheapest_paid_currency?: string | null;
+  cheapest_paid_period?: string | null;
+  self_hosted?: boolean | null;
+  byok?: boolean | null;
+  is_open_source?: boolean | null;
+  pricing_verified_at?: string | null;
+  pricing_source_url?: string | null;
+  last_changed_at?: string | null;
+  logo_url?: string | null;
+  requires_payment_method?: boolean | null;
+  free_limit_notes?: string | null;
+  publish_status?: "candidate" | "published" | "rejected" | string | null;
+  needs_review?: boolean | null;
+  verification_status?: string | null;
+};
+
+export type ToolCategoryRow = {
+  slug: string;
+  label_en: string;
+  label_es: string;
+  sort_order: number | null;
+};
+
+export type ToolPlanRow = {
+  id: string;
+  tool_id: string;
+  plan_name: string;
+  plan_slug: string;
+  description: string | null;
+  price: number | null;
+  currency: string | null;
+  billing_period: string | null;
+  is_free: boolean | null;
+  is_trial: boolean | null;
+  is_enterprise: boolean | null;
+  is_custom_pricing: boolean | null;
+  trial_days: number | null;
+  free_limit_value: number | null;
+  free_limit_unit: string | null;
+  free_limit_period: string | null;
+  free_limit_text: string | null;
+  source_url: string | null;
+  last_verified_at: string | null;
+  active: boolean | null;
+};
+
+export type ToolSourceRow = {
+  id: string;
+  tool_id: string;
+  source_type: string;
+  url: string;
+  authoritative: boolean | null;
+  active: boolean | null;
+  content_hash: string | null;
+  region_hash: string | null;
+  last_checked_at: string | null;
+  last_changed_at: string | null;
+  status: string | null;
+  parse_status: string | null;
+  error_message: string | null;
+  http_status: number | null;
+};
+
+export type ToolSnapshotRow = {
+  id: string;
+  tool_id: string;
+  plan_id: string | null;
+  plan_slug: string;
+  captured_at: string;
+  price: number | null;
+  currency: string | null;
+  billing_period: string | null;
+  free_limit_value: number | null;
+  content_hash: string | null;
+  source_url: string | null;
+};
+
+export type ToolEventRow = {
+  id: string;
+  tool_id: string;
+  event_type: string;
+  title: string | null;
+  summary: string | null;
+  previous_value: string | null;
+  new_value: string | null;
+  percentage_change: number | null;
+  source_url: string | null;
+  detected_at: string;
+  verified: boolean | null;
+};
+
+export type ToolRelationRow = {
+  relation_type: string;
+  item: RadarCatalogItem;
 };
 
 export type RadarMetric = {
@@ -107,7 +216,16 @@ export type RadarDaily = {
   price_changes: unknown;
   try_this_week: unknown;
   videos?: unknown;
+  tools?: unknown;
 };
+
+export type DailyToolKind =
+  | "NEW_TOOL"
+  | "MAJOR_UPDATE"
+  | "PRICE_DROP"
+  | "PRICE_INCREASE"
+  | "FREE_PLAN_CHANGE"
+  | "BREAKOUT_TOOL";
 
 export type RadarItemBase = {
   id?: string;
@@ -183,6 +301,23 @@ export type RadarVideoPick = RadarItemBase & {
   duration_seconds?: number | null;
 };
 
+export type RadarDailyTool = RadarItemBase & {
+  type?: "tool";
+  kind: DailyToolKind;
+  category?: string | null;
+  pricing_summary?: string | null;
+  cheapest_paid_price?: number | null;
+  cheapest_paid_currency?: string | null;
+  free_limit_text?: string | null;
+  latest_change?: string | null;
+  previous_price?: number | null;
+  new_price?: number | null;
+  percentage_change?: number | null;
+  developer_impact?: string | null;
+  event_id?: string | null;
+  verification_status?: string | null;
+};
+
 export type PriceChange = {
   id?: string;
   slug?: string | null;
@@ -241,6 +376,7 @@ export type DailyRadarEdition = {
   mcps: RadarMcp[];
   llms: RadarModel[];
   videos: RadarVideoPick[];
+  tools: RadarDailyTool[];
   price_changes: PriceChange[];
   try_this_week: RadarRecommendation[];
   counts: {
@@ -249,6 +385,7 @@ export type DailyRadarEdition = {
     mcps: number;
     llms: number;
     videos: number;
+    tools: number;
   };
 };
 

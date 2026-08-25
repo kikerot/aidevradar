@@ -54,6 +54,8 @@ services:
       - ./ai-radar-mcp-collector.json:/workflows/ai-radar-mcp-collector.json:ro
       - ./ai-radar-llm-collector.json:/workflows/ai-radar-llm-collector.json:ro
       - ./ai-radar-youtube-collector.json:/workflows/ai-radar-youtube-collector.json:ro
+      - ./ai-radar-tools-monitor.json:/workflows/ai-radar-tools-monitor.json:ro
+      - ./ai-radar-tools-discovery.json:/workflows/ai-radar-tools-discovery.json:ro
       - ./ai-radar-daily-builder.json:/workflows/ai-radar-daily-builder.json:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]

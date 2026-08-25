@@ -65,7 +65,61 @@ const flattenVideos = `function parseDuration(iso) {
   if (!m) return null;
   return Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0);
 }
+const MIN_CONTENT = 180;
+const ALLOWED_LANG = new Set(["en", "es"]);
+const SEED_CHANNELS = new Set(["UC8LeXCWOalN8SxlrPcG-PaQ","UC4FHiPgS1KXkUMx3dxBUtPg","UCxPD7bsocoAMq8Dj18kmGyQ","UCX9NJ471o7Wie1DQe94RVIg","UCMn28O1sQGochG94HdlthbA","UCVsiHnTNORDqa9558-x9RSw","UCl5-lvQyfILb-l2abPk4Ntg","UCOTko-zmnQTcOxSRdg5_uOQ","UCy5znSnfMsDwaLlROnZ7Qbg"]);
+const CLICKBAIT = /(?:#shorts?\\b|\\/shorts\\/|\\bshorts\\b)|(?:explained in \\d+\\s*seconds?)|(?:en \\d+\\s*segundos?)|(?:you won'?t believe)|(?:exposed!?)|(?:destroyed!?)|(?:slashes jobs)|(?:\\$\\d[\\d,.]*\\s*(?:billion|million))|(?:must see!?|impresionante!?|te va a volar)|(?:day\\s+\\d{2,}\\b.*agency)/i;
+const HASHTAG_SPAM = /(?:#[\\w\\u00C0-\\u024F]+){3,}/;
+const NON_LATIN = /[\\u0400-\\u04FF\\u0500-\\u052F\\u0600-\\u06FF\\u0900-\\u097F\\u0E00-\\u0E7F\\u3040-\\u30FF\\u3400-\\u9FFF\\uAC00-\\uD7AF]/u;
+const PT_MARKERS = /\\b(?:você|voce|não|nao|também|tambem|muito|para o|com o|como fazer|tutorial de|hoje vamos|obrigad[oa]|olá|ola)\\b/i;
+const ES_MARKERS = /\\b(?:qué|cómo|también|además|vamos a|hoy vamos|tutorial de|guía|guia|aprende|desarrollador(?:es)?|inteligencia artificial)\\b|[áéíóúñ¿¡]/i;
+const FR_DE_MARKERS = /\\b(?:comment|pourquoi|aujourd'hui|tutoriel|nicht|wie man|für Entwickler)\\b|[àâçèêëïîôùûüÿœ]/i;
+function normalizeLang(raw) {
+  if (raw == null) return null;
+  const t = String(raw).trim().toLowerCase();
+  if (!t) return null;
+  const primary = t.split(/[-_]/)[0] || "";
+  if (!/^[a-z]{2,3}$/.test(primary)) return null;
+  return primary;
+}
+function countMatches(text, re) {
+  const flags = re.flags.includes("g") ? re.flags : re.flags + "g";
+  return (text.match(new RegExp(re.source, flags)) || []).length;
+}
+function resolveLang(snippet) {
+  const tag = normalizeLang(snippet.defaultAudioLanguage) || normalizeLang(snippet.defaultLanguage);
+  if (tag && ALLOWED_LANG.has(tag)) return { language: tag, allowed: true, reason: "api" };
+  if (tag) return { language: null, allowed: false, reason: "api_other" };
+  const title = snippet.title || "";
+  const description = snippet.description || "";
+  const text = title + "\\n" + description;
+  if (NON_LATIN.test(text)) return { language: null, allowed: false, reason: "script" };
+  const letters = text.replace(/[^A-Za-z\\u00C0-\\u024F]/g, "");
+  if (letters.length < 8) return { language: null, allowed: false, reason: "unknown" };
+  if (countMatches(text, PT_MARKERS) >= 2 || countMatches(text, FR_DE_MARKERS) >= 2) {
+    return { language: null, allowed: false, reason: "markers" };
+  }
+  if (countMatches(text, ES_MARKERS) >= 2) return { language: "es", allowed: true, reason: "latin_es" };
+  return { language: "en", allowed: true, reason: "latin_en" };
+}
+function rejectQuality(title, description, duration, channelId) {
+  const t = title || "";
+  const d = description || "";
+  if ((duration != null && duration < MIN_CONTENT) || /#shorts?\\b/i.test(t) || /#shorts?\\b/i.test(d) || /\\bshorts\\b/i.test(t)) return true;
+  if (SEED_CHANNELS.has(channelId)) return false;
+  if (CLICKBAIT.test(t) || HASHTAG_SPAM.test(t)) return true;
+  const letters = t.replace(/[^A-Za-z\\u00C0-\\u024F]/g, "");
+  if (letters.length >= 12) {
+    const upper = letters.replace(/[^A-Z\\u00C0-\\u00D6\\u00D8-\\u00DE]/g, "").length;
+    if (upper / letters.length >= 0.7) return true;
+  }
+  return false;
+}
 const videos = [];
+let rejectedQuality = 0;
+let rejectedLanguage = 0;
+let acceptedLanguage = 0;
+const rejectedLanguageSamples = [];
 for (const item of $input.all()) {
   const list = item.json.items || [];
   for (const v of list) {
@@ -74,17 +128,32 @@ for (const item of $input.all()) {
     const stats = v.statistics || {};
     const duration = parseDuration(v.contentDetails && v.contentDetails.duration);
     const title = snippet.title || "";
-    const isShort = (duration != null && duration < 90) || /#shorts?\\b/i.test(title);
+    const description = snippet.description || "";
+    const channelId = snippet.channelId || "";
+    if (rejectQuality(title, description, duration, channelId)) {
+      rejectedQuality += 1;
+      continue;
+    }
+    const lang = resolveLang(snippet);
+    if (!lang.allowed) {
+      rejectedLanguage += 1;
+      if (rejectedLanguageSamples.length < 5) {
+        rejectedLanguageSamples.push({ videoId: id, title, reason: lang.reason });
+      }
+      continue;
+    }
+    acceptedLanguage += 1;
     videos.push({
       video_id: id,
       title,
-      description: snippet.description || "",
-      channel_id: snippet.channelId || "",
+      description,
+      channel_id: channelId,
       channel_name: snippet.channelTitle || "",
       published_at: snippet.publishedAt || null,
       thumbnail_url: (snippet.thumbnails && (snippet.thumbnails.high || snippet.thumbnails.medium || snippet.thumbnails.default) || {}).url || null,
       duration_seconds: duration,
-      video_format: isShort ? "short" : "video",
+      video_format: "video",
+      language: lang.language,
       views: Number(stats.viewCount || 0),
       likes: Number(stats.likeCount || 0),
       comments: Number(stats.commentCount || 0),
@@ -92,15 +161,18 @@ for (const item of $input.all()) {
     });
   }
 }
-const longs = videos.filter((v) => v.video_format === "video" && v.video_id);
-const channelIds = [...new Set(longs.map((v) => v.channel_id).filter(Boolean))];
-const videoIds = longs.map((v) => v.video_id);
+const channelIds = [...new Set(videos.map((v) => v.channel_id).filter(Boolean))];
+const videoIds = videos.map((v) => v.video_id);
 return [{
   json: {
-    videos: longs,
+    videos,
     channel_ids: channelIds.join(","),
     video_ids: videoIds.join(","),
-    count: longs.length
+    count: videos.length,
+    acceptedLanguage,
+    rejectedLanguage,
+    rejectedQuality,
+    rejectedLanguageSamples
   }
 }];`;
 
@@ -219,6 +291,7 @@ for (const v of videos) {
     video_id: v.video_id,
     channel_id: v.channel_id,
     channel_name: v.channel_name,
+    language: v.language || null,
     thumbnail_url: v.thumbnail_url,
     duration_seconds: v.duration_seconds,
     video_format: "video",
@@ -530,7 +603,7 @@ const workflow = {
         },
         sendBody: true,
         specifyBody: "json",
-        jsonBody: "={{ JSON.stringify({ name: $json.name, type: $json.type, source: $json.source, url: $json.url, description: $json.description, external_id: $json.external_id, video_id: $json.video_id, channel_id: $json.channel_id, channel_name: $json.channel_name, thumbnail_url: $json.thumbnail_url, duration_seconds: $json.duration_seconds, video_format: $json.video_format, published_at: $json.published_at, views: $json.views, likes: $json.likes, comments: $json.comments, views_per_hour: $json.views_per_hour, views_gained: $json.views_gained, growth_velocity: $json.growth_velocity, acceleration: $json.acceleration, engagement_rate: $json.engagement_rate, channel_subscribers: $json.channel_subscribers, channel_baseline_views: $json.channel_baseline_views, channel_relative_performance: $json.channel_relative_performance, youtube_impact_score: $json.youtube_impact_score, developer_relevance_score: $json.developer_relevance_score, developer_value_score: $json.developer_value_score, trend_score: $json.trend_score, is_breakout: $json.is_breakout, best_explanation: $json.best_explanation, last_seen: $json.last_seen }) }}",
+        jsonBody: "={{ JSON.stringify({ name: $json.name, type: $json.type, source: $json.source, url: $json.url, description: $json.description, external_id: $json.external_id, video_id: $json.video_id, channel_id: $json.channel_id, channel_name: $json.channel_name, language: $json.language, thumbnail_url: $json.thumbnail_url, duration_seconds: $json.duration_seconds, video_format: $json.video_format, published_at: $json.published_at, views: $json.views, likes: $json.likes, comments: $json.comments, views_per_hour: $json.views_per_hour, views_gained: $json.views_gained, growth_velocity: $json.growth_velocity, acceleration: $json.acceleration, engagement_rate: $json.engagement_rate, channel_subscribers: $json.channel_subscribers, channel_baseline_views: $json.channel_baseline_views, channel_relative_performance: $json.channel_relative_performance, youtube_impact_score: $json.youtube_impact_score, developer_relevance_score: $json.developer_relevance_score, developer_value_score: $json.developer_value_score, trend_score: $json.trend_score, is_breakout: $json.is_breakout, best_explanation: $json.best_explanation, last_seen: $json.last_seen }) }}",
         options: {},
       },
       id: "upsert-items",

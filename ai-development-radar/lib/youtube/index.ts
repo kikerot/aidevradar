@@ -21,6 +21,16 @@ export {
   looksLikeClickbaitTitle,
   shouldRejectVideoForRadar,
 } from "@/lib/youtube/quality";
+export {
+  isAllowedContentLanguage,
+  normalizeContentLanguageTag,
+  resolveVideoLanguage,
+} from "@/lib/youtube/language";
+export type {
+  ContentLanguageCode,
+  ResolveVideoLanguageInput,
+  ResolveVideoLanguageResult,
+} from "@/lib/youtube/language";
 export { formatDurationMinutes, formatEngagementPct, formatMultiplier, formatRelativeHours } from "@/lib/youtube/format";
 export type {
   RadarVideo,

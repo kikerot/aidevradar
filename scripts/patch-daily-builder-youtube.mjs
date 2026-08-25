@@ -30,8 +30,9 @@ const getVideos = {
         {
           name: "select",
           value:
-            "id,video_id,title,url,channel_name,thumbnail_url,published_at,views,likes,comments,views_per_hour,views_gained,channel_relative_performance,youtube_impact_score,developer_relevance_score,radar_score,radar_priority,is_breakout,best_explanation,summary,why_it_matters,video_recommendation",
+            "id,video_id,title,url,channel_name,language,thumbnail_url,published_at,views,likes,comments,views_per_hour,views_gained,channel_relative_performance,youtube_impact_score,developer_relevance_score,radar_score,radar_priority,is_breakout,best_explanation,summary,why_it_matters,video_recommendation",
         },
+        { name: "language", value: "in.(en,es)" },
         { name: "developer_relevance_score", value: "gte.40" },
         { name: "order", value: "radar_score.desc.nullslast" },
         { name: "limit", value: "12" },
@@ -69,7 +70,7 @@ if (build?.parameters?.jsCode) {
   if (!code.includes("slimVideo")) {
     code = code.replace(
       "function slimPrice(r) {",
-      `function slimVideo(r) {\n  return {\n    id: r.id,\n    video_id: r.video_id,\n    name: r.title || r.name,\n    title: r.title || r.name,\n    url: r.url || null,\n    channel_name: r.channel_name || null,\n    thumbnail_url: r.thumbnail_url || null,\n    published_at: r.published_at || null,\n    views: r.views ?? null,\n    views_per_hour: r.views_per_hour ?? null,\n    youtube_impact_score: r.youtube_impact_score ?? null,\n    developer_relevance_score: r.developer_relevance_score ?? null,\n    radar_score: r.radar_score ?? null,\n    breakout: r.is_breakout === true,\n    best_explanation: r.best_explanation === true,\n    summary: clip(r.summary, 140),\n    why_it_matters: clip(r.why_it_matters, 160)\n  };\n}\n\nfunction slimPrice(r) {`,
+      `function slimVideo(r) {\n  return {\n    id: r.id,\n    video_id: r.video_id,\n    name: r.title || r.name,\n    title: r.title || r.name,\n    url: r.url || null,\n    channel_name: r.channel_name || null,\n    language: r.language || null,\n    thumbnail_url: r.thumbnail_url || null,\n    published_at: r.published_at || null,\n    views: r.views ?? null,\n    views_per_hour: r.views_per_hour ?? null,\n    youtube_impact_score: r.youtube_impact_score ?? null,\n    developer_relevance_score: r.developer_relevance_score ?? null,\n    radar_score: r.radar_score ?? null,\n    breakout: r.is_breakout === true,\n    best_explanation: r.best_explanation === true,\n    summary: clip(r.summary, 140),\n    why_it_matters: clip(r.why_it_matters, 160)\n  };\n}\n\nfunction slimPrice(r) {`,
     );
     code = code.replace(
       'for (const key of ["repos", "skills", "mcps", "llms", "try_this_week"]) {',

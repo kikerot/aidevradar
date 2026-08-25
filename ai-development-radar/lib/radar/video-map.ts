@@ -1,3 +1,4 @@
+import { isAllowedContentLanguage } from "@/lib/youtube/language";
 import { youtubeWatchUrl } from "@/lib/youtube/scores";
 import type { RadarVideo } from "@/lib/youtube/types";
 
@@ -65,6 +66,7 @@ export function mapVideo(row: VideoRow): RadarVideo | null {
     why_it_matters: asString(row.why_it_matters),
     content_type: asString(row.video_content_type),
     video_format: asString(row.video_format) === "short" ? "short" : "video",
+    language: asString(row.language),
     url,
   };
 }
@@ -132,6 +134,6 @@ export function parseDailyRadarVideos(value: unknown): RadarVideo[] {
   if (!Array.isArray(value)) return [];
   return value
     .map((row) => (row && typeof row === "object" ? mapVideo(row as VideoRow) : null))
-    .filter((row): row is RadarVideo => row != null)
+    .filter((row): row is RadarVideo => row != null && isAllowedContentLanguage(row.language))
     .slice(0, 3);
 }

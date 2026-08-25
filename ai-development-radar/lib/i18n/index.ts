@@ -61,6 +61,9 @@ export function typeMessageKey(type: string): string {
     case "videos":
     case "youtube":
       return "types.video";
+    case "tool":
+    case "tools":
+      return "types.tool";
     default:
       return "common.item";
   }
@@ -76,6 +79,25 @@ export function videoMessageKey(
   isBreakoutVideo?: boolean | null,
 ): string {
   return videoLevelMessageKey(priority, score, isBreakoutVideo);
+}
+
+export function dailyToolKindMessageKey(kind: string): string {
+  switch (kind) {
+    case "NEW_TOOL":
+      return "tools.kindNew";
+    case "MAJOR_UPDATE":
+      return "tools.kindUpdate";
+    case "PRICE_DROP":
+      return "tools.kindPriceDrop";
+    case "PRICE_INCREASE":
+      return "tools.kindPriceIncrease";
+    case "FREE_PLAN_CHANGE":
+      return "tools.kindFreeChange";
+    case "BREAKOUT_TOOL":
+      return "tools.kindBreakout";
+    default:
+      return "tools.kindUpdate";
+  }
 }
 
 export function trendMessageKey(status: string | null | undefined): string | null {

@@ -1,0 +1,255 @@
+"use client";
+
+import { JsonLd } from "@/components/radar/json-ld";
+import { LocaleLink } from "@/components/radar/locale-link";
+import { ScorePills } from "@/components/radar/score-pills";
+import { ToolPricingSections } from "@/components/radar/tools/tool-pricing-sections";
+import { ToolRelations } from "@/components/radar/tools/tool-relations";
+import { useI18n } from "@/components/radar/language-provider";
+import { typeMessageKey } from "@/lib/i18n";
+import type {
+  RadarCatalogItem,
+  ToolEventRow,
+  ToolPlanRow,
+  ToolRelationRow,
+  ToolSnapshotRow,
+  ToolSourceRow,
+} from "@/lib/radar/types";
+import { getSiteUrl, itemUrl } from "@/lib/site";
+import { toolLogoUrl } from "@/lib/tools/logo";
+import {
+  eventTypeMessageKey,
+  formatBillingPeriod,
+  formatToolDate,
+  formatToolMoney,
+} from "@/lib/tools/display";
+
+export function ToolDetailView({
+  item,
+  plans,
+  sources,
+  snapshots,
+  events,
+  relations,
+}: {
+  item: RadarCatalogItem;
+  plans: ToolPlanRow[];
+  sources: ToolSourceRow[];
+  snapshots: ToolSnapshotRow[];
+  events: ToolEventRow[];
+  relations: ToolRelationRow[];
+}) {
+  const { t, locale } = useI18n();
+  const site = getSiteUrl();
+  const logo = toolLogoUrl(item.logo_url, item.official_domain);
+  const summary =
+    (typeof item.ai_summary === "string" && item.ai_summary.trim() && item.ai_summary) ||
+    (typeof item.short_description === "string" && item.short_description.trim() && item.short_description) ||
+    (typeof item.description === "string" && item.description.trim() && item.description) ||
+    t("entity.noAnalysis");
+  const why =
+    typeof item.why_it_matters === "string" && item.why_it_matters.trim()
+      ? item.why_it_matters
+      : t("entity.whyFallback");
+  const useCases = (Array.isArray(item.main_use_cases) ? item.main_use_cases : []).flatMap((useCase) =>
+    typeof useCase === "string" && useCase.trim() ? [useCase] : [],
+  );
+  const pageUrl = itemUrl("tool", item.slug!, locale);
+  const breadcrumb = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: t("entity.homeCrumb"), item: locale === "en" ? `${site}/en` : site },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: t("types.tool"),
+        item: `${site}${locale === "en" ? "/en" : ""}/tools`,
+      },
+      { "@type": "ListItem", position: 3, name: item.name, item: pageUrl },
+    ],
+  };
+  const software: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: item.name,
+    url: pageUrl,
+    description: summary,
+    applicationCategory: "DeveloperApplication",
+    operatingSystem: "Web",
+  };
+  if (item.cheapest_paid_price != null && item.cheapest_paid_currency) {
+    software.offers = {
+      "@type": "Offer",
+      price: Number(item.cheapest_paid_price),
+      priceCurrency: item.cheapest_paid_currency,
+    };
+  }
+
+  return (
+    <article className="mx-auto max-w-6xl px-5 py-10">
+      <JsonLd data={breadcrumb} />
+      <JsonLd data={software} />
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">{t(typeMessageKey("tool"))}</p>
+      <div className="mt-2 flex items-start gap-3">
+        {logo ? (
+          // Official-domain host only; next/image remotePatterns stay closed.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logo} alt="" width={48} height={48} className="size-12 rounded-xl border border-white/10 object-contain" />
+        ) : null}
+        <div>
+          <h1 className="text-4xl font-semibold tracking-tight text-zinc-50">{item.name}</h1>
+          {item.provider ? <p className="mt-2 text-zinc-400">{t("entity.provider", { name: item.provider })}</p> : null}
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-4 text-sm">
+        {item.url ? (
+          <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline">
+            {t("tools.official")}
+          </a>
+        ) : null}
+        {item.github_url ? (
+          <a href={item.github_url} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline">
+            {t("tools.github")}
+          </a>
+        ) : null}
+        {item.docs_url ? (
+          <a href={item.docs_url} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline">
+            {t("tools.docs")}
+          </a>
+        ) : null}
+        {item.pricing_url ? (
+          <a href={item.pricing_url} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline">
+            {t("tools.pricingPage")}
+          </a>
+        ) : null}
+        {item.changelog_url ? (
+          <a href={item.changelog_url} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline">
+            {t("tools.changelog")}
+          </a>
+        ) : null}
+      </div>
+
+      <div className="mt-8">
+        <ScorePills
+          trend={item.trend_score}
+          value={item.developer_value_score}
+          hype={item.hype_risk}
+          radar={item.radar_score}
+          priority={item.radar_priority}
+        />
+      </div>
+
+      <ToolPricingSections item={item} plans={plans} sources={sources} />
+
+      <section className="mt-10 space-y-6">
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-50">{t("entity.whatIs", { name: item.name })}</h2>
+          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">{summary}</p>
+        </div>
+        <div>
+          <h2 className="text-lg font-semibold text-zinc-50">{t("entity.why")}</h2>
+          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">{why}</p>
+        </div>
+        {useCases.length ? (
+          <div>
+            <h2 className="text-lg font-semibold text-zinc-50">{t("entity.useCases")}</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {useCases.map((useCase) => (
+                <li key={useCase} className="rounded-full border border-white/10 px-3 py-1 text-sm text-zinc-300">
+                  {useCase}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold text-zinc-50">{t("tools.history")}</h2>
+        {snapshots.length ? (
+          <ul className="mt-4 space-y-2 text-sm text-zinc-400">
+            {snapshots.map((row) => {
+              const money = formatToolMoney(row.price, row.currency, locale);
+              const when = formatToolDate(row.captured_at, locale);
+              return (
+                <li key={row.id} className="flex flex-wrap justify-between gap-2 border-b border-white/5 py-2">
+                  <span>
+                    {when ?? t("tools.snapshotAt")} · {row.plan_slug}
+                  </span>
+                  <span className="font-mono text-zinc-200">
+                    {money ?? "—"}
+                    {formatBillingPeriod(row.billing_period, locale)
+                      ? ` ${formatBillingPeriod(row.billing_period, locale)}`
+                      : ""}
+                    {row.free_limit_value != null ? ` · ${row.free_limit_value}` : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-zinc-500">{t("tools.noHistory")}</p>
+        )}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-lg font-semibold text-zinc-50">{t("tools.events")}</h2>
+        {events.length ? (
+          <ul className="mt-4 space-y-3">
+            {events.map((event) => (
+              <li key={event.id} className="rounded-2xl border border-white/10 p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-signal">
+                  {t(eventTypeMessageKey(event.event_type))}
+                </p>
+                <p className="mt-1 font-medium text-zinc-100">{event.title ?? t(eventTypeMessageKey(event.event_type))}</p>
+                {event.summary ? <p className="mt-2 text-sm text-zinc-400">{event.summary}</p> : null}
+                {event.previous_value || event.new_value ? (
+                  <p className="mt-2 font-mono text-sm text-zinc-300">
+                    {event.previous_value ?? "—"} → {event.new_value ?? "—"}
+                    {event.percentage_change != null ? ` (${Number(event.percentage_change)}%)` : ""}
+                  </p>
+                ) : null}
+                <p className="mt-2 text-xs text-zinc-500">{formatToolDate(event.detected_at, locale)}</p>
+                {event.source_url ? (
+                  <a
+                    href={event.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-block text-sm text-signal hover:underline"
+                  >
+                    {t("tools.officialSource")}
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm text-zinc-500">{t("tools.noEvents")}</p>
+        )}
+      </section>
+
+      {item.github_url ? (
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold text-zinc-50">{t("tools.adoption")}</h2>
+          <a
+            href={item.github_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-block text-sm text-signal hover:underline"
+          >
+            {t("tools.github")}
+          </a>
+        </section>
+      ) : null}
+
+      <ToolRelations relations={relations} />
+
+      <p className="mt-10 text-sm">
+        <LocaleLink href="/tools" className="text-zinc-400 hover:text-zinc-100">
+          {t("types.tool")}
+        </LocaleLink>
+      </p>
+    </article>
+  );
+}

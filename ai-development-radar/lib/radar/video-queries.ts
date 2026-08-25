@@ -22,7 +22,7 @@ export {
 type VideoRow = Record<string, unknown>;
 
 const VIDEO_COLUMNS = `
-  id, video_id, slug, title, url, channel_id, channel_name, thumbnail_url, published_at,
+  id, video_id, slug, title, url, channel_id, channel_name, language, thumbnail_url, published_at,
   duration_seconds, views, likes, comments, views_per_hour, views_gained, growth_velocity,
   acceleration, engagement_rate, channel_subscribers, channel_baseline_views,
   channel_relative_performance, youtube_impact_score, developer_relevance_score,
@@ -30,12 +30,13 @@ const VIDEO_COLUMNS = `
   summary, why_it_matters, video_content_type, video_format, hours_since_publish
 `;
 
-/** Público: no shorts, duración mínima, no marcados ignore. */
+/** Público: no shorts, duración mínima, no marcados ignore, solo contenido en/es. */
 const PUBLIC_VIDEO_WHERE = `
   developer_relevance_score >= $1
   and coalesce(video_format, 'video') <> 'short'
   and coalesce(duration_seconds, 0) >= ${YOUTUBE_MIN_CONTENT_SECONDS}
   and coalesce(video_recommendation, 'watch') <> 'ignore'
+  and language in ('en', 'es')
 `;
 
 export const getBreakoutVideos = cache(async (limit = 6): Promise<RadarVideo[]> => {

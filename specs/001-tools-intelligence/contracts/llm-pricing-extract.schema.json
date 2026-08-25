@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aidevradar.com/contracts/llm-pricing-extract.schema.json",
+  "title": "LLM pricing extract (untrusted DATA in, JSON out)",
+  "type": "object",
+  "required": ["confidence", "plans", "pricing_labels", "unknown_numeric_limits"],
+  "properties": {
+    "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+    "evidence": { "type": "array", "items": { "type": "string" } },
+    "pricing_labels": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "FREE",
+          "FREE_WITH_LIMITS",
+          "FREE_TRIAL",
+          "OPEN_SOURCE",
+          "SELF_HOSTED_FREE",
+          "BYOK",
+          "PAID_ONLY",
+          "ENTERPRISE",
+          "UNKNOWN"
+        ]
+      }
+    },
+    "unknown_numeric_limits": {
+      "type": "boolean",
+      "description": "true if the source mentions limits without a number"
+    },
+    "plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["plan_name"],
+        "properties": {
+          "plan_name": { "type": "string" },
+          "plan_slug": { "type": ["string", "null"] },
+          "price": { "type": ["number", "null"] },
+          "currency": { "type": ["string", "null"] },
+          "billing_period": {
+            "type": ["string", "null"],
+            "enum": ["monthly", "annual", "usage", "custom", "free", "unknown", null]
+          },
+          "is_free": { "type": ["boolean", "null"] },
+          "is_trial": { "type": ["boolean", "null"] },
+          "is_enterprise": { "type": ["boolean", "null"] },
+          "is_custom_pricing": { "type": ["boolean", "null"] },
+          "trial_days": { "type": ["integer", "null"] },
+          "free_limit_value": { "type": ["number", "null"] },
+          "free_limit_unit": { "type": ["string", "null"] },
+          "free_limit_period": { "type": ["string", "null"] },
+          "free_limit_text": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

@@ -12,12 +12,20 @@ export const YOUTUBE_SEED_CHANNELS = [
   { id: "UC8LeXCWOalN8SxlrPcG-PaQ", handle: "midudev", name: "midudev" },
   { id: "UC4FHiPgS1KXkUMx3dxBUtPg", handle: "HolaMundoDev", name: "HolaMundo" },
   { id: "UCxPD7bsocoAMq8Dj18kmGyQ", handle: "mouredev", name: "MoureDev" },
+  { id: "UCX9NJ471o7Wie1DQe94RVIg", handle: "Fazt", name: "Fazt" },
   { id: "UCMn28O1sQGochG94HdlthbA", handle: "FaztCode", name: "Fazt Code" },
+  { id: "UCVsiHnTNORDqa9558-x9RSw", handle: "FatzDev", name: "Fatz Dev" },
+  { id: "UCl5-lvQyfILb-l2abPk4Ntg", handle: "la_inteligencia_artificial", name: "Inteligencia Artificial" },
+  { id: "UCOTko-zmnQTcOxSRdg5_uOQ", handle: "dotCSVlab", name: "Dot CSV Lab" },
+  { id: "UCy5znSnfMsDwaLlROnZ7Qbg", handle: "DotCSV", name: "Dot CSV" },
 ] as const;
+
+/** Idiomas de contenido admitidos en revisión / listados públicos. */
+export const YOUTUBE_ALLOWED_CONTENT_LANGS = ["en", "es"] as const;
 
 export const YOUTUBE_SEARCH_WINDOW_HOURS = 48;
 /** Ventana para canales seed + sección "nuevos" en UI (semana). */
-export const YOUTUBE_SEED_WINDOW_HOURS = 168;
+export const YOUTUBE_SEED_WINDOW_HOURS = 336;
 export const YOUTUBE_RECENT_WINDOW_HOURS = 168;
 export const YOUTUBE_INTENSIVE_MONITOR_HOURS = 48;
 export const YOUTUBE_SNAPSHOT_INTERVAL_HOURS = 3;

@@ -25,3 +25,18 @@ export {
   getRecentVideos,
   getTrendingVideos,
 } from "@/lib/radar/video-queries";
+
+export {
+  getPublishedTools,
+  getDirectoryTools,
+  getFeaturedToolSignals,
+  getHomeTools,
+  getToolAlternatives,
+  getToolBySlug,
+  getToolCategories,
+  getToolEvents,
+  getToolPlans,
+  getToolRelations,
+  getToolSnapshots,
+  getToolSources,
+} from "@/lib/radar/tool-queries";

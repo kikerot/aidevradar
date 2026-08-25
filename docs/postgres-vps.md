@@ -33,10 +33,12 @@ Tras el primer deploy (o wipe de `n8n_data`):
 # Local
 .\n8n\start.ps1
 
-# VPS
-docker compose -f docker-compose.prod.yml exec -u node n8n \
-  n8n import:workflow --input=/workflows/ai-radar-github-collector.json
-# …skills, mcp, llm, youtube, daily-builder
+# VPS — migraciones nuevas sobre un volumen ya inicializado:
+bash deploy/apply-migrations.sh supabase/migrations/20260825120000_radar_items_tools.sql
+# …
+
+# Workflows (incluye Tools Monitor / Discovery; no el collector combinado):
+bash deploy/vps-seed-n8n.sh
 # o deploy/import-workflows.sh
 ```
 
@@ -78,8 +80,8 @@ npm run dev
 ```bash
 # Tras subir código a /opt/radar-ai y configurar POSTGRES_* + DATABASE_URL=@postgres:
 docker compose -f docker-compose.prod.yml up -d --build
-bash deploy/vps-seed-n8n.sh          # credenciales + import workflows
-bash deploy/vps-run-collectors.sh    # activa schedules y lanza collectors
+bash deploy/vps-seed-n8n.sh          # credenciales + import (incl. Tools Monitor/Discovery)
+bash deploy/vps-run-collectors.sh    # activa schedules; el kick inmediato no dispara Monitor/Discovery
 
 # Si nginx da 502 tras recrear web: docker compose -f docker-compose.prod.yml restart nginx
 # n8n UI: ssh -L 5678:127.0.0.1:5678 root@VPS  → http://localhost:5678

@@ -11,12 +11,12 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
     es: {
       title: "Novedades IA para desarrolladores",
       description:
-        "Radar diario de novedades de IA para desarrolladores: repos, skills, MCP, modelos LLM y vídeos ordenados por señal, no por hype. Actualizado cada mañana.",
+        "Radar diario de novedades de IA para desarrolladores: repos, skills, MCP, modelos LLM, AI Tools y vídeos ordenados por señal, no por hype. Actualizado cada mañana.",
     },
     en: {
       title: "AI news for developers",
       description:
-        "Daily radar of AI news for developers: repos, skills, MCP, LLM models and YouTube videos ranked by signal, not hype. Updated every morning.",
+        "Daily radar of AI news for developers: repos, skills, MCP, LLM models, AI Tools and YouTube videos ranked by signal, not hype. Updated every morning.",
     },
   },
   trending: {
@@ -112,6 +112,18 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
       title: "AI Developer Videos: Trending AI Coding & Agent Videos",
       description:
         "Discover the most relevant YouTube videos about AI coding, developer tools, agents, MCP, LLMs and software development.",
+    },
+  },
+  tools: {
+    es: {
+      title: "AI Tools for Developers",
+      description:
+        "Herramientas de IA que usan los developers: precios verificados, planes gratuitos y sus límites, cambios de producto y Radar Score. No es un marketplace genérico.",
+    },
+    en: {
+      title: "AI Tools for Developers",
+      description:
+        "AI tools developers actually use: verified pricing, free tiers and limits, product updates, and Radar scores — not a generic app marketplace.",
     },
   },
   drops: {
@@ -308,4 +320,46 @@ export function entitySeoDescription(name: string, locale: Locale, stored?: stri
     stored ||
     `Sigue el crecimiento, el valor para developers y el Radar Score de ${name}. Novedades de IA en AI Dev Radar.`
   );
+}
+
+export function toolSeoTitle(name: string, locale: Locale, stored?: string | null) {
+  if (stored && stored.trim()) return stored.trim();
+  if (locale === "en") return `${name} Pricing, Free Tier, Limits & Alternatives`;
+  return `${name}: precios, plan gratuito, límites y alternativas`;
+}
+
+export function toolSeoDescription(
+  name: string,
+  locale: Locale,
+  input: {
+    purpose?: string | null;
+    verifiedAt?: string | null;
+    stored?: string | null;
+  },
+) {
+  if (input.stored && input.stored.trim()) return input.stored.trim();
+  const purpose = (input.purpose ?? "").trim();
+  const parsed = input.verifiedAt ? new Date(input.verifiedAt) : null;
+  const date =
+    parsed && !Number.isNaN(parsed.getTime())
+      ? new Intl.DateTimeFormat(locale === "en" ? "en-US" : "es-ES", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        }).format(parsed)
+      : null;
+  if (locale === "en") {
+    const head = purpose
+      ? `${name}: ${purpose.replace(/\.$/, "")}.`
+      : `${name} pricing, free tier and limits for developers.`;
+    const pricing = "Verified pricing and free-tier limits on AI Dev Radar — we do not invent numbers.";
+    const verified = date ? ` Last verified ${date}.` : "";
+    return `${head} ${pricing}${verified}`.slice(0, 320);
+  }
+  const head = purpose
+    ? `${name}: ${purpose.replace(/\.$/, "")}.`
+    : `Precios, plan gratuito y límites de ${name} para developers.`;
+  const pricing = "Precios verificados y límites del plan gratuito en AI Dev Radar; no inventamos cifras.";
+  const verified = date ? ` Última verificación: ${date}.` : "";
+  return `${head} ${pricing}${verified}`.slice(0, 320);
 }

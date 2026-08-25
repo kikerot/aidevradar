@@ -15,6 +15,8 @@ import type {
   RadarVideoPick,
   TrendStatus,
 } from "@/lib/radar/types";
+import { parseTools } from "@/lib/radar/tool-map";
+import { isAllowedContentLanguage } from "@/lib/youtube/language";
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -100,6 +102,7 @@ export function normalizeRadarType(value: unknown): RadarType | null {
   if (raw === "mcp" || raw === "mcp server" || raw === "mcp_server") return "mcp";
   if (raw === "llm" || raw === "model" || raw === "models") return "llm";
   if (raw === "video" || raw === "videos" || raw === "youtube") return "video";
+  if (raw === "tool" || raw === "tools") return "tool";
   return null;
 }
 
@@ -395,42 +398,47 @@ export function parseVideos(
   const catsName = catalogByName(catalog);
   const extra = extrasById(extras);
   const extraName = extrasByName(extras);
-  return asRecordArray(value).slice(0, 3).map((row) => {
-    const rawId = firstString(row.id, row.item_id);
-    const name = firstString(row.title, row.name);
-    const item = lookupCatalog(rawId, name, cats, catsName);
-    const extraRow = lookupExtras(rawId, name, extra, extraName);
-    const base = baseFromRow({ ...row, name: name ?? row.name }, item, extraRow);
-    return {
-      ...base,
-      type: "video" as const,
-      name: firstString(row.title, row.name, item?.name) ?? base.name,
-      video_id: firstString(row.video_id, row.external_id, item?.external_id, item?.video_id),
-      channel_name: firstString(row.channel_name, item?.channel_name),
-      thumbnail_url: firstString(row.thumbnail_url, item?.thumbnail_url),
-      published_at: firstString(row.published_at, item?.published_at),
-      views: firstNumber(row.views, item?.views),
-      likes: firstNumber(row.likes, item?.likes),
-      comments: firstNumber(row.comments, item?.comments),
-      views_per_hour: firstNumber(row.views_per_hour, item?.views_per_hour),
-      views_gained: firstNumber(row.views_gained, item?.views_gained),
-      growth_percentage: firstNumber(row.growth_percentage),
-      channel_baseline_multiplier: firstNumber(
-        row.channel_baseline_multiplier,
-        row.channel_relative_performance,
-        item?.channel_relative_performance,
-      ),
-      youtube_impact_score: firstNumber(row.youtube_impact_score, item?.youtube_impact_score),
-      developer_relevance_score: firstNumber(
-        row.developer_relevance_score,
-        item?.developer_relevance_score,
-      ),
-      breakout: asBoolean(row.breakout) ?? asBoolean(row.is_breakout) ?? Boolean(item?.is_breakout),
-      best_explanation:
-        asBoolean(row.best_explanation) ?? Boolean(item?.best_explanation),
-      duration_seconds: firstNumber(row.duration_seconds, item?.duration_seconds),
-    };
-  }).filter((row) => Boolean(row.video_id));
+  return asRecordArray(value)
+    .flatMap((row) => {
+      const rawId = firstString(row.id, row.item_id);
+      const name = firstString(row.title, row.name);
+      const item = lookupCatalog(rawId, name, cats, catsName);
+      const extraRow = lookupExtras(rawId, name, extra, extraName);
+      if (!isAllowedContentLanguage(firstString(row.language, item?.language))) return [];
+      const base = baseFromRow({ ...row, name: name ?? row.name }, item, extraRow);
+      const videoId = firstString(row.video_id, row.external_id, item?.external_id, item?.video_id);
+      if (!videoId) return [];
+      return [{
+        ...base,
+        type: "video" as const,
+        name: firstString(row.title, row.name, item?.name) ?? base.name,
+        video_id: videoId,
+        channel_name: firstString(row.channel_name, item?.channel_name),
+        thumbnail_url: firstString(row.thumbnail_url, item?.thumbnail_url),
+        published_at: firstString(row.published_at, item?.published_at),
+        views: firstNumber(row.views, item?.views),
+        likes: firstNumber(row.likes, item?.likes),
+        comments: firstNumber(row.comments, item?.comments),
+        views_per_hour: firstNumber(row.views_per_hour, item?.views_per_hour),
+        views_gained: firstNumber(row.views_gained, item?.views_gained),
+        growth_percentage: firstNumber(row.growth_percentage),
+        channel_baseline_multiplier: firstNumber(
+          row.channel_baseline_multiplier,
+          row.channel_relative_performance,
+          item?.channel_relative_performance,
+        ),
+        youtube_impact_score: firstNumber(row.youtube_impact_score, item?.youtube_impact_score),
+        developer_relevance_score: firstNumber(
+          row.developer_relevance_score,
+          item?.developer_relevance_score,
+        ),
+        breakout: asBoolean(row.breakout) ?? asBoolean(row.is_breakout) ?? Boolean(item?.is_breakout),
+        best_explanation:
+          asBoolean(row.best_explanation) ?? Boolean(item?.best_explanation),
+        duration_seconds: firstNumber(row.duration_seconds, item?.duration_seconds),
+      }];
+    })
+    .slice(0, 3);
 }
 
 export function parsePriceChanges(
@@ -506,6 +514,7 @@ export function fallbackWorthTrying(edition: Omit<DailyRadarEdition, "try_this_w
     ...edition.mcps.map((item) => ({ item, type: "mcp" as const })),
     ...edition.llms.map((item) => ({ item, type: "llm" as const })),
     ...edition.videos.map((item) => ({ item, type: "video" as const })),
+    ...edition.tools.map((item) => ({ item, type: "tool" as const })),
   ]
     .map(({ item, type }) => ({
       id: item.id,
@@ -568,6 +577,7 @@ export function buildEdition(
     mcps: unknown;
     llms: unknown;
     videos?: unknown;
+    tools?: unknown;
     price_changes: unknown;
     try_this_week: unknown;
   },
@@ -578,6 +588,7 @@ export function buildEdition(
   const mcps = parseMcps(row.mcps, lookup.catalog, lookup.extras);
   const llms = parseModels(row.llms, lookup.catalog, lookup.extras);
   const videos = parseVideos(row.videos, lookup.catalog, lookup.extras);
+  const tools = parseTools(row.tools);
   const price_changes = parsePriceChanges(row.price_changes, lookup.catalog);
   const parsedPicks = parseRecommendations(row.try_this_week, lookup.catalog);
   const try_this_week =
@@ -594,6 +605,7 @@ export function buildEdition(
           mcps,
           llms,
           videos,
+          tools,
           price_changes,
         });
 
@@ -605,6 +617,7 @@ export function buildEdition(
     mcps,
     llms,
     videos,
+    tools,
     price_changes,
     try_this_week,
   };
@@ -621,6 +634,7 @@ export function buildEdition(
     mcps,
     llms,
     videos,
+    tools,
     price_changes,
     try_this_week,
     counts: {
@@ -629,6 +643,7 @@ export function buildEdition(
       mcps: mcps.length,
       llms: llms.length,
       videos: videos.length,
+      tools: tools.length,
     },
   };
 }

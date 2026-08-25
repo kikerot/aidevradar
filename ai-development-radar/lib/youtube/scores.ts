@@ -111,7 +111,8 @@ export function youtubeWatchUrl(videoId: string): string {
 }
 
 export function youtubeThumbnailUrl(videoId: string): string {
-  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+  // maxres cuando existe; la tarjeta usa object-contain para no recortar.
+  return `https://i.ytimg.com/vi/${videoId}/hq720.jpg`;
 }
 
 export function calculateVideoRadarScore(

@@ -184,7 +184,7 @@ const FILES = {
         return pgNode(
           clean(n),
           upsertItems(`
-            const cols=['name','type','source','url','description','external_id','video_id','channel_id','channel_name','thumbnail_url','published_at','duration_seconds','video_format','views','likes','comments','views_per_hour','views_gained','growth_velocity','acceleration','engagement_rate','channel_subscribers','channel_baseline_views','channel_relative_performance','youtube_impact_score','developer_relevance_score','developer_value_score','trend_score','is_breakout','best_explanation','last_seen'];
+            const cols=['name','type','source','url','description','external_id','video_id','channel_id','channel_name','language','thumbnail_url','published_at','duration_seconds','video_format','views','likes','comments','views_per_hour','views_gained','growth_velocity','acceleration','engagement_rate','channel_subscribers','channel_baseline_views','channel_relative_performance','youtube_impact_score','developer_relevance_score','developer_value_score','trend_score','is_breakout','best_explanation','last_seen'];
             const vals=cols.map(c=>esc(j[c]));
             const updates=cols.filter(c=>c!=='source'&&c!=='external_id').map(c=>c+'=EXCLUDED.'+c);
           `),

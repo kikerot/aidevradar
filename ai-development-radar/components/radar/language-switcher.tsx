@@ -1,5 +1,6 @@
 "use client";
 
+/** Site UI locale (es/en chrome). Independent of YouTube video content language. */
 import { usePathname } from "next/navigation";
 import { LOCALES, persistLocale, splitLocalePath, withLocalePath } from "@/lib/i18n";
 import { useI18n } from "@/components/radar/language-provider";

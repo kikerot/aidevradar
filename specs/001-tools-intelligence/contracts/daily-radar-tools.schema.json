@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aidevradar.com/contracts/daily-radar-tools.schema.json",
+  "title": "radar_daily.tools",
+  "description": "At most 5 objects. Daily Builder must not pad with low-signal items. Prices here are copies of already-verified DB facts, not LLM inventions.",
+  "type": "array",
+  "maxItems": 5,
+  "items": {
+    "type": "object",
+    "additionalProperties": true,
+    "required": ["name", "slug", "kind"],
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "NEW_TOOL",
+          "MAJOR_UPDATE",
+          "PRICE_DROP",
+          "PRICE_INCREASE",
+          "FREE_PLAN_CHANGE",
+          "BREAKOUT_TOOL"
+        ]
+      },
+      "id": { "type": "string", "format": "uuid" },
+      "name": { "type": "string" },
+      "slug": { "type": "string" },
+      "category": { "type": ["string", "null"] },
+      "radar_score": { "type": ["number", "null"] },
+      "radar_priority": { "type": ["string", "null"] },
+      "pricing_summary": { "type": ["string", "null"] },
+      "cheapest_paid_price": { "type": ["number", "null"] },
+      "cheapest_paid_currency": { "type": ["string", "null"] },
+      "free_limit_text": { "type": ["string", "null"] },
+      "latest_change": { "type": ["string", "null"] },
+      "why_it_matters": { "type": ["string", "null"] },
+      "previous_price": { "type": ["number", "null"] },
+      "new_price": { "type": ["number", "null"] },
+      "percentage_change": { "type": ["number", "null"] },
+      "developer_impact": { "type": ["string", "null"] },
+      "event_id": { "type": ["string", "null"] },
+      "verification_status": { "type": ["string", "null"] }
+    }
+  }
+}

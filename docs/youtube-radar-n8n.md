@@ -34,6 +34,24 @@ Cada **3 horas** (`Europe/Madrid`). Durante las primeras 48h desde `published_at
 11. Gemini 2.5 Flash solo para el **top 15** sin `developer_relevance_score`.
 12. PATCH análisis. `continueOnFail` en YouTube/Gemini: si falla, el Daily Builder sigue con las otras fuentes.
 
+## Filtro de idioma (en/es)
+
+Tras calidad (shorts/clickbait), **Flatten Videos** aplica el gate de contenido:
+
+1. Preferir `snippet.defaultAudioLanguage` / `defaultLanguage` (BCP-47 → primary).
+2. Solo `en` / `es` pasan a score + Gemini; el resto se descarta (sin upsert nuevo).
+3. Contadores en la salida de Flatten: `acceptedLanguage`, `rejectedLanguage`, `rejectedQuality` (+ `rejectedLanguageSamples`).
+4. Upsert escribe `radar_items.language`. Listados públicos: `language IN ('en','es')`.
+
+Tras editar el JSON montado en el VPS: **reiniciar n8n** si el bind mount sigue el inode antiguo, luego `n8n import:workflow` + activar la versión publicada.
+
+```powershell
+node scripts/patch-youtube-language.mjs
+# en VPS: scp workflow, docker compose restart n8n, import + activate, run collector
+```
+
+## Scores
+
 ## Quota (orden de magnitud, default 10 000 u/día)
 
 | Llamada | Coste | Por corrida |

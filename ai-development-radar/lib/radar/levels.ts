@@ -78,6 +78,11 @@ export function radarLevelFromScore(score: number | null | undefined): RadarLeve
   return "ignore";
 }
 
+export {
+  isToolBreakout,
+  type ToolBreakoutSignals,
+} from "@/lib/tools/breakout";
+
 export function isBreakout(score: number | null | undefined, signals?: BreakoutSignals): boolean {
   if (radarLevelFromScore(score) !== "breakout") return false;
   if (!signals) return true;

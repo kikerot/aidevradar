@@ -32,6 +32,7 @@ export async function getCatalog(
   return withDbTimeout(async () => {
     const sql = getSql();
     const limit = options.limit ?? 100;
+    const publishedTools = sql`and (type <> 'tool' or coalesce(publish_status, 'published') = 'published')`;
     // Callers only use radar_score; keep ORDER BY static for safe parameterization.
     void options.order;
 
@@ -43,6 +44,7 @@ export async function getCatalog(
             and seo_indexable = true
             and radar_score >= ${options.minScore}
             and slug is not null
+            ${publishedTools}
           order by radar_score desc nulls last
           limit ${limit}
         `) as RadarCatalogItem[];
@@ -53,6 +55,7 @@ export async function getCatalog(
           where type = ${options.type}
             and seo_indexable = true
             and slug is not null
+            ${publishedTools}
           order by radar_score desc nulls last
           limit ${limit}
         `) as RadarCatalogItem[];
@@ -63,6 +66,7 @@ export async function getCatalog(
           where type = ${options.type}
             and radar_score >= ${options.minScore}
             and slug is not null
+            ${publishedTools}
           order by radar_score desc nulls last
           limit ${limit}
         `) as RadarCatalogItem[];
@@ -71,6 +75,7 @@ export async function getCatalog(
         select * from public.radar_catalog
         where type = ${options.type}
           and slug is not null
+          ${publishedTools}
         order by radar_score desc nulls last
         limit ${limit}
       `) as RadarCatalogItem[];
@@ -83,6 +88,7 @@ export async function getCatalog(
           and seo_indexable = true
           and radar_score >= ${options.minScore}
           and slug is not null
+          ${publishedTools}
         order by radar_score desc nulls last
         limit ${limit}
       `) as RadarCatalogItem[];
@@ -93,6 +99,7 @@ export async function getCatalog(
         where type <> 'video'
           and seo_indexable = true
           and slug is not null
+          ${publishedTools}
         order by radar_score desc nulls last
         limit ${limit}
       `) as RadarCatalogItem[];
@@ -103,6 +110,7 @@ export async function getCatalog(
         where type <> 'video'
           and radar_score >= ${options.minScore}
           and slug is not null
+          ${publishedTools}
         order by radar_score desc nulls last
         limit ${limit}
       `) as RadarCatalogItem[];
@@ -111,6 +119,7 @@ export async function getCatalog(
       select * from public.radar_catalog
       where type <> 'video'
         and slug is not null
+        ${publishedTools}
       order by radar_score desc nulls last
       limit ${limit}
     `) as RadarCatalogItem[];
@@ -122,7 +131,9 @@ export async function getItemBySlug(type: RadarType, slug: string) {
     const sql = getSql();
     const rows = await sql`
       select * from public.radar_catalog
-      where type = ${type} and slug = ${slug}
+      where type = ${type}
+        and slug = ${slug}
+        and (type <> 'tool' or coalesce(publish_status, 'published') = 'published')
       limit 1
     `;
     return (rows[0] as RadarCatalogItem | undefined) ?? null;
@@ -162,7 +173,7 @@ export async function getAlternatives(item: RadarCatalogItem, limit = 3) {
 }
 
 export async function getNewTodayCounts() {
-  const emptyCounts = { repo: 0, skill: 0, mcp: 0, llm: 0, video: 0 };
+  const emptyCounts = { repo: 0, skill: 0, mcp: 0, llm: 0, video: 0, tool: 0 };
   return withDbTimeout(async () => {
     const sql = getSql();
     const today = madridToday();
@@ -173,7 +184,7 @@ export async function getNewTodayCounts() {
     const counts = { ...emptyCounts };
     for (const row of rows) {
       const type = row.type as RadarType;
-      if (type in counts) counts[type] += 1;
+      if (type in counts) counts[type as keyof typeof counts] += 1;
     }
     return counts;
   }, emptyCounts);
@@ -220,7 +231,7 @@ export async function getLatestDaily() {
     const sql = getSql();
     try {
       const rows = await sql`
-        select radar_date, title, daily_summary, repos, skills, mcps, llms, videos, price_changes, try_this_week
+        select radar_date, title, daily_summary, repos, skills, mcps, llms, videos, tools, price_changes, try_this_week
         from public.radar_daily
         order by radar_date desc
         limit 1
@@ -228,7 +239,23 @@ export async function getLatestDaily() {
       return (rows[0] as RadarDaily | undefined) ?? null;
     } catch (error) {
       const msg = error instanceof Error ? error.message : "";
-      if (!/videos/i.test(msg)) throw error;
+      if (/tools/i.test(msg)) {
+        try {
+          const rows = await sql`
+            select radar_date, title, daily_summary, repos, skills, mcps, llms, videos, price_changes, try_this_week
+            from public.radar_daily
+            order by radar_date desc
+            limit 1
+          `;
+          if (!rows[0]) return null;
+          return { ...(rows[0] as RadarDaily), tools: [] };
+        } catch (inner) {
+          const innerMsg = inner instanceof Error ? inner.message : "";
+          if (!/videos/i.test(innerMsg)) throw inner;
+        }
+      } else if (!/videos/i.test(msg)) {
+        throw error;
+      }
       const rows = await sql`
         select radar_date, title, daily_summary, repos, skills, mcps, llms, price_changes, try_this_week
         from public.radar_daily
@@ -236,7 +263,7 @@ export async function getLatestDaily() {
         limit 1
       `;
       if (!rows[0]) return null;
-      return { ...(rows[0] as RadarDaily), videos: [] };
+      return { ...(rows[0] as RadarDaily), videos: [], tools: [] };
     }
   }, null);
 }
@@ -245,22 +272,38 @@ export const getDailyByDate = cache(async (date: string) => {
   if (!isValidRadarDate(date)) return null;
   return withDbTimeout(async () => {
     const sql = getSql();
+    type DailyRow = RadarDaily & { status?: string | null; created_at?: string | null };
+    const withDate = (row: DailyRow): DailyRow => ({ ...row, radar_date: asDateKey(row.radar_date) });
     try {
       const rows = await sql`
-        select radar_date, title, daily_summary, repos, skills, mcps, llms, videos,
+        select radar_date, title, daily_summary, repos, skills, mcps, llms, videos, tools,
                price_changes, try_this_week, status, created_at
         from public.radar_daily
         where radar_date = ${date}::date
         limit 1
       `;
       if (!rows[0]) return null;
-      return {
-        ...(rows[0] as RadarDaily & { status?: string | null; created_at?: string | null }),
-        radar_date: asDateKey(rows[0].radar_date),
-      };
+      return withDate(rows[0] as DailyRow);
     } catch (error) {
       const msg = error instanceof Error ? error.message : "";
-      if (!/videos/i.test(msg)) throw error;
+      if (/tools/i.test(msg)) {
+        try {
+          const rows = await sql`
+            select radar_date, title, daily_summary, repos, skills, mcps, llms, videos,
+                   price_changes, try_this_week, status, created_at
+            from public.radar_daily
+            where radar_date = ${date}::date
+            limit 1
+          `;
+          if (!rows[0]) return null;
+          return withDate({ ...(rows[0] as DailyRow), tools: [] });
+        } catch (inner) {
+          const innerMsg = inner instanceof Error ? inner.message : "";
+          if (!/videos/i.test(innerMsg)) throw inner;
+        }
+      } else if (!/videos/i.test(msg)) {
+        throw error;
+      }
       const rows = await sql`
         select radar_date, title, daily_summary, repos, skills, mcps, llms,
                price_changes, try_this_week, status, created_at
@@ -269,11 +312,7 @@ export const getDailyByDate = cache(async (date: string) => {
         limit 1
       `;
       if (!rows[0]) return null;
-      return {
-        ...(rows[0] as RadarDaily & { status?: string | null; created_at?: string | null }),
-        videos: [],
-        radar_date: asDateKey(rows[0].radar_date),
-      };
+      return withDate({ ...(rows[0] as DailyRow), videos: [], tools: [] });
     }
   }, null);
 });
@@ -431,6 +470,7 @@ export const getDailyRadar = cache(async (date: string): Promise<DailyRadarEditi
       ...collectIds(row.mcps),
       ...collectIds(row.llms),
       ...collectIds(row.videos),
+      ...collectIds(row.tools),
       ...collectIds(row.price_changes),
       ...collectIds(row.try_this_week),
     ]),
@@ -442,6 +482,7 @@ export const getDailyRadar = cache(async (date: string): Promise<DailyRadarEditi
       ...collectNames(row.mcps),
       ...collectNames(row.llms),
       ...collectNames(row.videos),
+      ...collectNames(row.tools),
       ...collectNames(row.price_changes),
       ...collectNames(row.try_this_week),
     ]),
@@ -477,6 +518,7 @@ export async function getIndexableSitemapRows(): Promise<
       where seo_indexable = true
         and type <> 'video'
         and slug is not null
+        and (type <> 'tool' or coalesce(publish_status, 'published') = 'published')
     `;
     return rows as unknown as {
       slug: string | null;
@@ -494,6 +536,7 @@ export async function getIndexableSlugs(type: RadarType) {
       where type = ${type}
         and seo_indexable = true
         and slug is not null
+        and (${type} <> 'tool' or coalesce(publish_status, 'published') = 'published')
     `;
     return data.map((row) => row.slug as string);
   }, [] as string[]);

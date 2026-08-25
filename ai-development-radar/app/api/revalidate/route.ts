@@ -16,6 +16,7 @@ export async function POST(request: Request) {
   revalidatePath("/skills");
   revalidatePath("/mcp");
   revalidatePath("/models");
+  revalidatePath("/tools");
   revalidatePath("/price-drops");
   revalidatePath("/radar");
   revalidatePath("/sitemap.xml");

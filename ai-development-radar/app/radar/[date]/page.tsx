@@ -45,8 +45,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     edition.daily_summary ||
     (locale === "en"
-      ? "Today's AI news for developers: repositories, agent skills, MCP servers, LLM releases and model price changes."
-      : "Novedades de IA para desarrolladores hoy: repositorios, skills, servidores MCP, modelos LLM y cambios de precio.");
+      ? edition.tools.length
+        ? "Today's AI news for developers: repositories, agent skills, MCP servers, LLM releases, AI tools and model price changes."
+        : "Today's AI news for developers: repositories, agent skills, MCP servers, LLM releases and model price changes."
+      : edition.tools.length
+        ? "Novedades de IA para desarrolladores hoy: repositorios, skills, servidores MCP, modelos LLM, AI Tools y cambios de precio."
+        : "Novedades de IA para desarrolladores hoy: repositorios, skills, servidores MCP, modelos LLM y cambios de precio.");
   return pageMetadata({
     locale,
     path: `/radar/${date}`,

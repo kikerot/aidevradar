@@ -12,7 +12,7 @@ import type {
 
 type SignalSource = Pick<
   DailyRadarEdition,
-  "radar_date" | "title" | "repos" | "skills" | "mcps" | "llms" | "videos" | "price_changes" | "try_this_week"
+  "radar_date" | "title" | "repos" | "skills" | "mcps" | "llms" | "videos" | "tools" | "price_changes" | "try_this_week"
 >;
 
 function displayName(name: string) {
@@ -70,6 +70,7 @@ function themeOf(source: SignalSource, locale: Locale) {
     ...source.mcps,
     ...source.llms,
     ...source.videos,
+    ...source.tools,
   ]
     .map((item) => `${item.name} ${why(item)}`)
     .join(" ")
@@ -144,6 +145,18 @@ function videoLine(item: RadarVideoPick, locale: Locale) {
   return name;
 }
 
+function toolLine(item: DailyRadarEdition["tools"][number]) {
+  const name = displayName(item.name);
+  const bits = [
+    item.pricing_summary,
+    item.latest_change,
+    item.percentage_change != null ? formatPct(item.percentage_change) : null,
+  ].filter(Boolean);
+  const reason = why(item);
+  const head = bits.length ? `${name} (${bits.join(" · ")})` : name;
+  return reason ? `${head}: ${reason}` : head;
+}
+
 function priceLine(item: PriceChange, locale: Locale) {
   const name = displayName(item.model);
   const change = item.input_change_percentage ?? item.output_change_percentage ?? item.change_percentage;
@@ -166,10 +179,11 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
   const mcps = source.mcps.slice(0, 3);
   const models = source.llms.slice(0, 3);
   const videos = source.videos.slice(0, 3);
+  const tools = source.tools.slice(0, 5);
   const prices = source.price_changes.slice(0, 3);
-  const pick = source.try_this_week[0] ?? repos[0] ?? skills[0] ?? models[0] ?? mcps[0] ?? videos[0];
+  const pick = source.try_this_week[0] ?? repos[0] ?? skills[0] ?? models[0] ?? mcps[0] ?? tools[0] ?? videos[0];
 
-  if (!repos.length && !skills.length && !mcps.length && !models.length && !videos.length && !prices.length) {
+  if (!repos.length && !skills.length && !mcps.length && !models.length && !videos.length && !tools.length && !prices.length) {
     return null;
   }
 
@@ -209,6 +223,11 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
         `On YouTube I am ranking impact for developers, not raw view count. ${videos.map((item) => videoLine(item, locale)).join(" ")}`,
       );
     }
+    if (tools.length) {
+      paragraphs.push(
+        `On AI tools I only keep verified pricing and material product changes — no invented numbers. ${tools.map((item) => toolLine(item)).join(" ")}`,
+      );
+    }
     if (prices.length) {
       paragraphs.push(
         `Price and availability changes that actually matter: ${prices.map((item) => priceLine(item, locale)).join(" ")}`,
@@ -216,7 +235,7 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
     }
     if (leadName) {
       const rest = listJoin(
-        [...repos, ...skills, ...models, ...videos].slice(0, 4).map((item) => displayName(item.name)),
+        [...repos, ...skills, ...models, ...tools, ...videos].slice(0, 4).map((item) => displayName(item.name)),
         locale,
       );
       paragraphs.push(
@@ -254,6 +273,11 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
         `En YouTube priorizo repercusión real para developers, no las views brutas. ${videos.map((item) => videoLine(item, locale)).join(" ")}`,
       );
     }
+    if (tools.length) {
+      paragraphs.push(
+        `En AI Tools solo cuento precios verificados y cambios de producto materiales: no invento cifras. ${tools.map((item) => toolLine(item)).join(" ")}`,
+      );
+    }
     if (prices.length) {
       paragraphs.push(
         `Cambios de precio y disponibilidad que sí importan: ${prices.map((item) => priceLine(item, locale)).join(" ")}`,
@@ -261,7 +285,7 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
     }
     if (leadName) {
       const rest = listJoin(
-        [...repos, ...skills, ...models, ...videos].slice(0, 4).map((item) => displayName(item.name)),
+        [...repos, ...skills, ...models, ...tools, ...videos].slice(0, 4).map((item) => displayName(item.name)),
         locale,
       );
       paragraphs.push(

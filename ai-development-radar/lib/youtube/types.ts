@@ -83,6 +83,8 @@ export type RadarVideo = {
   why_it_matters?: string | null;
   content_type?: VideoContentType | string | null;
   video_format?: VideoFormat;
+  /** Spoken/content language (ISO 639-1); not site UI locale. */
+  language?: string | null;
   url: string;
 };
 

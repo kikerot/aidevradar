@@ -11,6 +11,7 @@ import { SkillRadarCard } from "@/components/radar/skill-radar-card";
 import { McpRadarCard } from "@/components/radar/mcp-radar-card";
 import { ModelRadarCard } from "@/components/radar/model-radar-card";
 import { PriceChangeCard } from "@/components/radar/price-change-card";
+import { ToolDailyCard } from "@/components/radar/tools/tool-daily-card";
 import { RadarNav } from "@/components/radar/radar-nav";
 import { RadarLevelLegend } from "@/components/radar/radar-level-legend";
 import { VideoSection } from "@/components/radar/videos/VideoSection";
@@ -64,6 +65,7 @@ export function DailyRadarView({
           { label: t("daily.countMcps"), value: edition.counts.mcps },
           { label: t("daily.countModels"), value: edition.counts.llms },
           { label: t("daily.countVideos"), value: edition.counts.videos },
+          { label: t("daily.countTools"), value: edition.counts.tools },
         ]}
         copyUrl={canonicalUrl}
         copyLabel={t("daily.copy")}
@@ -236,6 +238,27 @@ export function DailyRadarView({
                   structured: t("entity.structured"),
                   radarCaption: t(radarMessageKey(item.radar_priority ?? item.recommendation, item.radar_score)),
                   why: t("daily.why"),
+                }}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {edition.tools.length ? (
+        <section className="mt-12">
+          <SectionHeader kicker={t("daily.toolsKicker")} title={t("daily.toolsTitle")} />
+          <div className="grid gap-3 lg:grid-cols-1">
+            {edition.tools.map((item) => (
+              <ToolDailyCard
+                key={item.id ?? item.slug ?? item.name}
+                item={item}
+                labels={{
+                  badge: badgeFor(item.radar_priority ?? item.recommendation, item.radar_score),
+                  radarCaption: t(radarMessageKey(item.radar_priority ?? item.recommendation, item.radar_score)),
+                  why: t("daily.why"),
+                  pricing: t("daily.toolPricing"),
+                  latest: t("daily.toolLatest"),
                 }}
               />
             ))}

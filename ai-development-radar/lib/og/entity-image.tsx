@@ -12,6 +12,7 @@ const TYPE_LABEL: Record<RadarType, string> = {
   mcp: "MCP",
   llm: "Model",
   video: "Video",
+  tool: "Tool",
 };
 
 export async function entityOpenGraphImage(type: RadarType, slug: string) {

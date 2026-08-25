@@ -58,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry("/skills", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
     ...entry("/mcp", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
     ...entry("/models", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
+    ...entry("/tools", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
     ...entry("/videos", { lastModified: new Date(), priority: 0.7, changeFrequency: "hourly" }),
     ...entry("/legal", { lastModified: new Date(), priority: 0.2, changeFrequency: "yearly" }),
     ...entry("/privacy", { lastModified: new Date(), priority: 0.2, changeFrequency: "yearly" }),

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aidevradar.com/contracts/seed-tools.schema.json",
+  "title": "Tool seed identity",
+  "description": "Allowed in SQL seed / migration. Forbidden: price, limits, trial_days, feature lists copied from memory.",
+  "type": "object",
+  "required": ["name", "official_domain", "url"],
+  "additionalProperties": false,
+  "properties": {
+    "name": { "type": "string", "examples": ["Cursor"] },
+    "official_domain": { "type": "string", "examples": ["cursor.com"] },
+    "url": { "type": "string", "format": "uri", "examples": ["https://cursor.com"] },
+    "pricing_url": { "type": ["string", "null"], "format": "uri" },
+    "docs_url": { "type": ["string", "null"] },
+    "changelog_url": { "type": ["string", "null"] },
+    "github_url": { "type": ["string", "null"] },
+    "primary_category": { "type": "string", "examples": ["ai-ide"] },
+    "aliases": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

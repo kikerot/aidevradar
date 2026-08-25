@@ -1,0 +1,194 @@
+{
+  "id": "aiRadarToolsDiscovery",
+  "name": "AI Radar — Tools Discovery",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Radar — Tools Discovery\n\nSchedule: 08:00 Europe/Madrid (después de GitHub 07:00, antes del Monitor 08:30).\n\n1. Credencial **Radar Postgres** únicamente. V1 no usa Groq ni Product Hunt.\n2. Señales: `radar_items.type = 'repo'` ya en el radar.\n3. Inserta `candidate` + `needs_review` + `seo_indexable = false`.\n4. **No** escribe `tool_plans` ni precios verificados.\n5. Prueba: `TOOLS_DISCOVERY_LIMIT` (default 5). Nunca `NEXT_PUBLIC_`.\n\nRunbook: `docs/n8n/tools-discovery.md`.",
+        "height": 420,
+        "width": 400,
+        "color": 5
+      },
+      "id": "note-setup",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        40
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  r.id AS repo_id,\n  r.name,\n  r.url,\n  r.github_url,\n  r.description,\n  r.ai_summary,\n  r.official_domain,\n  r.website_url,\n  r.pricing_url,\n  r.docs_url,\n  r.changelog_url,\n  r.stars\nFROM public.radar_items r\nWHERE r.type = 'repo'\n  AND coalesce(r.url, r.github_url) ~* 'github\\\\.com/'\n  AND coalesce(r.url, '') !~* 'producthunt'\n  AND (\n    coalesce(r.description, '') ~* '(cli|coding assistant|agent|copilot|ide|mcp|llm)'\n    OR r.name ~* '(agent|copilot|claude|aider|cline|cursor|codex)'\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM public.radar_items t\n    WHERE t.type = 'tool'\n      AND (\n        t.github_url = coalesce(r.github_url, r.url)\n        OR t.url = r.url\n        OR t.url = r.url || '#aidevradar-tool'\n        OR t.linked_repo_id = r.id\n      )\n  )\n  AND NOT EXISTS (\n    SELECT 1 FROM public.tool_aliases a\n    WHERE a.alias_type = 'github'\n      AND a.alias_value = lower(regexp_replace(regexp_replace(coalesce(r.github_url, r.url), '^https?://(www\\\\.)?github\\\\.com/', ''), '/$', ''))\n  )\nORDER BY r.stars DESC NULLS LAST, r.first_seen DESC NULLS LAST\nLIMIT 50",
+        "options": {}
+      },
+      "id": "load-signals",
+      "name": "Load GitHub signals",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        280,
+        300
+      ],
+      "alwaysOutputData": true,
+      "continueOnFail": true,
+      "credentials": {
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "function nameAliasKey(name) {\n  return String(name || \"\")\n    .normalize(\"NFKC\")\n    .trim()\n    .replace(/([a-z\\d])([A-Z])/g, \"$1-$2\")\n    .toLowerCase()\n    .replace(/['’]/g, \"\")\n    .replace(/[^a-z0-9]+/g, \"-\")\n    .replace(/^-+|-+$/g, \"\");\n}\n\nfunction githubRepoKey(input) {\n  const trimmed = String(input || \"\").trim();\n  const fromUrl = trimmed.match(/github\\.com[:/]+([^/]+)\\/([^/#?\\s]+)/i);\n  const fromNwo = fromUrl || trimmed.match(/^([^/\\s]+)\\/([^/\\s]+)$/);\n  if (!fromNwo) return trimmed.toLowerCase();\n  const owner = fromNwo[1].toLowerCase();\n  const repo = fromNwo[2].replace(/\\.git$/i, \"\").toLowerCase();\n  return owner + \"/\" + repo;\n}\n\nfunction escTxt(v) {\n  if (v === null || v === undefined || v === \"\") return \"NULL\";\n  return \"'\" + String(v).replace(/'/g, \"''\") + \"'\";\n}\n\nfunction looksHttp(url) {\n  return /^https?:\\/\\//i.test(String(url || \"\"));\n}\n\nfunction officialHomepage(row) {\n  if (looksHttp(row.website_url) && !/github\\.com/i.test(row.website_url)) {\n    return String(row.website_url).replace(/\\/$/, \"\");\n  }\n  const domain = String(row.official_domain || \"\")\n    .trim()\n    .toLowerCase()\n    .replace(/^https?:\\/\\//, \"\")\n    .replace(/\\/$/, \"\");\n  if (domain && !domain.includes(\"github.com\")) return \"https://\" + domain;\n  return null;\n}\n\nfunction homepageHost(homepage) {\n  if (!homepage) return null;\n  try {\n    return new URL(homepage).hostname.replace(/^www\\./, \"\");\n  } catch {\n    return null;\n  }\n}\n\nconst RELEVANT = /(cli|coding assistant|agent|copilot|ide|mcp|llm|aider|cline|cursor|codex)/i;\nconst limRaw = Number($env.TOOLS_DISCOVERY_LIMIT);\nconst limit = Number.isFinite(limRaw) && limRaw > 0 ? Math.floor(limRaw) : 5;\n\nconst seenGithub = new Set();\nconst seenName = new Set();\nconst accepted = [];\nlet candidatesRejected = 0;\n\nfor (const item of $input.all()) {\n  const row = item.json || {};\n  if (!row.name && !row.url && !row.github_url) continue;\n  const blob = [row.name, row.description, row.ai_summary].filter(Boolean).join(\" \");\n  if (!RELEVANT.test(blob)) {\n    candidatesRejected += 1;\n    continue;\n  }\n  const githubUrl = row.github_url || row.url || \"\";\n  const ghKey = githubRepoKey(githubUrl);\n  const nameKey = nameAliasKey(row.name || ghKey);\n  if (!ghKey || seenGithub.has(ghKey) || seenName.has(nameKey)) {\n    candidatesRejected += 1;\n    continue;\n  }\n  seenGithub.add(ghKey);\n  seenName.add(nameKey);\n  const homepage = officialHomepage(row);\n  accepted.push({\n    repo_id: row.repo_id || row.id,\n    name: row.name,\n    github_url: githubUrl,\n    github_key: ghKey,\n    name_key: nameKey,\n    tool_url: String(row.url || githubUrl).replace(/#aidevradar-tool$/, \"\") + \"#aidevradar-tool\",\n    description: String(row.description || row.ai_summary || \"\").slice(0, 180),\n    homepage,\n    host: homepageHost(homepage),\n    pricing_url: looksHttp(row.pricing_url) ? String(row.pricing_url) : null,\n    docs_url: looksHttp(row.docs_url) ? String(row.docs_url) : null,\n    changelog_url: looksHttp(row.changelog_url) ? String(row.changelog_url) : null,\n  });\n}\n\nconst keep = accepted.slice(0, limit);\n\nfunction persistOne(c) {\n  const aliases = [\n    \"(new_id, 'github', \" + escTxt(c.github_key) + \")\",\n    \"(new_id, 'name', \" + escTxt(c.name_key) + \")\",\n    \"(new_id, 'url', \" + escTxt(String(c.tool_url).toLowerCase()) + \")\",\n  ];\n  if (c.host) aliases.push(\"(new_id, 'domain', \" + escTxt(c.host) + \")\");\n  const sources = [\"(new_id, 'github', \" + escTxt(c.github_url) + \", TRUE, TRUE)\"];\n  if (c.homepage) sources.push(\"(new_id, 'homepage', \" + escTxt(c.homepage) + \", TRUE, TRUE)\");\n  if (c.pricing_url) sources.push(\"(new_id, 'pricing', \" + escTxt(c.pricing_url) + \", TRUE, TRUE)\");\n  if (c.docs_url) sources.push(\"(new_id, 'docs', \" + escTxt(c.docs_url) + \", TRUE, TRUE)\");\n  if (c.changelog_url) sources.push(\"(new_id, 'changelog', \" + escTxt(c.changelog_url) + \", TRUE, TRUE)\");\n  return (\n    \"new_id := NULL;\\n\" +\n    \"INSERT INTO public.radar_items (name, type, source, url, github_url, publish_status, seo_indexable, needs_review, short_description, first_seen, linked_repo_id, official_domain)\\n\" +\n    \"SELECT \" +\n    [\n      escTxt(c.name),\n      \"'tool'\",\n      \"'github-discovery'\",\n      escTxt(c.tool_url),\n      escTxt(c.github_url),\n      \"'candidate'\",\n      \"FALSE\",\n      \"TRUE\",\n      escTxt(c.description),\n      \"now()\",\n      escTxt(c.repo_id) + \"::uuid\",\n      escTxt(c.host),\n    ].join(\", \") +\n    \"\\nWHERE NOT EXISTS (\\n\" +\n    \"  SELECT 1 FROM public.radar_items t\\n\" +\n    \"  WHERE t.type = 'tool' AND (\\n\" +\n    \"    t.url = \" + escTxt(c.tool_url) + \"\\n\" +\n    \"    OR t.github_url = \" + escTxt(c.github_url) + \"\\n\" +\n    \"    OR t.linked_repo_id = \" + escTxt(c.repo_id) + \"::uuid\\n\" +\n    \"  )\\n\" +\n    \") AND NOT EXISTS (\\n\" +\n    \"  SELECT 1 FROM public.tool_aliases a\\n\" +\n    \"  WHERE (a.alias_type = 'github' AND a.alias_value = \" + escTxt(c.github_key) + \")\\n\" +\n    \"     OR (a.alias_type = 'name' AND a.alias_value = \" + escTxt(c.name_key) + \")\\n\" +\n    \")\\nRETURNING id INTO new_id;\\n\" +\n    \"IF new_id IS NOT NULL THEN\\n\" +\n    \"  INSERT INTO public.tool_aliases (tool_id, alias_type, alias_value) VALUES \" +\n    aliases.join(\", \") +\n    \" ON CONFLICT (alias_type, alias_value) DO NOTHING;\\n\" +\n    \"  INSERT INTO public.tool_sources (tool_id, source_type, url, authoritative, active) VALUES \" +\n    sources.join(\", \") +\n    \" ON CONFLICT (tool_id, source_type) DO NOTHING;\\n\" +\n    \"END IF;\"\n  );\n}\n\nconst persistSql = keep.length\n  ? \"DO $radar$ DECLARE new_id uuid; BEGIN\\n\" + keep.map(persistOne).join(\"\\n\") + \"\\nEND $radar$;\"\n  : \"SELECT 0 AS inserted;\";\n\nreturn [\n  {\n    json: {\n      persistSql,\n      toolsProcessed: 0,\n      sourcesChecked: 0,\n      sourcesChanged: 0,\n      fetchFailures: 0,\n      llmFailures: 0,\n      eventsGenerated: 0,\n      candidatesDiscovered: keep.length,\n      candidatesRejected,\n      candidatesNeedsReview: keep.length,\n    },\n  },\n];\n"
+      },
+      "id": "canonicalize-filter",
+      "name": "Canonicalize + filter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "={{ $json.persistSql }}",
+        "options": {}
+      },
+      "id": "persist-candidates",
+      "name": "Persist candidates",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        840,
+        300
+      ],
+      "continueOnFail": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const meta = $('Canonicalize + filter').first().json;\nreturn [{ json: meta }];"
+      },
+      "id": "summarize-discovery",
+      "name": "Summarize cycle",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [
+        [
+          {
+            "node": "Load GitHub signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Load GitHub signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load GitHub signals": {
+      "main": [
+        [
+          {
+            "node": "Canonicalize + filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Canonicalize + filter": {
+      "main": [
+        [
+          {
+            "node": "Persist candidates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist candidates": {
+      "main": [
+        [
+          {
+            "node": "Summarize cycle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

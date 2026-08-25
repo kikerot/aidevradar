@@ -15,6 +15,8 @@ IDS=(
   aiRadarGithubCollector
   aiRadarSkillsCollector
   aiRadarYoutubeCollector
+  aiRadarToolsDiscovery
+  aiRadarToolsMonitor
   aiRadarDailyBuilder
 )
 

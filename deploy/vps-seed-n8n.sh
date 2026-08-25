@@ -70,6 +70,8 @@ for f in \
   ai-radar-mcp-collector.json \
   ai-radar-llm-collector.json \
   ai-radar-youtube-collector.json \
+  ai-radar-tools-monitor.json \
+  ai-radar-tools-discovery.json \
   ai-radar-daily-builder.json
 do
   docker compose -f docker-compose.prod.yml exec -u node -T n8n \

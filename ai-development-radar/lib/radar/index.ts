@@ -1,10 +1,12 @@
 export type {
   DailyRadarEdition,
+  DailyToolKind,
   InstallDifficulty,
   ItemExtras,
   PriceChange,
   RadarCatalogItem,
   RadarDaily,
+  RadarDailyTool,
   RadarLevel,
   RadarMcp,
   RadarMetric,
@@ -20,6 +22,7 @@ export type {
 
 // Client-safe helpers (no DB). Server data access: `@/lib/radar/server`.
 export { parseDailyRadarVideos, toRadarVideo } from "@/lib/radar/video-map";
+export { DAILY_TOOL_KINDS, parseTools } from "@/lib/radar/tool-map";
 
 export { composeDailySignal, resolveDailySummary } from "@/lib/radar/compose-signal";
 
@@ -50,10 +53,11 @@ export {
   RADAR_LEVEL_SAMPLE_SCORE,
   hypeBand,
   isBreakout,
+  isToolBreakout,
   radarLevelFrom,
   radarLevelFromScore,
   radarLevelMessageKey,
   videoLevelMessageKey,
 } from "@/lib/radar/levels";
 
-export type { BreakoutSignals } from "@/lib/radar/levels";
+export type { BreakoutSignals, ToolBreakoutSignals } from "@/lib/radar/levels";

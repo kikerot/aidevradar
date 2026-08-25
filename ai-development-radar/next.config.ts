@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   agentRules: false,
   serverExternalPackages: ["postgres"],
   images: {
+    // Tool logos use <img> and only official-domain HTTPS hosts (lib/tools/logo.ts).
+    // Do not add a wildcard CDN here.
     remotePatterns: [
       { protocol: "https", hostname: "i.ytimg.com" },
       { protocol: "https", hostname: "img.youtube.com" },

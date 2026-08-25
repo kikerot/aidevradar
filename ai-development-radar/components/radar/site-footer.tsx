@@ -18,6 +18,7 @@ const CATALOG = [
   { href: "/skills", key: "nav.skills" },
   { href: "/mcp", key: "nav.mcp" },
   { href: "/models", key: "nav.models" },
+  { href: "/tools", key: "nav.tools" },
   { href: "/videos", key: "nav.videos" },
 ] as const;
 

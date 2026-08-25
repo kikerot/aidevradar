@@ -13,7 +13,12 @@ const SEED_IDS = new Set([
   "UC8LeXCWOalN8SxlrPcG-PaQ",
   "UC4FHiPgS1KXkUMx3dxBUtPg",
   "UCxPD7bsocoAMq8Dj18kmGyQ",
+  "UCX9NJ471o7Wie1DQe94RVIg",
   "UCMn28O1sQGochG94HdlthbA",
+  "UCVsiHnTNORDqa9558-x9RSw",
+  "UCl5-lvQyfILb-l2abPk4Ntg",
+  "UCOTko-zmnQTcOxSRdg5_uOQ",
+  "UCy5znSnfMsDwaLlROnZ7Qbg",
 ]);
 
 const emitCode = `const queries = [

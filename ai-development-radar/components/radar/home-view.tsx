@@ -8,6 +8,7 @@ import { useI18n } from "@/components/radar/language-provider";
 import type { RadarCatalogItem } from "@/lib/radar/types";
 import type { RadarVideo } from "@/lib/youtube/types";
 import { TryModelCta } from "@/components/radar/try-model-cta";
+import { ToolMobileCard } from "@/components/radar/tools/tool-row";
 import { formatUsd, getSiteUrl, itemPath } from "@/lib/site";
 import { faqJsonLd, localizedUrl } from "@/lib/seo";
 import { withLocalePath } from "@/lib/i18n/routing";
@@ -21,6 +22,7 @@ export function HomeView({
   skills,
   models,
   videos,
+  tools,
   counts,
   drops,
   tryThis,
@@ -30,7 +32,8 @@ export function HomeView({
   skills: RadarCatalogItem[];
   models: RadarCatalogItem[];
   videos: RadarVideo[];
-  counts: { repo: number; skill: number; mcp: number; llm: number; video: number };
+  tools: RadarCatalogItem[];
+  counts: { repo: number; skill: number; mcp: number; llm: number; video: number; tool?: number };
   drops: Record<string, unknown>[];
   tryThis: TryThis[];
 }) {
@@ -48,6 +51,19 @@ export function HomeView({
       url: item.slug ? `${site}${withLocalePath(itemPath(item.type, item.slug), locale)}` : localizedUrl("/", locale),
     })),
   };
+  const toolsJsonLd = tools.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: t("home.toolsTitle"),
+        itemListElement: tools.slice(0, 5).map((item, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: item.name,
+          url: item.slug ? `${site}${withLocalePath(itemPath(item.type, item.slug), locale)}` : localizedUrl("/tools", locale),
+        })),
+      }
+    : null;
   const faq = [
     { q: t("home.faq1q"), a: t("home.faq1a") },
     { q: t("home.faq2q"), a: t("home.faq2a") },
@@ -57,6 +73,7 @@ export function HomeView({
   return (
     <main className="mx-auto max-w-6xl px-5 py-12">
       <JsonLd data={jsonLd} />
+      {toolsJsonLd ? <JsonLd data={toolsJsonLd} /> : null}
       <JsonLd data={faqJsonLd(faq)} />
       <section className="max-w-3xl">
         <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-signal">
@@ -94,13 +111,14 @@ export function HomeView({
 
       <section className="mt-12">
         <SectionTitle kicker={t("home.todayKicker")} title={t("home.todayTitle")} href="/new" />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {[
             [t("home.countRepos"), counts.repo, "/repositories"],
             [t("home.countSkills"), counts.skill, "/skills"],
             [t("home.countMcps"), counts.mcp, "/mcp"],
             [t("home.countModels"), counts.llm, "/models"],
             [t("home.countVideos"), counts.video, "/videos"],
+            [t("home.countTools"), counts.tool ?? 0, "/tools"],
           ].map(([label, value, href]) => (
             <LocaleLink
               key={String(href)}
@@ -113,6 +131,19 @@ export function HomeView({
           ))}
         </div>
       </section>
+
+      {tools.length ? (
+        <section className="mt-12">
+          <SectionTitle kicker={t("home.toolsKicker")} title={t("home.toolsTitle")} href="/tools" />
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {tools.slice(0, 5).map((item, index) => (
+              <li key={item.id}>
+                <ToolMobileCard item={item} rank={index + 1} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="mt-12">
         <SectionTitle kicker={t("home.reposKicker")} title={t("home.reposTitle")} href="/repositories" />

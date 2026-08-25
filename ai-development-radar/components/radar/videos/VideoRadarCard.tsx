@@ -34,15 +34,15 @@ export function VideoRadarCard({ item }: { item: RadarVideo }) {
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="relative aspect-video w-full shrink-0 md:aspect-auto md:min-h-[10.5rem] md:w-72 lg:w-80"
+          className="relative aspect-video w-full shrink-0 bg-zinc-950 md:w-80 lg:w-[22rem]"
           aria-label={item.title}
         >
           <Image
             src={thumb}
             alt=""
             fill
-            sizes="(max-width: 768px) 100vw, 320px"
-            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 352px"
+            className="object-contain"
           />
         </a>
         <div className="min-w-0 flex-1 p-5">

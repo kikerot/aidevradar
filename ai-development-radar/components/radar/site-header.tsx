@@ -14,6 +14,7 @@ const NAV = [
   { href: "/skills", key: "nav.skills" },
   { href: "/mcp", key: "nav.mcp" },
   { href: "/models", key: "nav.models" },
+  { href: "/tools", key: "nav.tools" },
   { href: "/videos", key: "nav.videos" },
   { href: "/price-drops", key: "nav.drops" },
 ];
