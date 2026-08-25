@@ -27,7 +27,7 @@ export function RadarArchiveView({
             <li key={edition.radar_date}>
               <LocaleLink
                 href={`/radar/${edition.radar_date}`}
-                className="block rounded-2xl border border-white/10 p-5 transition hover:border-amber-400/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
+                className="block rounded-2xl border border-white/10 p-5 transition hover:border-signal/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
               >
                 <p className="font-mono text-xs text-zinc-500">{formatRadarDate(edition.radar_date, locale)}</p>
                 <h2 className="mt-1 text-lg font-medium text-zinc-50">

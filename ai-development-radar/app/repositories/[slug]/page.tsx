@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { EntityPage, entityMetadata, entityStaticParams } from "@/components/radar/entity-page";
-import { getItemBySlug } from "@/lib/radar";
+import { getItemBySlug } from "@/lib/radar/server";
 
+export const dynamic = "force-dynamic";
+export const dynamicParams = true;
 export const revalidate = 3600;
 
 type Props = { params: Promise<{ slug: string }> };

@@ -7,25 +7,39 @@ export function ItemLink({
   name,
   type,
   slug,
+  href,
   className,
 }: {
   name: string;
   type?: string | null;
   slug?: string | null;
+  href?: string | null;
   className?: string;
 }) {
   const radarType = normalizeRadarType(type) as RadarType | null;
-  if (slug && radarType) {
+  const linkClass = cn(
+    "font-medium text-zinc-50 underline-offset-4 hover:text-signal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70",
+    className,
+  );
+  if (radarType === "video" && href) {
     return (
-      <LocaleLink
-        href={itemPath(radarType, slug)}
-        className={cn(
-          "font-medium text-zinc-50 underline-offset-4 hover:text-amber-300 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70",
-          className,
-        )}
-      >
+      <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        {name}
+      </a>
+    );
+  }
+  if (slug && radarType && radarType !== "video") {
+    return (
+      <LocaleLink href={itemPath(radarType, slug)} className={linkClass}>
         {name}
       </LocaleLink>
+    );
+  }
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+        {name}
+      </a>
     );
   }
   return <span className={cn("font-medium text-zinc-50", className)}>{name}</span>;

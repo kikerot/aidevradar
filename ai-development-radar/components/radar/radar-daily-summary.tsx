@@ -19,7 +19,7 @@ export function RadarDailySummary({
 
   return (
     <section className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-6 md:px-8">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400">
+      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
         <Sparkles className="size-3.5" aria-hidden="true" />
         {kicker}
       </div>

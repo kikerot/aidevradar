@@ -37,8 +37,8 @@ export function RepositoryRadarCard({
     <article
       className={cn(
         "rounded-2xl border p-4",
-        level === "breakout" && "border-amber-200/40 bg-amber-200/[0.06]",
-        level === "must_try" && "border-amber-300/25 bg-white/[0.03]",
+        level === "breakout" && "border-beam/40 bg-beam/[0.12]",
+        level === "must_try" && "border-signal/25 bg-white/[0.03]",
         level !== "breakout" && level !== "must_try" && "border-white/10",
       )}
     >

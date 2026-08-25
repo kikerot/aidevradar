@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
-import { SiteFooter, SiteHeader } from "@/components/radar/site-header";
+import { Geist, Geist_Mono } from "next/font/google";
+import { SiteFooter } from "@/components/radar/site-footer";
+import { SiteHeader } from "@/components/radar/site-header";
 import { LanguageProvider } from "@/components/radar/language-provider";
 import { JsonLd } from "@/components/radar/json-ld";
-import { BRAND_NAME } from "@/lib/brand";
+import { BRAND_COLORS, BRAND_NAME } from "@/lib/brand";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { htmlLang } from "@/lib/i18n/routing";
 import { PAGE_COPY, siteJsonLd } from "@/lib/seo";
@@ -16,10 +17,16 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  display: "swap",
+  subsets: ["latin"],
+});
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#07080c",
+  themeColor: BRAND_COLORS.ink,
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,6 +42,13 @@ export async function generateMetadata(): Promise<Metadata> {
     description: copy.description,
     applicationName: BRAND_NAME,
     category: locale === "en" ? "AI news for developers" : "Novedades de IA para desarrolladores",
+    icons: {
+      icon: [
+        { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
+        { url: "/brand/favicon-192.png", sizes: "192x192", type: "image/png" },
+      ],
+      apple: [{ url: "/brand/favicon-192.png", sizes: "192x192", type: "image/png" }],
+    },
     openGraph: {
       siteName: BRAND_NAME,
       locale: locale === "en" ? "en_US" : "es_ES",
@@ -65,7 +79,7 @@ export default async function RootLayout({
   const locale = await getRequestLocale();
   return (
     <html lang={htmlLang(locale)} className="dark" suppressHydrationWarning>
-      <body className={`${geistSans.className} min-h-screen bg-[#07080c] text-zinc-100 antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className} min-h-screen font-sans text-zinc-100`}>
         <JsonLd data={siteJsonLd(locale)} />
         <LanguageProvider initialLocale={locale}>
           <SiteHeader />

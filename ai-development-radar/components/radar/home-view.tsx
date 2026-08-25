@@ -3,8 +3,11 @@
 import { LocaleLink } from "@/components/radar/locale-link";
 import { JsonLd, RankingTable, SectionTitle } from "@/components/radar/item-table";
 import { BreakoutFeature, pickBreakout } from "@/components/radar/breakout-feature";
+import { VideoRadarCard } from "@/components/radar/videos/VideoRadarCard";
 import { useI18n } from "@/components/radar/language-provider";
-import type { RadarCatalogItem } from "@/lib/radar";
+import type { RadarCatalogItem } from "@/lib/radar/types";
+import type { RadarVideo } from "@/lib/youtube/types";
+import { TryModelCta } from "@/components/radar/try-model-cta";
 import { formatUsd, getSiteUrl, itemPath } from "@/lib/site";
 import { faqJsonLd, localizedUrl } from "@/lib/seo";
 import { withLocalePath } from "@/lib/i18n/routing";
@@ -17,6 +20,7 @@ export function HomeView({
   repos,
   skills,
   models,
+  videos,
   counts,
   drops,
   tryThis,
@@ -25,7 +29,8 @@ export function HomeView({
   repos: RadarCatalogItem[];
   skills: RadarCatalogItem[];
   models: RadarCatalogItem[];
-  counts: { repo: number; skill: number; mcp: number; llm: number };
+  videos: RadarVideo[];
+  counts: { repo: number; skill: number; mcp: number; llm: number; video: number };
   drops: Record<string, unknown>[];
   tryThis: TryThis[];
 }) {
@@ -54,7 +59,7 @@ export function HomeView({
       <JsonLd data={jsonLd} />
       <JsonLd data={faqJsonLd(faq)} />
       <section className="max-w-3xl">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-400">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-signal">
           {t("home.kicker")}
         </p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-zinc-50 md:text-5xl">
@@ -75,18 +80,32 @@ export function HomeView({
       </section>
 
       <section className="mt-12">
+        <SectionTitle kicker={t("home.videosKicker")} title={t("home.videosTitle")} href="/videos" />
+        {videos.length ? (
+          <div className="space-y-4">
+            {videos.slice(0, 3).map((item) => (
+              <VideoRadarCard key={item.video_id} item={item} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-zinc-500">{t("home.videosEmpty")}</p>
+        )}
+      </section>
+
+      <section className="mt-12">
         <SectionTitle kicker={t("home.todayKicker")} title={t("home.todayTitle")} href="/new" />
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {[
             [t("home.countRepos"), counts.repo, "/repositories"],
             [t("home.countSkills"), counts.skill, "/skills"],
             [t("home.countMcps"), counts.mcp, "/mcp"],
             [t("home.countModels"), counts.llm, "/models"],
+            [t("home.countVideos"), counts.video, "/videos"],
           ].map(([label, value, href]) => (
             <LocaleLink
               key={String(href)}
               href={String(href)}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 hover:border-amber-400/40"
+              className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 hover:border-signal/40"
             >
               <p className="text-sm text-zinc-500">{label}</p>
               <p className="mt-2 font-mono text-3xl text-zinc-50">{value}</p>
@@ -114,17 +133,30 @@ export function HomeView({
         <SectionTitle kicker={t("home.dropsKicker")} title={t("home.dropsTitle")} href="/price-drops" />
         {drops.length ? (
           <ul className="grid gap-3 md:grid-cols-2">
-            {drops.map((drop) => (
-              <li key={String(drop.item_id)} className="rounded-2xl border border-white/10 p-4">
-                <p className="font-medium text-zinc-100">{String(drop.name)}</p>
-                <p className="mt-2 font-mono text-sm text-zinc-400">
-                  {formatUsd(Number(drop.previous_input_price))} → {formatUsd(Number(drop.price_input_per_million))} / 1M
-                </p>
-                <p className="mt-1 text-emerald-400">
-                  ↓ {Math.abs(Number(drop.input_price_change_percentage ?? 0))}%
-                </p>
-              </li>
-            ))}
+            {drops.map((drop) => {
+              const slug = typeof drop.slug === "string" ? drop.slug : null;
+              return (
+                <li key={String(drop.item_id)} className="rounded-2xl border border-white/10 p-4">
+                  {slug ? (
+                    <LocaleLink
+                      href={itemPath("llm", slug)}
+                      className="font-medium text-zinc-100 hover:text-signal"
+                    >
+                      {String(drop.name)}
+                    </LocaleLink>
+                  ) : (
+                    <p className="font-medium text-zinc-100">{String(drop.name)}</p>
+                  )}
+                  <p className="mt-2 font-mono text-sm text-zinc-400">
+                    {formatUsd(Number(drop.previous_input_price))} → {formatUsd(Number(drop.price_input_per_million))} / 1M
+                  </p>
+                  <p className="mt-1 text-emerald-400">
+                    ↓ {Math.abs(Number(drop.input_price_change_percentage ?? 0))}%
+                  </p>
+                  <TryModelCta url={typeof drop.url === "string" ? drop.url : null} compact />
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p className="text-sm text-zinc-500">{t("home.dropsEmpty")}</p>

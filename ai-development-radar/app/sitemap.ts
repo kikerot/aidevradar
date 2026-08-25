@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getIndexableSitemapRows, getRadarHistory } from "@/lib/radar";
+import { getIndexableSitemapRows, getRadarHistory } from "@/lib/radar/server";
 import { languageAlternates } from "@/lib/seo";
 import { getSiteUrl, TYPE_SECTION, type RadarType } from "@/lib/site";
 import { withLocalePath } from "@/lib/i18n/routing";
@@ -21,10 +21,13 @@ function entry(
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [items, editions] = await Promise.all([
-    getIndexableSitemapRows(),
-    getRadarHistory(90),
-  ]);
+  let items: Awaited<ReturnType<typeof getIndexableSitemapRows>> = [];
+  let editions: Awaited<ReturnType<typeof getRadarHistory>> = [];
+  try {
+    [items, editions] = await Promise.all([getIndexableSitemapRows(), getRadarHistory(90)]);
+  } catch (error) {
+    console.warn("sitemap data unavailable:", error instanceof Error ? error.message : error);
+  }
 
   const itemRoutes = items.flatMap((item) => {
     const section = TYPE_SECTION[(item.type as RadarType)] ?? "models";
@@ -55,6 +58,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry("/skills", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
     ...entry("/mcp", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
     ...entry("/models", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
+    ...entry("/videos", { lastModified: new Date(), priority: 0.7, changeFrequency: "hourly" }),
+    ...entry("/legal", { lastModified: new Date(), priority: 0.2, changeFrequency: "yearly" }),
+    ...entry("/privacy", { lastModified: new Date(), priority: 0.2, changeFrequency: "yearly" }),
     ...editionRoutes,
     ...itemRoutes,
   ];

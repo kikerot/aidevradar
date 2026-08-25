@@ -1,9 +1,11 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   getMessages,
   persistLocale,
+  splitLocalePath,
   translate,
   type Locale,
   type Messages,
@@ -25,12 +27,16 @@ export function LanguageProvider({
   children: React.ReactNode;
   initialLocale: Locale;
 }) {
+  const pathname = usePathname() || "/";
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
   useEffect(() => {
-    setLocaleState(initialLocale);
-    persistLocale(initialLocale);
-  }, [initialLocale]);
+    const fromWindow = splitLocalePath(window.location.pathname).locale;
+    const fromPath = splitLocalePath(pathname).locale;
+    const next = fromWindow || fromPath || initialLocale;
+    setLocaleState(next);
+    persistLocale(next);
+  }, [pathname, initialLocale]);
 
   const setLocale = useCallback((next: Locale) => {
     setLocaleState(next);

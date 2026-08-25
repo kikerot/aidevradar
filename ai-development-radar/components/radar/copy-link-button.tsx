@@ -19,7 +19,7 @@ export function CopyLinkButton({ url, label, copiedLabel }: { url: string; label
     <button
       type="button"
       onClick={copy}
-      className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400 transition hover:border-amber-400/40 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70"
+      className="rounded-full border border-white/10 px-3 py-1 text-xs text-zinc-400 transition hover:border-signal/40 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
     >
       {copied ? copiedLabel : label}
     </button>

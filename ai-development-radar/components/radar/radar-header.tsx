@@ -21,7 +21,7 @@ export function RadarHeader({
 }) {
   return (
     <header className="mt-6 max-w-3xl">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-400">{kicker}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-signal">{kicker}</p>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-4xl font-semibold tracking-tight text-zinc-50 md:text-5xl">{title}</h1>
         <CopyLinkButton url={copyUrl} label={copyLabel} copiedLabel={copiedLabel} />

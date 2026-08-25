@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { RadarArchiveView } from "@/components/radar/radar-archive-view";
 import { JsonLd } from "@/components/radar/json-ld";
-import { getRadarHistory } from "@/lib/radar";
+import { getRadarHistory } from "@/lib/radar/server";
 import { BRAND_NAME } from "@/lib/brand";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { PAGE_COPY, localizedUrl, pageMetadata } from "@/lib/seo";

@@ -14,25 +14,12 @@ export type {
   RadarRecommendationType,
   RadarRepository,
   RadarSkill,
+  RadarVideoPick,
   TrendStatus,
 } from "@/lib/radar/types";
 
-export {
-  getAlternatives,
-  getCatalog,
-  getDailyByDate,
-  getDailyRadar,
-  getIndexableSitemapRows,
-  getIndexableSlugs,
-  getItemBySlug,
-  getItemMetrics,
-  getLatestDaily,
-  getNewTodayCounts,
-  getNextRadar,
-  getPreviousRadar,
-  getPriceDrops,
-  getRadarHistory,
-} from "@/lib/radar/queries";
+// Client-safe helpers (no DB). Server data access: `@/lib/radar/server`.
+export { parseDailyRadarVideos, toRadarVideo } from "@/lib/radar/video-map";
 
 export { composeDailySignal, resolveDailySummary } from "@/lib/radar/compose-signal";
 
@@ -48,6 +35,8 @@ export {
   isValidRadarDate,
   normalizePriority,
   normalizeRadarType,
+  parseRecommendations,
+  parseVideos,
   scoreLabel,
   trendFromScore,
 } from "@/lib/radar/utils";
@@ -64,6 +53,7 @@ export {
   radarLevelFrom,
   radarLevelFromScore,
   radarLevelMessageKey,
+  videoLevelMessageKey,
 } from "@/lib/radar/levels";
 
 export type { BreakoutSignals } from "@/lib/radar/levels";

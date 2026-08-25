@@ -5,8 +5,9 @@ import { RadarLevelPopover } from "@/components/radar/radar-level-popover";
 import { RadarLevelLegend } from "@/components/radar/radar-level-legend";
 import { TrendBadge } from "@/components/radar/trend-badge";
 import { itemPath, formatCompact, formatPct } from "@/lib/site";
-import type { RadarCatalogItem } from "@/lib/radar";
-import { radarLevelFrom, trendFromScore } from "@/lib/radar";
+import type { RadarCatalogItem } from "@/lib/radar/types";
+import { radarLevelFrom } from "@/lib/radar/levels";
+import { trendFromScore } from "@/lib/radar/utils";
 import { radarMessageKey, trendMessageKey, typeMessageKey } from "@/lib/i18n";
 import { useI18n } from "@/components/radar/language-provider";
 import { JsonLd } from "@/components/radar/json-ld";
@@ -30,7 +31,7 @@ export function SectionTitle({
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
           {kicker}
         </p>
         <Heading className="text-xl font-semibold text-zinc-50">{title}</Heading>
@@ -95,14 +96,14 @@ export function RankingTable({
                   key={item.id}
                   className={cn(
                     "border-t border-white/5 hover:bg-white/[0.03]",
-                    level === "breakout" && "bg-amber-200/[0.06] hover:bg-amber-200/[0.09]",
-                    level === "must_try" && "bg-amber-300/[0.03]",
+                    level === "breakout" && "bg-beam/[0.12] hover:bg-beam/[0.16]",
+                    level === "must_try" && "bg-signal/[0.06]",
                   )}
                 >
                   <td className="px-4 py-3 font-mono text-zinc-500">{index + 1}</td>
                   <td className="px-4 py-3">
                     {item.slug ? (
-                      <LocaleLink href={itemPath(item.type, item.slug)} className="font-medium text-zinc-100 hover:text-amber-300">
+                      <LocaleLink href={itemPath(item.type, item.slug)} className="font-medium text-zinc-100 hover:text-signal">
                         {item.name}
                       </LocaleLink>
                     ) : (

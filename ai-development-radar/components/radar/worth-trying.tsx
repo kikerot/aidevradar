@@ -7,7 +7,7 @@ import { TrendBadge } from "@/components/radar/trend-badge";
 import { SectionHeader } from "@/components/radar/section-header";
 import { EmptyRadarSection } from "@/components/radar/empty-radar-section";
 import { useI18n } from "@/components/radar/language-provider";
-import { radarMessageKey, trendMessageKey, typeMessageKey } from "@/lib/i18n";
+import { radarMessageKey, trendMessageKey, typeMessageKey, videoMessageKey } from "@/lib/i18n";
 import { hypeBand, radarLevelFrom } from "@/lib/radar/levels";
 import { trendFromScore } from "@/lib/radar/utils";
 import { formatCompact, formatPct } from "@/lib/site";
@@ -37,14 +37,26 @@ export function WorthTrying({
       {items.length ? (
         <ol className="space-y-4">
           {items.map((item, index) => {
+            const isVideo = item.type === "video";
             const level = radarLevelFrom(item.radar_score, item.radar_priority ?? item.recommendation);
-            const breakout = level === "breakout";
+            const breakout = isVideo ? Boolean(item.breakout) : level === "breakout";
             const elevated = breakout || level === "must_try";
-            const label = t(radarMessageKey(item.radar_priority ?? item.recommendation, item.radar_score));
+            const label = t(
+              isVideo
+                ? videoMessageKey(item.radar_priority ?? item.recommendation, item.radar_score, item.breakout)
+                : radarMessageKey(item.radar_priority ?? item.recommendation, item.radar_score),
+            );
             const trend = item.trend_status ?? trendFromScore(item.trend_score);
             const trendKey = trendMessageKey(trend);
             const band = hypeBand(item.hype_risk);
-            const why = item.reason || (breakout ? t("daily.strongest") : null);
+            const minutes =
+              item.duration_seconds != null && Number.isFinite(item.duration_seconds)
+                ? Math.max(1, Math.round(item.duration_seconds / 60))
+                : null;
+            const why =
+              item.reason ||
+              (isVideo && minutes ? t("daily.worthMinutes", { n: minutes }) : null) ||
+              (breakout ? t("daily.strongest") : null);
             const meta = [
               item.growth_percentage != null ? formatPct(item.growth_percentage) : null,
               item.stars_gained_7d != null ? formatCompact(item.stars_gained_7d, locale) : null,
@@ -55,8 +67,8 @@ export function WorthTrying({
                 key={`${item.name}-${index}`}
                 className={cn(
                   "rounded-2xl border",
-                  breakout && "border-amber-200/40 bg-amber-200/[0.06] p-6 md:p-8",
-                  level === "must_try" && "border-amber-300/30 bg-white/[0.03] p-5 md:p-6",
+                  breakout && "border-beam/40 bg-beam/[0.12] p-6 md:p-8",
+                  level === "must_try" && "border-signal/30 bg-white/[0.03] p-5 md:p-6",
                   level === "try" && "border-white/10 bg-white/[0.02] p-5 md:p-6",
                   !elevated && level !== "try" && "border-white/10 bg-transparent p-4 md:p-5",
                 )}
@@ -70,13 +82,13 @@ export function WorthTrying({
                       </p>
                     </div>
                     {breakout ? (
-                      <p className="mt-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200">
+                      <p className="mt-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-beam-glow">
                         <RadarLevelIcon score={item.radar_score} size="xs" alt="" />
                         {t("radar.breakout")}
                       </p>
                     ) : null}
                     <h3 className={cn("tracking-tight", breakout ? "mt-2 text-3xl md:text-4xl" : "mt-1 text-2xl")}>
-                      <ItemLink name={item.name} type={item.type} slug={item.slug} />
+                      <ItemLink name={item.name} type={item.type} slug={item.slug} href={item.url} />
                     </h3>
                     {item.summary ? (
                       <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">{item.summary}</p>

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BRAND_NAME } from "@/lib/brand";
+import { BRAND_EMAIL, BRAND_NAME } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 import { ogLocale, withLocalePath } from "@/lib/i18n/routing";
@@ -11,12 +11,12 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
     es: {
       title: "Novedades IA para desarrolladores",
       description:
-        "Radar diario de novedades de IA para desarrolladores: repos, skills, MCP y modelos LLM ordenados por señal, no por hype. Actualizado cada mañana.",
+        "Radar diario de novedades de IA para desarrolladores: repos, skills, MCP, modelos LLM y vídeos ordenados por señal, no por hype. Actualizado cada mañana.",
     },
     en: {
       title: "AI news for developers",
       description:
-        "Daily radar of AI news for developers: repos, agent skills, MCP servers and LLM models ranked by signal, not hype. Updated every morning.",
+        "Daily radar of AI news for developers: repos, skills, MCP, LLM models and YouTube videos ranked by signal, not hype. Updated every morning.",
     },
   },
   trending: {
@@ -102,6 +102,18 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
         "LLM model news for developers: price, context, capabilities and OpenRouter changes.",
     },
   },
+  videos: {
+    es: {
+      title: "AI Developer Videos: Trending AI Coding & Agent Videos",
+      description:
+        "Discover the most relevant YouTube videos about AI coding, developer tools, agents, MCP, LLMs and software development.",
+    },
+    en: {
+      title: "AI Developer Videos: Trending AI Coding & Agent Videos",
+      description:
+        "Discover the most relevant YouTube videos about AI coding, developer tools, agents, MCP, LLMs and software development.",
+    },
+  },
   drops: {
     es: {
       title: "Bajadas de precio de modelos IA",
@@ -124,6 +136,30 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
       title: "Daily AI radar for developers",
       description:
         "Archive of the daily AI news radar for developers: one edition per day, no filler.",
+    },
+  },
+  legal: {
+    es: {
+      title: "Aviso legal",
+      description:
+        "Aviso legal de AI Dev Radar: identificación del servicio, contenido editorial, afiliados y contacto.",
+    },
+    en: {
+      title: "Legal notice",
+      description:
+        "Legal notice for AI Dev Radar: how the service is identified, editorial content, affiliates and contact.",
+    },
+  },
+  privacy: {
+    es: {
+      title: "Política de privacidad",
+      description:
+        "Política de privacidad de AI Dev Radar: no pedimos datos personales para usar el radar. Cookies técnicas y contacto.",
+    },
+    en: {
+      title: "Privacy policy",
+      description:
+        "Privacy policy for AI Dev Radar: you do not need to provide personal data to use the radar. Technical cookies and contact.",
     },
   },
 };
@@ -211,6 +247,7 @@ export function siteJsonLd(locale: Locale) {
       "@type": "Organization",
       name: BRAND_NAME,
       url: getSiteUrl(),
+      email: BRAND_EMAIL,
       logo: `${getSiteUrl()}/opengraph-image`,
     },
     {

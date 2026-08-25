@@ -1,10 +1,11 @@
 import { DEFAULT_LOCALE, type Locale } from "./config";
 import type { Messages } from "./messages";
-import { radarLevelMessageKey } from "@/lib/radar/levels";
+import { radarLevelMessageKey, videoLevelMessageKey } from "@/lib/radar/levels";
 
 export {
   DEFAULT_LOCALE,
   LOCALES,
+  LOCALE_COOKIE,
   LOCALE_STORAGE_KEY,
   persistLocale,
   readStoredLocale,
@@ -56,6 +57,10 @@ export function typeMessageKey(type: string): string {
     case "model":
     case "models":
       return "types.llm";
+    case "video":
+    case "videos":
+    case "youtube":
+      return "types.video";
     default:
       return "common.item";
   }
@@ -63,6 +68,14 @@ export function typeMessageKey(type: string): string {
 
 export function radarMessageKey(priority: string | null | undefined, score?: number | null): string {
   return radarLevelMessageKey(priority, score);
+}
+
+export function videoMessageKey(
+  priority: string | null | undefined,
+  score?: number | null,
+  isBreakoutVideo?: boolean | null,
+): string {
+  return videoLevelMessageKey(priority, score, isBreakoutVideo);
 }
 
 export function trendMessageKey(status: string | null | undefined): string | null {

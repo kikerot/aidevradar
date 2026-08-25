@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import type { TrendStatus } from "@/lib/radar/types";
 
 const STYLES: Record<TrendStatus, string> = {
-  exploding: "border-amber-300/30 text-amber-200",
+  exploding: "border-signal/30 text-signal",
   trending: "border-white/15 text-zinc-200",
   rising: "border-white/10 text-zinc-300",
   stable: "border-white/10 text-zinc-500",

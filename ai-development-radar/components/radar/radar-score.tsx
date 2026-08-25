@@ -48,9 +48,9 @@ export function RadarScore({
         <div
           className={cn(
             "h-full rounded-full",
-            level === "breakout" && "bg-amber-200",
-            level === "must_try" && "bg-amber-300",
-            level === "try" && "bg-amber-400/80",
+            level === "breakout" && "bg-beam",
+            level === "must_try" && "bg-signal",
+            level === "try" && "bg-signal/80",
             level === "watch" && "bg-zinc-300",
             (level === "low_priority" || level === "ignore") && "bg-zinc-600",
           )}

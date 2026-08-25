@@ -62,8 +62,8 @@ export function RepositoryRadarTable({
                   key={item.id ?? `${item.name}-${index}`}
                   className={cn(
                     "border-t border-white/5 align-top hover:bg-white/[0.03]",
-                    level === "breakout" && "bg-amber-200/[0.06] hover:bg-amber-200/[0.09]",
-                    level === "must_try" && "bg-amber-300/[0.03]",
+                    level === "breakout" && "bg-beam/[0.12] hover:bg-beam/[0.16]",
+                    level === "must_try" && "bg-signal/[0.06]",
                   )}
                 >
                   <td className="px-4 py-4 font-mono text-zinc-500">{index + 1}</td>

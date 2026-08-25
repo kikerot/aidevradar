@@ -5,7 +5,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## AI Radar — GitHub Collector\n\n1. Crea la credencial **GitHub Token** (Header Auth):\n   - Name: `Authorization`\n   - Value: `Bearer TU_GITHUB_TOKEN`\n\n2. Crea la credencial **Supabase Radar** (Supabase API):\n   - Host: `https://jtzloboioxxgodeurlvr.supabase.co`\n   - Service Role / Secret: `sb_secret_...` (no uses la publishable)\n\n3. Ejecuta a mano para probar. El schedule es 07:00 Europe/Madrid.\n\nUNIQUE(url) evita duplicados. Tras las métricas: Top 15 → README → LLM (utilidad/hype) → PATCH. El Trend Score no lo calcula la IA.\n\n4. Añade credencial **Groq** (gratis): https://console.groq.com/keys — modelo `openai/gpt-oss-120b` (Llama 3.3 70B ya no existe en Groq).",
+        "content": "## AI Radar — GitHub Collector\n\n1. Credencial **GitHub Token** (Header Auth) — se importa con `n8n/bootstrap-credentials.ps1` si `GITHUB_TOKEN` está en `.env`.\n   - Name: `Authorization`\n   - Value: `Bearer TU_GITHUB_TOKEN`\n\n2. Credencial **Radar Postgres** (host Docker `postgres`, DB/user `radar`, password de `POSTGRES_PASSWORD`).\n   - El user `radar` es owner y bypasea RLS.\n\n3. Ejecuta a mano para probar. El schedule es 07:00 Europe/Madrid.\n\nUNIQUE(url) evita duplicados. Tras las métricas: Top 15 → README → LLM (utilidad/hype) → PATCH. El Trend Score no lo calcula la IA.\n\n4. Credencial **Groq** (`GROQ_API_KEY` en `.env`): https://console.groq.com/keys — modelo `openai/gpt-oss-120b`.",
         "height": 460,
         "width": 380,
         "color": 5
@@ -14,7 +14,10 @@
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-420, 80]
+      "position": [
+        -420,
+        80
+      ]
     },
     {
       "parameters": {},
@@ -22,7 +25,10 @@
       "name": "When clicking Test workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 200]
+      "position": [
+        0,
+        200
+      ]
     },
     {
       "parameters": {
@@ -40,7 +46,10 @@
       "name": "Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 420]
+      "position": [
+        0,
+        420
+      ]
     },
     {
       "parameters": {
@@ -88,7 +97,10 @@
       "name": "GitHub Search",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [280, 300],
+      "position": [
+        280,
+        300
+      ],
       "credentials": {
         "httpHeaderAuth": {
           "id": "b20a46ae-d529-4370-a599-7169420b2666",
@@ -105,7 +117,10 @@
       "name": "Split Out",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
-      "position": [560, 300]
+      "position": [
+        560,
+        300
+      ]
     },
     {
       "parameters": {
@@ -185,41 +200,29 @@
       "name": "Normalize Fields",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [840, 300]
+      "position": [
+        840,
+        300
+      ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_items?on_conflict=source,external_id",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "supabaseApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "resolution=merge-duplicates,return=representation"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.name, type: $json.type, source: $json.source, url: $json.url, external_id: $json.external_id, description: $json.description, stars: $json.stars, downloads: $json.downloads, forks: $json.forks, language: $json.language, last_seen: $json.last_seen }) }}",
+        "operation": "executeQuery",
+        "query": "={{ (() => { const esc=(v)=>{if(v===null||v===undefined||v==='')return 'NULL';if(typeof v==='number'&&Number.isFinite(v))return String(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';if(Array.isArray(v)||(typeof v==='object'))return \"'\"+JSON.stringify(v).replace(/'/g,\"''\")+\"'::jsonb\";return \"'\"+String(v).replace(/'/g,\"''\")+\"'\";}; const j=$json; \n            const cols=['name','type','source','url','external_id','description','stars','downloads','forks','language','last_seen'];\n            const vals=cols.map(c=>esc(j[c]));\n            const updates=cols.filter(c=>c!=='source'&&c!=='external_id').map(c=>c+'=EXCLUDED.'+c);\n           return 'INSERT INTO public.radar_items ('+cols.join(',')+') VALUES ('+vals.join(',')+') ON CONFLICT (source, external_id) DO UPDATE SET '+updates.join(',')+' RETURNING *'; })() }}",
         "options": {}
       },
       "id": "upsert-items",
       "name": "Upsert radar_items",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1120, 300],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1120,
+        300
+      ],
       "credentials": {
-        "supabaseApi": {
-          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
-          "name": "Supabase Radar"
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
         }
       }
     },
@@ -259,41 +262,29 @@
       "name": "Prepare Daily Metric",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1400, 300]
+      "position": [
+        1400,
+        300
+      ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_metrics?on_conflict=item_id,metric_date",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "supabaseApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "resolution=merge-duplicates,return=representation"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ item_id: $json.item_id, metric_date: $json.metric_date, stars: $json.stars, forks: $json.forks }) }}",
+        "operation": "executeQuery",
+        "query": "={{ (() => { const esc=(v)=>{if(v===null||v===undefined||v==='')return 'NULL';if(typeof v==='number'&&Number.isFinite(v))return String(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';if(Array.isArray(v)||(typeof v==='object'))return \"'\"+JSON.stringify(v).replace(/'/g,\"''\")+\"'::jsonb\";return \"'\"+String(v).replace(/'/g,\"''\")+\"'\";}; const j=$json; return 'INSERT INTO public.radar_metrics (item_id, metric_date, stars, forks) VALUES ('+esc(j.item_id)+'::uuid,'+esc(j.metric_date)+'::date,'+esc(j.stars)+','+esc(j.forks)+') ON CONFLICT (item_id, metric_date) DO UPDATE SET stars=EXCLUDED.stars, forks=EXCLUDED.forks RETURNING *'; })() }}",
         "options": {}
       },
       "id": "upsert-metrics",
       "name": "Save Daily Metrics",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1680, 300],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1680,
+        300
+      ],
       "credentials": {
-        "supabaseApi": {
-          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
-          "name": "Supabase Radar"
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
         }
       }
     },
@@ -306,45 +297,29 @@
       "name": "Wait All Metrics",
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
-      "position": [1960, 300]
+      "position": [
+        1960,
+        300
+      ]
     },
     {
       "parameters": {
-        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_trending",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "supabaseApi",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [
-            {
-              "name": "select",
-              "value": "*"
-            },
-            {
-              "name": "analyzed_at",
-              "value": "is.null"
-            },
-            {
-              "name": "order",
-              "value": "trend_score.desc"
-            },
-            {
-              "name": "limit",
-              "value": "15"
-            }
-          ]
-        },
+        "operation": "executeQuery",
+        "query": "SELECT * FROM public.radar_trending WHERE analyzed_at IS NULL ORDER BY trend_score DESC NULLS LAST LIMIT 15",
         "options": {}
       },
       "id": "get-top-trending",
       "name": "Get Top 15 Trending",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [2240, 300],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        2240,
+        300
+      ],
       "credentials": {
-        "supabaseApi": {
-          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
-          "name": "Supabase Radar"
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
         }
       }
     },
@@ -380,7 +355,10 @@
       "name": "Get GitHub README",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [2520, 300],
+      "position": [
+        2520,
+        300
+      ],
       "continueOnFail": true,
       "credentials": {
         "httpHeaderAuth": {
@@ -443,7 +421,10 @@
       "name": "Prepare AI Input",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [2800, 300]
+      "position": [
+        2800,
+        300
+      ]
     },
     {
       "parameters": {
@@ -454,7 +435,10 @@
       "name": "Loop AI Items",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [3040, 300]
+      "position": [
+        3040,
+        300
+      ]
     },
     {
       "parameters": {
@@ -474,7 +458,10 @@
       "name": "Basic LLM Chain",
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
-      "position": [3320, 300]
+      "position": [
+        3320,
+        300
+      ]
     },
     {
       "parameters": {
@@ -488,7 +475,10 @@
       "name": "Groq Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
-      "position": [3320, 520],
+      "position": [
+        3320,
+        520
+      ],
       "credentials": {
         "groqApi": {
           "id": "caHhLvh7715Qtow2",
@@ -505,41 +495,29 @@
       "name": "Structured Output Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
-      "position": [3560, 520]
+      "position": [
+        3560,
+        520
+      ]
     },
     {
       "parameters": {
-        "method": "PATCH",
-        "url": "=https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_items?id=eq.{{ $('Loop AI Items').item.json.item_id || $('Prepare AI Input').item.json.item_id }}",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "supabaseApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "return=representation"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ (() => { const o = $json.output || $json; const score = (v) => { const n = Number(v); if (!Number.isFinite(n)) return null; return Math.max(0, Math.min(100, Math.round(n))); }; const rec = String(o.recommendation || 'watch').toLowerCase(); const recommendation = ['try','watch','ignore'].includes(rec) ? rec : 'watch'; const cases = Array.isArray(o.main_use_cases) ? o.main_use_cases.map(String) : (o.main_use_cases ? [String(o.main_use_cases)] : []); const value = score(o.developer_value_score); return JSON.stringify({ category: o.category ?? null, ai_summary: o.summary ?? o.ai_summary ?? null, problem_solved: o.problem_solved ?? null, target_user: o.target_user ?? null, why_it_matters: o.why_it_matters ?? null, main_use_cases: cases, maturity_score: score(o.maturity_score), developer_value_score: value, hype_risk: score(o.hype_risk), recommendation, recommendation_reason: o.recommendation_reason ?? null, ai_score: value, analyzed_at: $now.toISO() }); })() }}",
+        "operation": "executeQuery",
+        "query": "={{ (() => { const esc=(v)=>{if(v===null||v===undefined||v==='')return 'NULL';if(typeof v==='number'&&Number.isFinite(v))return String(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';if(Array.isArray(v)||(typeof v==='object'))return \"'\"+JSON.stringify(v).replace(/'/g,\"''\")+\"'::jsonb\";return \"'\"+String(v).replace(/'/g,\"''\")+\"'\";};\n  const id = $('Loop AI Items').item.json.item_id || $('Prepare AI Input').item.json.item_id;\n  const o = $json.output || $json;\n  const score = (v) => { const n = Number(v); if (!Number.isFinite(n)) return null; return Math.max(0, Math.min(100, Math.round(n))); };\n  const rec = String(o.recommendation || 'watch').toLowerCase();\n  const allowed = new Set(['try','watch','ignore','must_try','breakout']);\n  const recommendation = allowed.has(rec) ? rec : 'watch';\n  const payload = {\n    category: o.category ?? null,\n    problem_solved: o.problem_solved ?? null,\n    target_user: o.target_user ?? null,\n    why_it_matters: o.why_it_matters ?? null,\n    maturity_score: score(o.maturity_score),\n    developer_value_score: score(o.developer_value_score),\n    hype_risk: score(o.hype_risk),\n    recommendation,\n    recommendation_reason: o.recommendation_reason ?? null,\n    ai_summary: o.ai_summary ?? o.summary ?? null,\n    main_use_cases: o.main_use_cases ?? null,\n    analyzed_at: $now.toISO(),\n  };\n  const sets = Object.entries(payload).map(([k,v]) => k+'='+esc(v));\n  return 'UPDATE public.radar_items SET '+sets.join(',')+' WHERE id='+esc(id)+'::uuid RETURNING *';\n})() }}",
         "options": {}
       },
       "id": "save-ai-analysis",
       "name": "Save AI Analysis",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [3840, 300],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        3840,
+        300
+      ],
       "credentials": {
-        "supabaseApi": {
-          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
-          "name": "Supabase Radar"
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
         }
       }
     },
@@ -553,67 +531,212 @@
       "name": "Wait Groq Rate Limit",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [4120, 300],
+      "position": [
+        4120,
+        300
+      ],
       "webhookId": "wait-groq-rate-limit"
     }
   ],
   "connections": {
     "When clicking Test workflow": {
-      "main": [[{ "node": "GitHub Search", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "GitHub Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Schedule Trigger": {
-      "main": [[{ "node": "GitHub Search", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "GitHub Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "GitHub Search": {
-      "main": [[{ "node": "Split Out", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Split Out": {
-      "main": [[{ "node": "Normalize Fields", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Normalize Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Normalize Fields": {
-      "main": [[{ "node": "Upsert radar_items", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Upsert radar_items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Upsert radar_items": {
-      "main": [[{ "node": "Prepare Daily Metric", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Prepare Daily Metric",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Prepare Daily Metric": {
-      "main": [[{ "node": "Save Daily Metrics", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Save Daily Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Save Daily Metrics": {
-      "main": [[{ "node": "Wait All Metrics", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Wait All Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Wait All Metrics": {
-      "main": [[{ "node": "Get Top 15 Trending", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Get Top 15 Trending",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Get Top 15 Trending": {
-      "main": [[{ "node": "Get GitHub README", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Get GitHub README",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Get GitHub README": {
-      "main": [[{ "node": "Prepare AI Input", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Prepare AI Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Prepare AI Input": {
-      "main": [[{ "node": "Loop AI Items", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Loop AI Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Loop AI Items": {
       "main": [
         [],
-        [{ "node": "Basic LLM Chain", "type": "main", "index": 0 }]
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
     "Groq Chat Model": {
-      "ai_languageModel": [[{ "node": "Basic LLM Chain", "type": "ai_languageModel", "index": 0 }]]
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Structured Output Parser": {
-      "ai_outputParser": [[{ "node": "Basic LLM Chain", "type": "ai_outputParser", "index": 0 }]]
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Basic LLM Chain": {
-      "main": [[{ "node": "Save AI Analysis", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Save AI Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Save AI Analysis": {
-      "main": [[{ "node": "Wait Groq Rate Limit", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Wait Groq Rate Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Wait Groq Rate Limit": {
-      "main": [[{ "node": "Loop AI Items", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Loop AI Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {

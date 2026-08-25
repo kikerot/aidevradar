@@ -35,6 +35,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
+# database dumps
+dumps/
+
+# n8n generated plaintext credentials (bootstrap)
+n8n/.generated/
+
 # graphify
 **/graphify-out/cache/
 **/graphify-out/cost.json

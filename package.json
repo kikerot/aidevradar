@@ -1,0 +1,14 @@
+{
+  "name": "radar-ai",
+  "private": true,
+  "scripts": {
+    "dev": "npm run dev --prefix ai-development-radar",
+    "dev:keep": "node scripts/keep-alive.mjs --cwd ai-development-radar -- next dev",
+    "build": "npm run build --prefix ai-development-radar",
+    "start": "npm run start --prefix ai-development-radar",
+    "start:keep": "node scripts/keep-alive.mjs --cwd ai-development-radar -- next start",
+    "n8n": "powershell -NoProfile -ExecutionPolicy Bypass -File n8n/start.ps1",
+    "db:migrate-n8n": "node scripts/migrate-n8n-to-postgres.mjs",
+    "db:dump-restore": "bash scripts/db-dump-restore.sh"
+  }
+}

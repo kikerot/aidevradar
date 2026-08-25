@@ -5,6 +5,7 @@ export const TYPE_SECTION = {
   skill: "skills",
   mcp: "mcp",
   llm: "models",
+  video: "videos",
 } as const;
 
 export type RadarType = keyof typeof TYPE_SECTION;
@@ -39,6 +40,8 @@ export function typeLabel(type: string) {
       return "MCP";
     case "llm":
       return "Modelo";
+    case "video":
+      return "Vídeo";
     default:
       return type;
   }

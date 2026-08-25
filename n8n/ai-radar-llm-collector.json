@@ -14,7 +14,10 @@
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-460, 60]
+      "position": [
+        -460,
+        60
+      ]
     },
     {
       "parameters": {},
@@ -22,7 +25,10 @@
       "name": "When clicking Test workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 200]
+      "position": [
+        0,
+        200
+      ]
     },
     {
       "parameters": {
@@ -41,7 +47,10 @@
       "name": "Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 420]
+      "position": [
+        0,
+        420
+      ]
     },
     {
       "parameters": {
@@ -66,7 +75,10 @@
       "name": "OpenRouter Top Weekly",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [280, 300]
+      "position": [
+        280,
+        300
+      ]
     },
     {
       "parameters": {
@@ -87,7 +99,10 @@
       "name": "OpenRouter Models",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [560, 300]
+      "position": [
+        560,
+        300
+      ]
     },
     {
       "parameters": {
@@ -98,7 +113,10 @@
       "name": "Split Out",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
-      "position": [840, 300]
+      "position": [
+        840,
+        300
+      ]
     },
     {
       "parameters": {
@@ -256,41 +274,29 @@
       "name": "Normalize",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1120, 300]
+      "position": [
+        1120,
+        300
+      ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_items?on_conflict=source,external_id",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "supabaseApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "resolution=merge-duplicates,return=representation"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.name, type: $json.type, source: $json.source, url: $json.url, external_id: $json.external_id, canonical_slug: $json.canonical_slug, description: $json.description, provider: $json.provider, context_length: $json.context_length, model_created_at: $json.model_created_at, input_modalities: $json.input_modalities, output_modalities: $json.output_modalities, supported_parameters: $json.supported_parameters, knowledge_cutoff: $json.knowledge_cutoff, price_input: $json.price_input, price_output: $json.price_output, is_free: $json.is_free, is_deprecated: $json.is_deprecated, supports_tools: $json.supports_tools, supports_reasoning: $json.supports_reasoning, supports_structured_outputs: $json.supports_structured_outputs, raw_data: $json.raw_data, last_seen: $json.last_seen }) }}",
+        "operation": "executeQuery",
+        "query": "={{ (() => { const esc=(v)=>{if(v===null||v===undefined||v==='')return 'NULL';if(typeof v==='number'&&Number.isFinite(v))return String(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';if(Array.isArray(v)||(typeof v==='object'))return \"'\"+JSON.stringify(v).replace(/'/g,\"''\")+\"'::jsonb\";return \"'\"+String(v).replace(/'/g,\"''\")+\"'\";}; const j=$json; \n            const cols=['name','type','source','url','external_id','canonical_slug','description','provider','context_length','price_input','price_output','is_free','supports_tools','supports_reasoning','supports_structured_outputs','model_created_at','last_seen'];\n            const vals=cols.map(c=>esc(j[c]));\n            const updates=cols.filter(c=>c!=='source'&&c!=='external_id').map(c=>c+'=EXCLUDED.'+c);\n           return 'INSERT INTO public.radar_items ('+cols.join(',')+') VALUES ('+vals.join(',')+') ON CONFLICT (source, external_id) DO UPDATE SET '+updates.join(',')+' RETURNING *'; })() }}",
         "options": {}
       },
       "id": "upsert-items",
       "name": "Upsert radar_items",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1400, 300],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1400,
+        300
+      ],
       "credentials": {
-        "supabaseApi": {
-          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
-          "name": "Supabase Radar"
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
         }
       }
     },
@@ -348,69 +354,121 @@
       "name": "Prepare Daily Metric",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1680, 300]
+      "position": [
+        1680,
+        300
+      ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_metrics?on_conflict=item_id,metric_date",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "supabaseApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "resolution=merge-duplicates,return=representation"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ item_id: $json.item_id, metric_date: $json.metric_date, price_input_per_million: $json.price_input_per_million, price_output_per_million: $json.price_output_per_million, context_length: $json.context_length || null, weekly_rank: ($json.weekly_rank > 0 ? $json.weekly_rank : null), available: $json.available }) }}",
+        "operation": "executeQuery",
+        "query": "={{ (() => { const esc=(v)=>{if(v===null||v===undefined||v==='')return 'NULL';if(typeof v==='number'&&Number.isFinite(v))return String(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';if(Array.isArray(v)||(typeof v==='object'))return \"'\"+JSON.stringify(v).replace(/'/g,\"''\")+\"'::jsonb\";return \"'\"+String(v).replace(/'/g,\"''\")+\"'\";}; const j=$json; return 'INSERT INTO public.radar_metrics (item_id, metric_date, price_input_per_million, price_output_per_million, context_length, weekly_rank) VALUES ('+esc(j.item_id)+'::uuid,'+esc(j.metric_date)+'::date,'+esc(j.price_input_per_million)+','+esc(j.price_output_per_million)+','+esc(j.context_length)+','+esc(j.weekly_rank)+') ON CONFLICT (item_id, metric_date) DO UPDATE SET price_input_per_million=EXCLUDED.price_input_per_million, price_output_per_million=EXCLUDED.price_output_per_million, context_length=EXCLUDED.context_length, weekly_rank=EXCLUDED.weekly_rank RETURNING *'; })() }}",
         "options": {}
       },
       "id": "upsert-metrics",
       "name": "Save Daily Metrics",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1960, 300],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1960,
+        300
+      ],
       "credentials": {
-        "supabaseApi": {
-          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
-          "name": "Supabase Radar"
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
         }
       }
     }
   ],
   "connections": {
     "When clicking Test workflow": {
-      "main": [[{ "node": "OpenRouter Top Weekly", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "OpenRouter Top Weekly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Schedule Trigger": {
-      "main": [[{ "node": "OpenRouter Top Weekly", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "OpenRouter Top Weekly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "OpenRouter Top Weekly": {
-      "main": [[{ "node": "OpenRouter Models", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "OpenRouter Models",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "OpenRouter Models": {
-      "main": [[{ "node": "Split Out", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Split Out": {
-      "main": [[{ "node": "Normalize", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Normalize": {
-      "main": [[{ "node": "Upsert radar_items", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Upsert radar_items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Upsert radar_items": {
-      "main": [[{ "node": "Prepare Daily Metric", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Prepare Daily Metric",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Prepare Daily Metric": {
-      "main": [[{ "node": "Save Daily Metrics", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Save Daily Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {

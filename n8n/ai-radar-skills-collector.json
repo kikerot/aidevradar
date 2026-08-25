@@ -14,7 +14,10 @@
       "name": "Setup",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-420, 80]
+      "position": [
+        -420,
+        80
+      ]
     },
     {
       "parameters": {},
@@ -22,7 +25,10 @@
       "name": "When clicking Test workflow",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 200]
+      "position": [
+        0,
+        200
+      ]
     },
     {
       "parameters": {
@@ -41,7 +47,10 @@
       "name": "Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 420]
+      "position": [
+        0,
+        420
+      ]
     },
     {
       "parameters": {
@@ -75,7 +84,10 @@
       "name": "Skills API",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [280, 300]
+      "position": [
+        280,
+        300
+      ]
     },
     {
       "parameters": {
@@ -86,7 +98,10 @@
       "name": "Split Out",
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
-      "position": [560, 300]
+      "position": [
+        560,
+        300
+      ]
     },
     {
       "parameters": {
@@ -116,7 +131,10 @@
       "name": "Filter duplicates",
       "type": "n8n-nodes-base.filter",
       "typeVersion": 2.2,
-      "position": [840, 300]
+      "position": [
+        840,
+        300
+      ]
     },
     {
       "parameters": {
@@ -190,41 +208,29 @@
       "name": "Normalize",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1120, 300]
+      "position": [
+        1120,
+        300
+      ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_items?on_conflict=source,external_id",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "supabaseApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "resolution=merge-duplicates,return=representation"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ name: $json.name, type: $json.type, source: $json.source, url: $json.url, external_id: $json.external_id, installs: $json.installs, install_url: $json.install_url, source_type: $json.source_type, is_duplicate: $json.is_duplicate, last_seen: $json.last_seen }) }}",
+        "operation": "executeQuery",
+        "query": "={{ (() => { const esc=(v)=>{if(v===null||v===undefined||v==='')return 'NULL';if(typeof v==='number'&&Number.isFinite(v))return String(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';if(Array.isArray(v)||(typeof v==='object'))return \"'\"+JSON.stringify(v).replace(/'/g,\"''\")+\"'::jsonb\";return \"'\"+String(v).replace(/'/g,\"''\")+\"'\";}; const j=$json; \n            const cols=['name','type','source','url','external_id','installs','install_url','source_type','is_duplicate','last_seen'];\n            const vals=cols.map(c=>esc(j[c]));\n            const updates=cols.filter(c=>c!=='source'&&c!=='external_id').map(c=>c+'=EXCLUDED.'+c);\n           return 'INSERT INTO public.radar_items ('+cols.join(',')+') VALUES ('+vals.join(',')+') ON CONFLICT (source, external_id) DO UPDATE SET '+updates.join(',')+' RETURNING *'; })() }}",
         "options": {}
       },
       "id": "upsert-items",
       "name": "Upsert radar_items",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1400, 300],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1400,
+        300
+      ],
       "credentials": {
-        "supabaseApi": {
-          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
-          "name": "Supabase Radar"
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
         }
       }
     },
@@ -258,69 +264,121 @@
       "name": "Prepare Daily Metric",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1680, 300]
+      "position": [
+        1680,
+        300
+      ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://jtzloboioxxgodeurlvr.supabase.co/rest/v1/radar_metrics?on_conflict=item_id,metric_date",
-        "authentication": "predefinedCredentialType",
-        "nodeCredentialType": "supabaseApi",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            },
-            {
-              "name": "Prefer",
-              "value": "resolution=merge-duplicates,return=representation"
-            }
-          ]
-        },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ item_id: $json.item_id, metric_date: $json.metric_date, installs: $json.installs }) }}",
+        "operation": "executeQuery",
+        "query": "={{ (() => { const esc=(v)=>{if(v===null||v===undefined||v==='')return 'NULL';if(typeof v==='number'&&Number.isFinite(v))return String(v);if(typeof v==='boolean')return v?'TRUE':'FALSE';if(Array.isArray(v)||(typeof v==='object'))return \"'\"+JSON.stringify(v).replace(/'/g,\"''\")+\"'::jsonb\";return \"'\"+String(v).replace(/'/g,\"''\")+\"'\";}; const j=$json; return 'INSERT INTO public.radar_metrics (item_id, metric_date, installs) VALUES ('+esc(j.item_id)+'::uuid,'+esc(j.metric_date)+'::date,'+esc(j.installs)+') ON CONFLICT (item_id, metric_date) DO UPDATE SET installs=EXCLUDED.installs RETURNING *'; })() }}",
         "options": {}
       },
       "id": "upsert-metrics",
       "name": "Save Daily Metrics",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [1960, 300],
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1960,
+        300
+      ],
       "credentials": {
-        "supabaseApi": {
-          "id": "a1b5e700-4768-4967-9861-60f4c1ec0f68",
-          "name": "Supabase Radar"
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
         }
       }
     }
   ],
   "connections": {
     "When clicking Test workflow": {
-      "main": [[{ "node": "Skills API", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Skills API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Schedule Trigger": {
-      "main": [[{ "node": "Skills API", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Skills API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Skills API": {
-      "main": [[{ "node": "Split Out", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Split Out": {
-      "main": [[{ "node": "Filter duplicates", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Filter duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Filter duplicates": {
-      "main": [[{ "node": "Normalize", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Normalize": {
-      "main": [[{ "node": "Upsert radar_items", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Upsert radar_items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Upsert radar_items": {
-      "main": [[{ "node": "Prepare Daily Metric", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Prepare Daily Metric",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Prepare Daily Metric": {
-      "main": [[{ "node": "Save Daily Metrics", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Save Daily Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {

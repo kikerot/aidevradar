@@ -7,21 +7,26 @@ import {
   getNextRadar,
   getPreviousRadar,
   getRadarHistory,
-  isValidRadarDate,
-} from "@/lib/radar";
-import { formatRadarDate } from "@/lib/radar/utils";
+} from "@/lib/radar/server";
+import { formatRadarDate, isValidRadarDate } from "@/lib/radar/utils";
 import { BRAND_NAME } from "@/lib/brand";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { breadcrumbJsonLd, localizedUrl, pageMetadata } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ date: string }> };
 
 export async function generateStaticParams() {
-  const history = await getRadarHistory(90);
-  return history.map((row) => ({ date: row.radar_date }));
+  try {
+    const history = await getRadarHistory(90);
+    return history.map((row) => ({ date: row.radar_date }));
+  } catch (error) {
+    console.warn("radar generateStaticParams failed:", error instanceof Error ? error.message : error);
+    return [];
+  }
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

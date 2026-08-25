@@ -28,21 +28,36 @@ if (-not (Test-DockerReady)) {
     } while ($true)
 }
 
-Write-Host "Levantando n8n..."
+Write-Host "Levantando Postgres + n8n..."
 docker compose up -d --wait
 
+Write-Host "Importando credenciales (Radar Postgres + tokens del .env)..."
+& "$PSScriptRoot\bootstrap-credentials.ps1"
+
 Write-Host "Importando workflows del radar..."
-docker compose exec -u node n8n n8n import:workflow --input=/workflows/ai-radar-github-collector.json
-docker compose exec -u node n8n n8n import:workflow --input=/workflows/ai-radar-skills-collector.json
-docker compose exec -u node n8n n8n import:workflow --input=/workflows/ai-radar-mcp-collector.json
-docker compose exec -u node n8n n8n import:workflow --input=/workflows/ai-radar-llm-collector.json
-docker compose exec -u node n8n n8n import:workflow --input=/workflows/ai-radar-daily-builder.json
+$workflows = @(
+    "ai-radar-github-collector.json",
+    "ai-radar-skills-collector.json",
+    "ai-radar-mcp-collector.json",
+    "ai-radar-llm-collector.json",
+    "ai-radar-youtube-collector.json",
+    "ai-radar-daily-builder.json"
+)
+foreach ($file in $workflows) {
+    docker compose exec -u node n8n n8n import:workflow --input="/workflows/$file"
+}
 
 Write-Host ""
-Write-Host "n8n listo en http://localhost:5678"
+Write-Host "Postgres + n8n listos."
+Write-Host "  Postgres: 127.0.0.1:55432  (db/user=radar, password en .env o radar_dev_password)"
+Write-Host "  n8n:      http://localhost:5678"
 Write-Host "1. Crea la cuenta owner (solo la primera vez)."
-Write-Host "2. Crea las credenciales GitHub Token y Supabase Radar (nota del workflow GitHub)."
-Write-Host "3. Despliega ai-radar-skills-api en Vercel, activa OIDC y pon SKILLS_PROXY_URL en .env."
-Write-Host "4. OpenRouter es publico; opcional: Header Auth OpenRouter API si hay rate limit."
-Write-Host "5. Test: collectors y despues AI Radar — Daily Builder (07:30, editor Gemini 2.5 Flash)."
-Write-Host "6. Web publica: cd ai-development-radar && npm run dev -> http://localhost:3000"
+Write-Host "2. Credencial Radar Postgres ya importada (host=postgres). Activa/ejecuta collectors a mano."
+Write-Host "3. Si falta GROQ_API_KEY en .env, anade Groq en n8n o en .env y re-ejecuta bootstrap-credentials.ps1."
+Write-Host "4. Despliega ai-radar-skills-api en Vercel, OIDC, SKILLS_PROXY_URL en .env."
+Write-Host "5. YouTube/Gemini: YOUTUBE_API_KEY y GEMINI_API_KEY en .env. Nunca NEXT_PUBLIC_."
+Write-Host "6. Web: DATABASE_URL en ai-development-radar/.env.local y npm run dev."
+Write-Host "7. Test collectors y Daily Builder."
+Write-Host ""
+Write-Host "AVISO: no uses 'docker compose down -v' salvo que quieras borrar workflows y la BD."
+Write-Host "Para wipe solo de schema: docker volume rm n8n_postgres_data (deja n8n_data intacto)."

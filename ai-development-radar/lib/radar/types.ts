@@ -63,6 +63,28 @@ export type RadarCatalogItem = {
   weekly_rank: number | null;
   price_input_per_million: number | null;
   price_output_per_million: number | null;
+  video_id?: string | null;
+  channel_id?: string | null;
+  channel_name?: string | null;
+  thumbnail_url?: string | null;
+  duration_seconds?: number | null;
+  views?: number | null;
+  likes?: number | null;
+  comments?: number | null;
+  views_per_hour?: number | null;
+  channel_baseline_views?: number | null;
+  channel_relative_performance?: number | null;
+  youtube_impact_score?: number | null;
+  developer_relevance_score?: number | null;
+  video_format?: string | null;
+  published_at?: string | null;
+  is_breakout?: boolean | null;
+  best_explanation?: boolean | null;
+  video_recommendation?: string | null;
+  engagement_rate?: number | null;
+  views_gained?: number | null;
+  growth_velocity?: number | null;
+  acceleration?: number | null;
 };
 
 export type RadarMetric = {
@@ -84,6 +106,7 @@ export type RadarDaily = {
   llms: unknown;
   price_changes: unknown;
   try_this_week: unknown;
+  videos?: unknown;
 };
 
 export type RadarItemBase = {
@@ -141,6 +164,25 @@ export type RadarModel = RadarItemBase & {
   supports_structured_outputs?: boolean | null;
 };
 
+export type RadarVideoPick = RadarItemBase & {
+  video_id?: string | null;
+  channel_name?: string | null;
+  thumbnail_url?: string | null;
+  published_at?: string | null;
+  views?: number | null;
+  likes?: number | null;
+  comments?: number | null;
+  views_per_hour?: number | null;
+  views_gained?: number | null;
+  growth_percentage?: number | null;
+  channel_baseline_multiplier?: number | null;
+  youtube_impact_score?: number | null;
+  developer_relevance_score?: number | null;
+  breakout?: boolean;
+  best_explanation?: boolean;
+  duration_seconds?: number | null;
+};
+
 export type PriceChange = {
   id?: string;
   slug?: string | null;
@@ -175,6 +217,12 @@ export type RadarRecommendation = {
   growth_percentage?: number | null;
   stars?: number | null;
   stars_gained_7d?: number | null;
+  url?: string | null;
+  youtube_impact_score?: number | null;
+  developer_relevance_score?: number | null;
+  best_explanation?: boolean;
+  duration_seconds?: number | null;
+  breakout?: boolean;
 };
 
 export type RadarNeighbor = {
@@ -192,6 +240,7 @@ export type DailyRadarEdition = {
   skills: RadarSkill[];
   mcps: RadarMcp[];
   llms: RadarModel[];
+  videos: RadarVideoPick[];
   price_changes: PriceChange[];
   try_this_week: RadarRecommendation[];
   counts: {
@@ -199,6 +248,7 @@ export type DailyRadarEdition = {
     skills: number;
     mcps: number;
     llms: number;
+    videos: number;
   };
 };
 

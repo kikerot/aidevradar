@@ -1,4 +1,5 @@
 import type { RadarLevel, RadarRecommendationType } from "@/lib/radar/types";
+import { YOUTUBE_BREAKOUT } from "@/lib/youtube/constants";
 
 export const RADAR_LEVELS: RadarLevel[] = [
   "ignore",
@@ -60,6 +61,10 @@ export type BreakoutSignals = {
   starsGained?: number | null;
   isNew?: boolean;
   priceDropPct?: number | null;
+  viewsPerHour?: number | null;
+  acceleration?: number | null;
+  channelRelativePerformance?: number | null;
+  engagementRate?: number | null;
 };
 
 export function radarLevelFromScore(score: number | null | undefined): RadarLevel {
@@ -74,8 +79,20 @@ export function radarLevelFromScore(score: number | null | undefined): RadarLeve
 }
 
 export function isBreakout(score: number | null | undefined, signals?: BreakoutSignals): boolean {
-  void signals;
-  return radarLevelFromScore(score) === "breakout";
+  if (radarLevelFromScore(score) !== "breakout") return false;
+  if (!signals) return true;
+  const hasVideoSignals =
+    signals.viewsPerHour != null ||
+    signals.acceleration != null ||
+    signals.channelRelativePerformance != null ||
+    signals.engagementRate != null;
+  if (!hasVideoSignals) return true;
+  return (
+    (signals.viewsPerHour ?? 0) >= YOUTUBE_BREAKOUT.viewsPerHour ||
+    (signals.acceleration ?? 0) >= YOUTUBE_BREAKOUT.acceleration ||
+    (signals.channelRelativePerformance ?? 0) >= YOUTUBE_BREAKOUT.channelMultiplier ||
+    (signals.engagementRate ?? 0) >= YOUTUBE_BREAKOUT.engagementRate
+  );
 }
 
 export function radarLevelFrom(
@@ -106,6 +123,27 @@ export function radarLevelMessageKey(
   score?: number | null,
 ): string {
   return RADAR_LEVEL_MESSAGE_KEY[radarLevelFrom(score, priority)];
+}
+
+export const VIDEO_LEVEL_MESSAGE_KEY: Record<RadarLevel, string> = {
+  ignore: "radar.ignore",
+  low_priority: "radar.optional",
+  watch: "radar.videoWatch",
+  try: "radar.mustWatch",
+  must_try: "radar.mustWatch",
+  breakout: "radar.breakout",
+};
+
+export function videoLevelMessageKey(
+  priority?: string | null,
+  score?: number | null,
+  isBreakoutVideo?: boolean | null,
+): string {
+  const level = radarLevelFrom(score, priority);
+  if (level === "breakout" && isBreakoutVideo === false) {
+    return VIDEO_LEVEL_MESSAGE_KEY.must_try;
+  }
+  return VIDEO_LEVEL_MESSAGE_KEY[level];
 }
 
 export function hypeBand(hype: number | null | undefined): "low" | "medium" | "high" | null {

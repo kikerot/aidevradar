@@ -51,8 +51,8 @@ export function RadarMark({
           className={cn(
             "whitespace-nowrap font-semibold uppercase tracking-[0.14em]",
             styles.label,
-            level === "breakout" && "text-amber-200",
-            level === "must_try" && "text-amber-300",
+            level === "breakout" && "text-beam-glow",
+            level === "must_try" && "text-signal",
             level === "try" && "text-zinc-200",
             (level === "watch" || level === "low_priority" || level === "ignore") && "text-zinc-400",
           )}

@@ -2,7 +2,7 @@
 
 import { JsonLd, RankingTable, SectionTitle } from "@/components/radar/item-table";
 import { useI18n } from "@/components/radar/language-provider";
-import type { RadarCatalogItem } from "@/lib/radar";
+import type { RadarCatalogItem } from "@/lib/radar/types";
 import { getSiteUrl, itemUrl } from "@/lib/site";
 
 export function CatalogView({

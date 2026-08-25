@@ -6,7 +6,7 @@ import { RadarMark } from "@/components/radar/radar-mark";
 import { useI18n } from "@/components/radar/language-provider";
 import { isBreakout } from "@/lib/radar/levels";
 import { radarMessageKey, typeMessageKey } from "@/lib/i18n";
-import type { RadarCatalogItem } from "@/lib/radar";
+import type { RadarCatalogItem } from "@/lib/radar/types";
 import { formatCompact, formatPct, itemPath } from "@/lib/site";
 
 export function BreakoutFeature({ item }: { item: RadarCatalogItem }) {
@@ -25,8 +25,8 @@ export function BreakoutFeature({ item }: { item: RadarCatalogItem }) {
   ].filter(Boolean);
 
   const body = (
-    <article className="rounded-3xl border border-amber-200/40 bg-amber-200/[0.06] p-6 md:p-8">
-      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-200">
+    <article className="rounded-3xl border border-beam/40 bg-beam/[0.12] p-6 shadow-beam md:p-8">
+      <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-beam-glow">
         <RadarLevelIcon score={item.radar_score} priority={item.radar_priority} size="xs" alt="" priorityLoad />
         {t("home.breakoutKicker")}
       </p>
@@ -37,7 +37,7 @@ export function BreakoutFeature({ item }: { item: RadarCatalogItem }) {
           {meta.length ? <p className="mt-3 font-mono text-sm text-zinc-400">{meta.join(" · ")}</p> : null}
           {why ? <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">{why}</p> : null}
           {href ? (
-            <p className="mt-5 text-sm font-medium text-amber-200">
+            <p className="mt-5 text-sm font-medium text-beam-glow">
               {t("home.breakoutWhy")} →
             </p>
           ) : null}
@@ -55,7 +55,7 @@ export function BreakoutFeature({ item }: { item: RadarCatalogItem }) {
 
   if (!href) return body;
   return (
-    <LocaleLink href={href} className="block rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70">
+    <LocaleLink href={href} className="block rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70">
       {body}
     </LocaleLink>
   );

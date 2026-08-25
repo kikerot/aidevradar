@@ -13,6 +13,8 @@ import { ModelRadarCard } from "@/components/radar/model-radar-card";
 import { PriceChangeCard } from "@/components/radar/price-change-card";
 import { RadarNav } from "@/components/radar/radar-nav";
 import { RadarLevelLegend } from "@/components/radar/radar-level-legend";
+import { VideoSection } from "@/components/radar/videos/VideoSection";
+import { toRadarVideo } from "@/lib/radar/video-map";
 import { useI18n } from "@/components/radar/language-provider";
 import { radarMessageKey } from "@/lib/i18n";
 import type { DailyRadarEdition, RadarNeighbor, TrendStatus } from "@/lib/radar/types";
@@ -61,6 +63,7 @@ export function DailyRadarView({
           { label: t("daily.countSkills"), value: edition.counts.skills },
           { label: t("daily.countMcps"), value: edition.counts.mcps },
           { label: t("daily.countModels"), value: edition.counts.llms },
+          { label: t("daily.countVideos"), value: edition.counts.videos },
         ]}
         copyUrl={canonicalUrl}
         copyLabel={t("daily.copy")}
@@ -78,6 +81,14 @@ export function DailyRadarView({
         empty={t("daily.worthEmpty")}
         items={edition.try_this_week}
       />
+
+      {edition.videos.length ? (
+        <VideoSection
+          kicker={t("daily.videosKicker")}
+          title={t("daily.videosTitle")}
+          items={edition.videos.map(toRadarVideo).filter((item): item is NonNullable<typeof item> => item != null)}
+        />
+      ) : null}
 
       {edition.repos.length ? (
         <section className="mt-12">

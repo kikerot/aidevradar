@@ -1,8 +1,32 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: radar-ai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-radar}
+      POSTGRES_USER: ${POSTGRES_USER:-radar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-radar_dev_password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ../db/init:/docker-entrypoint-initdb.d:ro
+      - ../supabase/migrations:/migrations:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-radar} -d ${POSTGRES_DB:-radar}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
     container_name: radar-ai-n8n
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "127.0.0.1:5678:5678"
     environment:
@@ -15,6 +39,12 @@ services:
       - GENERIC_TIMEZONE=Europe/Madrid
       - TZ=Europe/Madrid
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # N8N_ENCRYPTION_KEY: solo vía env_file (../.env). Si se fuerza otra clave ≠ config del volumen, n8n no arranca.
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=${POSTGRES_DB:-radar}
+      - POSTGRES_USER=${POSTGRES_USER:-radar}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-radar_dev_password}
     env_file:
       - ../.env
     volumes:
@@ -23,6 +53,7 @@ services:
       - ./ai-radar-skills-collector.json:/workflows/ai-radar-skills-collector.json:ro
       - ./ai-radar-mcp-collector.json:/workflows/ai-radar-mcp-collector.json:ro
       - ./ai-radar-llm-collector.json:/workflows/ai-radar-llm-collector.json:ro
+      - ./ai-radar-youtube-collector.json:/workflows/ai-radar-youtube-collector.json:ro
       - ./ai-radar-daily-builder.json:/workflows/ai-radar-daily-builder.json:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
@@ -32,4 +63,5 @@ services:
       start_period: 25s
 
 volumes:
+  postgres_data:
   n8n_data:

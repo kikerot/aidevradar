@@ -12,6 +12,15 @@ export default {
   theme: {
     extend: {
       colors: {
+        ink: "#05060f",
+        signal: {
+          DEFAULT: "#00A8FF",
+          foreground: "#05060f",
+        },
+        beam: {
+          DEFAULT: "#6D4AFF",
+          glow: "#C4B5FD",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -57,6 +66,14 @@ export default {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+      },
+      fontFamily: {
+        sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
+      },
+      boxShadow: {
+        signal: "0 0 24px -6px rgb(0 168 255 / 0.45)",
+        beam: "0 0 32px -8px rgb(109 74 255 / 0.5)",
       },
     },
   },

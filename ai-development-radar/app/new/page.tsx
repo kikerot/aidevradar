@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogView } from "@/components/radar/catalog-view";
-import { createPublicClient } from "@/lib/supabase/public";
+import { getSql, withDbTimeout } from "@/lib/db";
 import type { RadarCatalogItem } from "@/lib/radar";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { PAGE_COPY, pageMetadata } from "@/lib/seo";
@@ -13,19 +13,22 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewPage() {
-  const supabase = createPublicClient();
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" }).format(new Date());
-  const { data } = await supabase
-    .from("radar_catalog")
-    .select("*")
-    .gte("first_seen", `${today}T00:00:00+02:00`)
-    .not("slug", "is", null)
-    .order("radar_score", { ascending: false, nullsFirst: false })
-    .limit(40);
+  const items = await withDbTimeout(async () => {
+    const sql = getSql();
+    return (await sql`
+      select * from public.radar_catalog
+      where type <> 'video'
+        and first_seen >= (${today} || 'T00:00:00+02:00')::timestamptz
+        and slug is not null
+      order by radar_score desc nulls last
+      limit 40
+    `) as RadarCatalogItem[];
+  }, [] as RadarCatalogItem[]);
 
   return (
     <CatalogView
-      items={(data ?? []) as RadarCatalogItem[]}
+      items={items}
       columns="home"
       kickerKey="pages.newKicker"
       titleKey="pages.newTitle"

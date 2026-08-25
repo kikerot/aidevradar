@@ -4,7 +4,7 @@ import { LocaleLink } from "@/components/radar/locale-link";
 import { ScorePills } from "@/components/radar/score-pills";
 import { JsonLd } from "@/components/radar/item-table";
 import { useI18n } from "@/components/radar/language-provider";
-import type { RadarCatalogItem, RadarMetric } from "@/lib/radar";
+import type { RadarCatalogItem, RadarMetric } from "@/lib/radar/types";
 import {
   formatCompact,
   formatContext,
@@ -16,6 +16,7 @@ import {
   TYPE_SECTION,
   type RadarType,
 } from "@/lib/site";
+import { TryModelCta } from "@/components/radar/try-model-cta";
 import { recommendationMessageKey, typeMessageKey } from "@/lib/i18n";
 
 function MetricCard({ label, value }: { label: string; value: string }) {
@@ -39,7 +40,17 @@ export function EntityView({
   alternatives: RadarCatalogItem[];
 }) {
   const { t, locale } = useI18n();
-  const useCases = Array.isArray(item.main_use_cases) ? item.main_use_cases : [];
+  const useCases = (Array.isArray(item.main_use_cases) ? item.main_use_cases : []).flatMap((useCase) =>
+    typeof useCase === "string" && useCase.trim() ? [useCase] : [],
+  );
+  const summary =
+    (typeof item.ai_summary === "string" && item.ai_summary.trim() && item.ai_summary) ||
+    (typeof item.description === "string" && item.description.trim() && item.description) ||
+    t("entity.noAnalysis");
+  const why =
+    typeof item.why_it_matters === "string" && item.why_it_matters.trim()
+      ? item.why_it_matters
+      : t("entity.whyFallback");
   const site = getSiteUrl();
   const recKey = recommendationMessageKey(item.recommendation);
   const jsonLd = {
@@ -70,15 +81,22 @@ export function EntityView({
   return (
     <article className="mx-auto max-w-6xl px-5 py-10">
       <JsonLd data={jsonLd} />
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-400">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
         {t(typeMessageKey(type))}
       </p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight text-zinc-50">{item.name}</h1>
       {item.provider ? (
         <p className="mt-2 text-zinc-400">{t("entity.provider", { name: item.provider })}</p>
       ) : null}
-      {item.url ? (
-        <a href={item.url} className="mt-3 inline-block text-sm text-amber-300 hover:underline">
+      {type === "llm" ? (
+        <TryModelCta url={item.url} />
+      ) : item.url ? (
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-sm text-signal hover:underline"
+        >
           {item.url}
         </a>
       ) : null}
@@ -155,15 +173,11 @@ export function EntityView({
       <section className="mt-10 space-y-6">
         <div>
           <h2 className="text-lg font-semibold text-zinc-50">{t("entity.whatIs", { name: item.name })}</h2>
-          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">
-            {item.ai_summary || item.description || t("entity.noAnalysis")}
-          </p>
+          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">{summary}</p>
         </div>
         <div>
           <h2 className="text-lg font-semibold text-zinc-50">{t("entity.why")}</h2>
-          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">
-            {item.why_it_matters || t("entity.whyFallback")}
-          </p>
+          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">{why}</p>
         </div>
         {useCases.length ? (
           <div>
@@ -190,7 +204,7 @@ export function EntityView({
                 <div
                   key={row.metric_date}
                   title={`${row.metric_date}: ${value}`}
-                  className="flex-1 rounded-t bg-amber-400/80"
+                  className="flex-1 rounded-t bg-signal/80"
                   style={{ height: `${height}%` }}
                 />
               );
@@ -219,7 +233,7 @@ export function EntityView({
           <ul className="mt-4 grid gap-3 md:grid-cols-3">
             {alternatives.map((alt) => (
               <li key={alt.id} className="rounded-2xl border border-white/10 p-4">
-                <LocaleLink href={itemPath(alt.type, alt.slug!)} className="font-medium text-zinc-100 hover:text-amber-300">
+                <LocaleLink href={itemPath(alt.type, alt.slug!)} className="font-medium text-zinc-100 hover:text-signal">
                   {alt.name}
                 </LocaleLink>
                 <p className="mt-2 text-sm text-zinc-500">

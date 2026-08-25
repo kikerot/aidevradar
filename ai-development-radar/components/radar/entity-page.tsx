@@ -6,8 +6,8 @@ import {
   getIndexableSlugs,
   getItemBySlug,
   getItemMetrics,
-  type RadarCatalogItem,
-} from "@/lib/radar";
+} from "@/lib/radar/server";
+import type { RadarCatalogItem } from "@/lib/radar/types";
 import { itemPath, type RadarType } from "@/lib/site";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { entitySeoDescription, entitySeoTitle, pageMetadata } from "@/lib/seo";
@@ -31,8 +31,19 @@ export async function entityMetadata(type: RadarType, item: RadarCatalogItem): P
 }
 
 export async function entityStaticParams(type: RadarType) {
-  const slugs = await getIndexableSlugs(type);
-  return slugs.map((slug) => ({ slug }));
+  try {
+    const slugs = await getIndexableSlugs(type);
+    return slugs.map((slug) => ({ slug }));
+  } catch (error) {
+    console.warn("entityStaticParams failed:", error instanceof Error ? error.message : error);
+    return [];
+  }
+}
+
+function toClientData<T>(value: T): T {
+  return JSON.parse(
+    JSON.stringify(value, (_key, nested) => (typeof nested === "bigint" ? Number(nested) : nested)),
+  ) as T;
 }
 
 export async function EntityPage({ type, slug }: { type: RadarType; slug: string }) {
@@ -40,9 +51,16 @@ export async function EntityPage({ type, slug }: { type: RadarType; slug: string
   if (!item) notFound();
 
   const [metrics, alternatives] = await Promise.all([
-    getItemMetrics(item.id),
+    getItemMetrics(String(item.id)),
     getAlternatives(item),
   ]);
 
-  return <EntityView type={type} item={item} metrics={metrics} alternatives={alternatives} />;
+  return (
+    <EntityView
+      type={type}
+      item={toClientData(item)}
+      metrics={toClientData(metrics)}
+      alternatives={toClientData(alternatives)}
+    />
+  );
 }

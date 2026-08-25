@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PriceDropsView } from "@/components/radar/price-drops-view";
-import { getPriceDrops } from "@/lib/radar";
+import { getPriceDrops } from "@/lib/radar/server";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { PAGE_COPY, pageMetadata } from "@/lib/seo";
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogView } from "@/components/radar/catalog-view";
-import { getCatalog } from "@/lib/radar";
+import { getCatalog } from "@/lib/radar/server";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { PAGE_COPY, pageMetadata } from "@/lib/seo";
 

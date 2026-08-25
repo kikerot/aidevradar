@@ -36,7 +36,7 @@ export function RadarLevelPopover({
         <button
           type="button"
           className={cn(
-            "inline-flex rounded-md p-0.5 outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-amber-300/60",
+            "inline-flex rounded-md p-0.5 outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-signal/60",
             className,
           )}
           aria-label={label}

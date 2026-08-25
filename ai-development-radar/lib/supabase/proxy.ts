@@ -1,11 +1,9 @@
-import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { hasEnvVars } from "../utils";
+import { LOCALE_COOKIE } from "@/lib/i18n/config";
 import {
   LOCALE_HEADER,
   shouldHandleLocale,
   splitLocalePath,
-  withLocalePath,
 } from "@/lib/i18n/routing";
 
 function prepareLocale(request: NextRequest) {
@@ -22,50 +20,21 @@ function prepareLocale(request: NextRequest) {
   return { locale: split.locale, pathname: split.pathname, rewriteUrl: url };
 }
 
+/** Locale cookie + rewrite for /en/* — no Auth / Supabase. */
 export async function updateSession(request: NextRequest) {
   const prepared = prepareLocale(request);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set(LOCALE_HEADER, prepared.locale);
 
-  const buildResponse = () =>
-    prepared.rewriteUrl
-      ? NextResponse.rewrite(prepared.rewriteUrl, { request: { headers: requestHeaders } })
-      : NextResponse.next({ request: { headers: requestHeaders } });
+  const localeCookie = {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
+    sameSite: "lax" as const,
+  };
 
-  let supabaseResponse = buildResponse();
-
-  if (!hasEnvVars) {
-    return supabaseResponse;
-  }
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          supabaseResponse = buildResponse();
-          cookiesToSet.forEach(({ name, value, options }) =>
-            supabaseResponse.cookies.set(name, value, options),
-          );
-        },
-      },
-    },
-  );
-
-  const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
-  const isProtected = prepared.pathname.startsWith("/protected");
-
-  if (isProtected && !user) {
-    const url = request.nextUrl.clone();
-    url.pathname = withLocalePath("/auth/login", prepared.locale);
-    return NextResponse.redirect(url);
-  }
-
-  return supabaseResponse;
+  const response = prepared.rewriteUrl
+    ? NextResponse.rewrite(prepared.rewriteUrl, { request: { headers: requestHeaders } })
+    : NextResponse.next({ request: { headers: requestHeaders } });
+  response.cookies.set(LOCALE_COOKIE, prepared.locale, localeCookie);
+  return response;
 }

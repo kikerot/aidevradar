@@ -13,13 +13,13 @@ export function RadarBreadcrumbs({
     <nav aria-label="Breadcrumb" className="text-sm text-zinc-500">
       <ol className="flex flex-wrap items-center gap-2">
         <li>
-          <LocaleLink href="/" className="hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70">
+          <LocaleLink href="/" className="hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70">
             {homeLabel}
           </LocaleLink>
         </li>
         <li aria-hidden="true">/</li>
         <li>
-          <LocaleLink href="/radar" className="hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/70">
+          <LocaleLink href="/radar" className="hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70">
             {radarLabel}
           </LocaleLink>
         </li>

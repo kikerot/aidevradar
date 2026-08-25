@@ -7,11 +7,12 @@ import type {
   RadarModel,
   RadarRepository,
   RadarSkill,
+  RadarVideoPick,
 } from "@/lib/radar/types";
 
 type SignalSource = Pick<
   DailyRadarEdition,
-  "radar_date" | "title" | "repos" | "skills" | "mcps" | "llms" | "price_changes" | "try_this_week"
+  "radar_date" | "title" | "repos" | "skills" | "mcps" | "llms" | "videos" | "price_changes" | "try_this_week"
 >;
 
 function displayName(name: string) {
@@ -68,6 +69,7 @@ function themeOf(source: SignalSource, locale: Locale) {
     ...source.skills,
     ...source.mcps,
     ...source.llms,
+    ...source.videos,
   ]
     .map((item) => `${item.name} ${why(item)}`)
     .join(" ")
@@ -127,6 +129,21 @@ function modelLine(item: RadarModel, locale: Locale) {
   return reason ? `${head}: ${reason}` : head;
 }
 
+function videoLine(item: RadarVideoPick, locale: Locale) {
+  const name = displayName(item.name);
+  const signal =
+    item.views_per_hour != null
+      ? locale === "en"
+        ? `${formatCompact(item.views_per_hour, locale)} views/hour`
+        : `${formatCompact(item.views_per_hour, locale)} views/h`
+      : null;
+  const reason = why(item);
+  if (signal && reason) return `${name} (${signal}): ${reason}`;
+  if (signal) return `${name} (${signal})`;
+  if (reason) return `${name}: ${reason}`;
+  return name;
+}
+
 function priceLine(item: PriceChange, locale: Locale) {
   const name = displayName(item.model);
   const change = item.input_change_percentage ?? item.output_change_percentage ?? item.change_percentage;
@@ -148,10 +165,11 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
   const skills = source.skills.slice(0, 5);
   const mcps = source.mcps.slice(0, 3);
   const models = source.llms.slice(0, 3);
+  const videos = source.videos.slice(0, 3);
   const prices = source.price_changes.slice(0, 3);
-  const pick = source.try_this_week[0] ?? repos[0] ?? skills[0] ?? models[0] ?? mcps[0];
+  const pick = source.try_this_week[0] ?? repos[0] ?? skills[0] ?? models[0] ?? mcps[0] ?? videos[0];
 
-  if (!repos.length && !skills.length && !mcps.length && !models.length && !prices.length) {
+  if (!repos.length && !skills.length && !mcps.length && !models.length && !videos.length && !prices.length) {
     return null;
   }
 
@@ -186,6 +204,11 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
         `OpenRouter measures usage, not quality, so I treat it as an adoption signal. ${models.map((item) => modelLine(item, locale)).join(" ")}`,
       );
     }
+    if (videos.length) {
+      paragraphs.push(
+        `On YouTube I am ranking impact for developers, not raw view count. ${videos.map((item) => videoLine(item, locale)).join(" ")}`,
+      );
+    }
     if (prices.length) {
       paragraphs.push(
         `Price and availability changes that actually matter: ${prices.map((item) => priceLine(item, locale)).join(" ")}`,
@@ -193,7 +216,7 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
     }
     if (leadName) {
       const rest = listJoin(
-        [...repos, ...skills, ...models].slice(0, 4).map((item) => displayName(item.name)),
+        [...repos, ...skills, ...models, ...videos].slice(0, 4).map((item) => displayName(item.name)),
         locale,
       );
       paragraphs.push(
@@ -226,6 +249,11 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
         `OpenRouter mide uso, no calidad, así que lo empleo como señal de adopción. ${models.map((item) => modelLine(item, locale)).join(" ")}`,
       );
     }
+    if (videos.length) {
+      paragraphs.push(
+        `En YouTube priorizo repercusión real para developers, no las views brutas. ${videos.map((item) => videoLine(item, locale)).join(" ")}`,
+      );
+    }
     if (prices.length) {
       paragraphs.push(
         `Cambios de precio y disponibilidad que sí importan: ${prices.map((item) => priceLine(item, locale)).join(" ")}`,
@@ -233,7 +261,7 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
     }
     if (leadName) {
       const rest = listJoin(
-        [...repos, ...skills, ...models].slice(0, 4).map((item) => displayName(item.name)),
+        [...repos, ...skills, ...models, ...videos].slice(0, 4).map((item) => displayName(item.name)),
         locale,
       );
       paragraphs.push(

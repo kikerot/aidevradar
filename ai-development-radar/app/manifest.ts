@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { BRAND_NAME } from "@/lib/brand";
+import { BRAND_COLORS, BRAND_NAME } from "@/lib/brand";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -8,8 +8,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Daily AI news radar for developers: repos, skills, MCP and models.",
     start_url: "/",
     display: "standalone",
-    background_color: "#07080c",
-    theme_color: "#07080c",
+    background_color: BRAND_COLORS.ink,
+    theme_color: BRAND_COLORS.ink,
     lang: "es",
+    icons: [
+      { src: "/brand/favicon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/brand/favicon-512.png", sizes: "512x512", type: "image/png" },
+    ],
   };
 }

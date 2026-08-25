@@ -1,0 +1,4 @@
+# Plantilla SSL. El script deploy/enable-https.sh copia
+# deploy/nginx/ssl/https.conf a este directorio cuando ya hay certificados.
+#
+#   cd /opt/radar-ai && bash deploy/enable-https.sh
