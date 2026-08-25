@@ -77,6 +77,7 @@ No pongas API keys en el JSON.
 - `homepage` / `docs` / `github` / `status`: `shouldRunLlm = false`; solo `last_checked_at` (+ hash si el fetch ok).
 - `pricing` / `changelog` / `release_notes`: Groq solo si `decideSourceExtraction.shouldRunLlm`.
 - HTML remoto es **DATA**. System prompt: extrae hechos literales; si el número no está en DATA, `null`.
+- El Code node **Inspect Source** hashea con SHA-256 en JS puro: n8n 2 bloquea `require('crypto')` y no expone `crypto.subtle`.
 
 ## Reintentos y errores
 

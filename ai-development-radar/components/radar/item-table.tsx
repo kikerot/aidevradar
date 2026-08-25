@@ -3,6 +3,7 @@
 import { LocaleLink } from "@/components/radar/locale-link";
 import { RadarLevelPopover } from "@/components/radar/radar-level-popover";
 import { RadarLevelLegend } from "@/components/radar/radar-level-legend";
+import { RadarMark } from "@/components/radar/radar-mark";
 import { TrendBadge } from "@/components/radar/trend-badge";
 import { itemPath, formatCompact, formatPct } from "@/lib/site";
 import type { RadarCatalogItem } from "@/lib/radar/types";
@@ -51,13 +52,55 @@ export function RankingTable({
   showLegend = false,
 }: {
   items: RadarCatalogItem[];
-  columns: "home" | "repos" | "skills" | "models" | "generic";
+  columns: "home" | "homeTop5" | "repos" | "skills" | "models" | "generic";
   showLegend?: boolean;
 }) {
   const { t, locale } = useI18n();
 
   if (!items.length) {
     return <p className="text-sm text-zinc-500">{t("common.empty")}</p>;
+  }
+
+  if (columns === "homeTop5") {
+    return (
+      <ol className="space-y-2">
+        {items.map((item, index) => {
+          const change =
+            item.type === "skill" ? item.installs_growth_percentage : item.stars_growth_percentage;
+          return (
+            <li
+              key={item.id}
+              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5"
+            >
+              <span className="w-5 shrink-0 font-mono text-xs text-zinc-500">{index + 1}</span>
+              <div className="min-w-0 flex-1">
+                {item.slug ? (
+                  <LocaleLink
+                    href={itemPath(item.type, item.slug)}
+                    className="block truncate font-medium text-zinc-100 hover:text-signal"
+                  >
+                    {item.name}
+                  </LocaleLink>
+                ) : (
+                  <p className="truncate text-zinc-100">{item.name}</p>
+                )}
+                <p className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                  {t(typeMessageKey(item.type))}
+                  <span className="ml-2 font-mono normal-case tracking-normal text-emerald-400">
+                    {formatPct(change)}
+                  </span>
+                </p>
+              </div>
+              <RadarMark
+                score={item.radar_score}
+                label={t(radarMessageKey(item.radar_priority, item.radar_score))}
+                size="xs"
+              />
+            </li>
+          );
+        })}
+      </ol>
+    );
   }
 
   return (

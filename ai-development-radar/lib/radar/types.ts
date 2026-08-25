@@ -1,4 +1,5 @@
 import type { RadarType } from "@/lib/site";
+import type { RadarVideo } from "@/lib/youtube/types";
 
 export type { RadarType };
 
@@ -387,6 +388,37 @@ export type DailyRadarEdition = {
     videos: number;
     tools: number;
   };
+};
+
+export type EditorPick = RadarRecommendation & {
+  href: string | null;
+};
+
+export type BiggestPriceDrop = {
+  kind: "model" | "tool";
+  id: string;
+  name: string;
+  slug: string | null;
+  href: string | null;
+  previous: number;
+  current: number;
+  percentage: number;
+  dimension: string;
+  effectiveDate: string;
+};
+
+export type HomeExecutive = {
+  radarDate: string | null;
+  dailyHref: string;
+  editorPick: EditorPick | null;
+  video: RadarVideo | null;
+  priceDrop: BiggestPriceDrop | null;
+  breakout: RadarCatalogItem | null;
+  topRadar: RadarCatalogItem[];
+  topTools: RadarCatalogItem[];
+  topRepos: RadarCatalogItem[];
+  topSkills: RadarCatalogItem[];
+  topModels: RadarCatalogItem[];
 };
 
 export type ItemExtras = {

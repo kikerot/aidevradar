@@ -74,6 +74,39 @@ export function ToolMobileCard({
   );
 }
 
+export function ToolHomeRow({
+  item,
+  rank,
+}: {
+  item: RadarCatalogItem;
+  rank: number;
+}) {
+  const level = radarLevelFrom(item.radar_score, item.radar_priority);
+  return (
+    <article
+      className={cn(
+        "flex items-center gap-3 rounded-xl border p-3",
+        level === "breakout" && "border-beam/40 bg-beam/[0.12]",
+        level === "must_try" && "border-signal/25 bg-white/[0.03]",
+        level !== "breakout" && level !== "must_try" && "border-white/10 bg-white/[0.02]",
+      )}
+    >
+      <span className="w-5 shrink-0 font-mono text-xs text-zinc-500">{rank}</span>
+      <Logo item={item} />
+      <div className="min-w-0 flex-1">
+        <h3 className="truncate text-sm font-medium">
+          <ItemLink name={item.name} type="tool" slug={item.slug} />
+        </h3>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <CategoryBadge category={item.category} />
+          <PricingBadges labels={item.pricing_labels} />
+        </div>
+      </div>
+      <ToolRadarBadge item={item} />
+    </article>
+  );
+}
+
 export function ToolDirectoryList({
   items,
   startRank = 1,

@@ -1,5 +1,7 @@
 import "server-only";
 
+export { getHomeExecutive, getBiggestPriceDrop } from "@/lib/radar/home";
+
 export {
   getAlternatives,
   getCatalog,
