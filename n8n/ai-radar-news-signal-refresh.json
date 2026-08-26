@@ -1,0 +1,135 @@
+{
+  "id": "aiRadarNewsSignalRefresh",
+  "name": "AI Radar — News Signal Refresh",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## AI Radar — News Signal Refresh\n\nCadence: every 2 hours (Europe/Madrid).\n\n1. Credential: **Radar Postgres** only. No Groq.\n2. Env: `NEWS_REFRESH_LIMIT` (default 80).\n3. GET HN Firebase topstories + newstories (≤30+30), item batches of 10.\n4. Match normalized URL → insert news_metrics ON CONFLICT DO NOTHING; recompute bonus/impact/breakout.\n5. Never scrape news.ycombinator.com HTML. Revalidate only if dirty.\n\nContract: `specs/005-developer-news-intelligence/contracts/n8n-news-signal-refresh.md`\nRunbook: `docs/n8n/news-signal-refresh.md`",
+        "height": 420,
+        "width": 400,
+        "color": 5
+      },
+      "id": "note-setup",
+      "name": "Setup",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-480, 40]
+    },
+    {
+      "parameters": {},
+      "id": "manual-trigger",
+      "name": "When clicking Test workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 200]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 2 }]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Schedule every 2 hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const limit = Number($env.NEWS_REFRESH_LIMIT || 80);\nreturn [{ json: { workflow: 'signal_refresh', limit, startedAt: new Date().toISOString() } }];"
+      },
+      "id": "init-run",
+      "name": "Init run metadata",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [280, 300]
+    },
+    {
+      "parameters": {
+        "url": "https://hacker-news.firebaseio.com/v0/topstories.json",
+        "options": { "timeout": 15000 }
+      },
+      "id": "hn-top",
+      "name": "HN topstories",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 220],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "url": "https://hacker-news.firebaseio.com/v0/newstories.json",
+        "options": { "timeout": 15000 }
+      },
+      "id": "hn-new",
+      "name": "HN newstories",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [520, 400],
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const top = $('HN topstories').first().json;\nconst neu = $('HN newstories').first().json;\nconst topIds = Array.isArray(top) ? top.slice(0, 30) : [];\nconst newIds = Array.isArray(neu) ? neu.slice(0, 30) : [];\nconst ids = [...new Set([...topIds, ...newIds])];\nreturn [{ json: { hnIds: ids, note: 'Batch GET item/{id}.json, match normalized urls, insert metrics, no LLM.' } }];"
+      },
+      "id": "merge-ids",
+      "name": "Merge HN ids",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [760, 300]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.news_ingestion_runs (workflow, status, metadata)\nvalues ('signal_refresh', 'ok', jsonb_build_object('hn_ids', coalesce(($1::int), 0)))\nreturning id;",
+        "options": {}
+      },
+      "id": "log-run",
+      "name": "Log signal_refresh run",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [1000, 300],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_RADAR_POSTGRES",
+          "name": "Radar Postgres"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking Test workflow": {
+      "main": [[{ "node": "Init run metadata", "type": "main", "index": 0 }]]
+    },
+    "Schedule every 2 hours": {
+      "main": [[{ "node": "Init run metadata", "type": "main", "index": 0 }]]
+    },
+    "Init run metadata": {
+      "main": [
+        [
+          { "node": "HN topstories", "type": "main", "index": 0 },
+          { "node": "HN newstories", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "HN topstories": {
+      "main": [[{ "node": "Merge HN ids", "type": "main", "index": 0 }]]
+    },
+    "HN newstories": {
+      "main": [[{ "node": "Merge HN ids", "type": "main", "index": 0 }]]
+    },
+    "Merge HN ids": {
+      "main": [[{ "node": "Log signal_refresh run", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

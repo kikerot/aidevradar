@@ -56,7 +56,9 @@ export const LLM_PRICING_JSON_EXAMPLE = {
 };
 
 const DOLLAR_MO =
-  /\$\s*(\d+(?:\.\d+)?)\s*(?:\/\s*|per\s*)(mo(?:nth)?|yr|year|annual)/gi;
+  /\$\s*(\d+(?:\.\d+)?)\.?\s*(?:\/\s*|per\s*)(mo(?:nth)?|yr|year|annual)/gi;
+const EURO_MO =
+  /(\d+(?:\.\d+)?)\s*€\.?\s*(?:\/\s*|per\s*)?(mo(?:nth)?|yr|year|annual)?/gi;
 
 function billingFrom(raw: string): ExtractedPlan["billing_period"] {
   const v = raw.toLowerCase();
@@ -105,7 +107,7 @@ export function parseDeterministicPlans(dataText: string): ExtractedPlan[] {
     const price = Number(match[1]);
     const period = billingFrom(match[2] ?? "month");
     const slug = period === "monthly" ? "paid-monthly" : "paid-annual";
-    const key = `${slug}:${price}:${period}`;
+    const key = `${slug}:${price}:${period}:USD`;
     if (seen.has(key)) continue;
     seen.add(key);
     plans.push({
@@ -113,6 +115,31 @@ export function parseDeterministicPlans(dataText: string): ExtractedPlan[] {
       plan_slug: plans.some((p) => p.plan_slug === slug) ? `${slug}-${price}` : slug,
       price,
       currency: "USD",
+      billing_period: period,
+      is_free: false,
+      is_trial: false,
+      is_enterprise: false,
+      is_custom_pricing: false,
+      trial_days: null,
+      free_limit_value: null,
+      free_limit_unit: null,
+      free_limit_period: null,
+      free_limit_text: null,
+    });
+  }
+  for (const match of dataText.matchAll(EURO_MO)) {
+    const price = Number(match[1]);
+    if (!Number.isFinite(price)) continue;
+    const period = billingFrom(match[2] ?? "month");
+    const slug = period === "monthly" ? "paid-monthly-eur" : "paid-annual-eur";
+    const key = `${slug}:${price}:${period}:EUR`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    plans.push({
+      plan_name: period === "monthly" ? "Paid monthly" : "Paid annual",
+      plan_slug: plans.some((p) => p.plan_slug === slug) ? `${slug}-${price}` : slug,
+      price,
+      currency: "EUR",
       billing_period: period,
       is_free: false,
       is_trial: false,

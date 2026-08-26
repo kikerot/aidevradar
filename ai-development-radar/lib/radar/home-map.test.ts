@@ -203,6 +203,7 @@ describe("home caps and breakout", () => {
       { id: "c", name: "Later", radar_score: 99, stars_gained: 12 },
     ] as RadarCatalogItem[];
     assert.equal(pickBreakout(items)?.id, "b");
-    assert.equal(pickBreakout([{ id: "x", name: "No", radar_score: 90 }] as RadarCatalogItem[]), null);
+    assert.equal(pickBreakout([{ id: "x", name: "No", radar_score: 90 }] as RadarCatalogItem[])?.id, "x");
+    assert.equal(pickBreakout([]), null);
   });
 });

@@ -62,7 +62,8 @@ if ($envMap["GROQ_API_KEY"]) {
 $genDir = Join-Path $PSScriptRoot ".generated"
 New-Item -ItemType Directory -Force -Path $genDir | Out-Null
 $credFile = Join-Path $genDir "credentials.json"
-($creds | ConvertTo-Json -Depth 8) | Set-Content -Path $credFile -Encoding utf8NoBOM
+$json = $creds | ConvertTo-Json -Depth 8
+[System.IO.File]::WriteAllText($credFile, $json, [System.Text.UTF8Encoding]::new($false))
 
 docker cp $credFile radar-ai-n8n:/tmp/credentials.json | Out-Null
 docker compose -f n8n/docker-compose.yml exec -u node n8n n8n import:credentials --input=/tmp/credentials.json

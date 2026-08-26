@@ -5,7 +5,11 @@ const SCRIPT_RE = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
 const STYLE_RE = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
 
 const PRICING_REGION =
-  /(\$\s*\d|€\s*\d|£\s*\d|\d+\s*\/\s*mo|\/\s*mo\b|per month|per year|\/month|\bis free\b|free (plan|tier)|custom pricing|requests?\s*\/)/i;
+  /(\$\s*\d|€\s*\d|£\s*\d|\d+\s*€|\d+\s*\/\s*mo|\/\s*mo\b|per month|per year|\/month|\bis free\b|free (plan|tier)|custom pricing|requests?\s*\/)/i;
+
+/** Money cores only — used for region hashing so nav chrome does not invalidate. */
+const PRICING_HASH_CORE =
+  /(\$\s*\d[\d.,]*|\d+\s*€|€\s*\d[\d.,]*|£\s*\d[\d.,]*|\d+\s*\/\s*mo)/gi;
 
 const CHANGELOG_REGION =
   /(changelog|what.?s new|release notes|released|version \d|breaking change|new plan|price (increase|decrease|drop))/i;
@@ -43,39 +47,92 @@ function textWithTagBreaks(input: string): string {
   return input
     .replace(SCRIPT_RE, " ")
     .replace(STYLE_RE, " ")
-    .replace(TAG_RE, ". ")
+    // Prefer spaces over periods so "$20 / mo" is not turned into "$20. / mo".
+    .replace(TAG_RE, " ")
     .replace(/&nbsp;/gi, " ")
     .replace(/&amp;/gi, "&")
     .replace(/&lt;/gi, "<")
     .replace(/&gt;/gi, ">")
     .normalize("NFKC")
     .replace(/\s+/g, " ")
-    .replace(/[.\s]+/g, (chunk) => (chunk.includes(".") ? ". " : " "))
     .trim()
     .toLowerCase();
 }
 
-function pickChunks(raw: string, matcher: RegExp): { text: string; isolated: boolean } {
+/**
+ * Keep ±radius chars around each pricing hit so plan names (Pro, Hobby, …)
+ * survive even when they sit in adjacent DOM nodes from the price.
+ */
+function pickWindows(
+  raw: string,
+  matcher: RegExp,
+  radius = 220,
+): { text: string; isolated: boolean } {
   const normalized = textWithTagBreaks(raw);
-  const chunks = normalized.split(/(?<=\.)\s+/).filter((chunk) => chunk.length > 0);
-  const picked = chunks.filter((chunk) => matcher.test(chunk));
-  const text = picked.join(" ").trim();
+  const flags = matcher.flags.includes("g") ? matcher.flags : `${matcher.flags}g`;
+  const re = new RegExp(matcher.source, flags);
+  const windows: string[] = [];
+  const seen = new Set<string>();
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(normalized)) !== null) {
+    const start = Math.max(0, match.index - radius);
+    const end = Math.min(normalized.length, match.index + match[0].length + radius);
+    const slice = normalized.slice(start, end).trim();
+    if (slice.length < 12 || seen.has(slice)) continue;
+    seen.add(slice);
+    windows.push(slice);
+    if (windows.join(" ").length > 18_000) break;
+  }
+  const text = windows.join(" … ").trim().slice(0, 20_000);
   if (text.length >= 24) return { text, isolated: true };
-  return { text: normalizeUntrustedText(raw), isolated: false };
+  return { text: normalizeUntrustedText(raw).slice(0, 20_000), isolated: false };
 }
 
-export function extractPricingRegion(raw: string): { text: string; isolated: boolean } {
-  return pickChunks(raw, PRICING_REGION);
+function pickMatchCores(raw: string, matcher: RegExp): string {
+  const normalized = textWithTagBreaks(raw);
+  const flags = matcher.flags.includes("g") ? matcher.flags : `${matcher.flags}g`;
+  const re = new RegExp(matcher.source, flags);
+  const cores = new Set<string>();
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(normalized)) !== null) {
+    const core = match[0].replace(/\s+/g, " ").trim();
+    if (core) cores.add(core);
+  }
+  return [...cores].sort().join("|");
 }
 
-export function extractChangelogRegion(raw: string): { text: string; isolated: boolean } {
-  return pickChunks(raw, CHANGELOG_REGION);
+export function extractPricingRegion(raw: string): {
+  text: string;
+  isolated: boolean;
+  hashText: string;
+} {
+  const wide = pickWindows(raw, PRICING_REGION, 220);
+  const cores = pickMatchCores(raw, PRICING_HASH_CORE);
+  return {
+    text: wide.text,
+    isolated: wide.isolated,
+    hashText: cores || wide.text,
+  };
+}
+
+export function extractChangelogRegion(raw: string): {
+  text: string;
+  isolated: boolean;
+  hashText: string;
+} {
+  const wide = pickWindows(raw, CHANGELOG_REGION, 160);
+  const cores = pickMatchCores(raw, CHANGELOG_REGION);
+  return {
+    text: wide.text,
+    isolated: wide.isolated,
+    hashText: cores || wide.text,
+  };
 }
 
 export function extractSourceRegion(
   raw: string,
   sourceType: string,
-): { text: string; isolated: boolean } {
+): { text: string; isolated: boolean; hashText: string } {
   if (sourceType === "changelog" || sourceType === "release_notes") {
     return extractChangelogRegion(raw);
   }
@@ -83,11 +140,12 @@ export function extractSourceRegion(
     return extractPricingRegion(raw);
   }
   const normalized = normalizeUntrustedText(raw);
-  return { text: normalized, isolated: false };
+  return { text: normalized, isolated: false, hashText: normalized };
 }
 
 export function regionHash(raw: string, sourceType: string): string {
-  return sha256Hex(extractSourceRegion(raw, sourceType).text);
+  const region = extractSourceRegion(raw, sourceType);
+  return sha256Hex(region.hashText);
 }
 
 export type ExtractionAction = "skip" | "extract_region" | "extract_full";
@@ -104,20 +162,28 @@ export type HashDecision = {
 /**
  * LLM runs only when the pricing/changelog region changed, or when the region
  * cannot be isolated and the full-page hash changed. Cookie/nav noise must skip.
+ *
+ * For `pricing` sources with no persisted plans yet (`hasExistingPlans === false`),
+ * force a re-extract even if hashes match — otherwise a failed/empty first LLM
+ * pass permanently locks the tool with zero plans.
  */
 export function decideSourceExtraction(input: {
   rawBody: string;
   sourceType: string;
   previousContentHash?: string | null;
   previousRegionHash?: string | null;
+  /** When false on a pricing source, unlock LLM despite unchanged hashes. */
+  hasExistingPlans?: boolean;
 }): HashDecision {
   const full = contentHash(input.rawBody);
   const region = extractSourceRegion(input.rawBody, input.sourceType);
-  const regionDigest = sha256Hex(region.text);
+  const regionDigest = sha256Hex(region.hashText);
   const pricingLike =
     input.sourceType === "pricing" ||
     input.sourceType === "changelog" ||
     input.sourceType === "release_notes";
+  const emptyPricingUnlock =
+    input.sourceType === "pricing" && input.hasExistingPlans === false;
 
   if (!pricingLike) {
     const unchanged = hashesEqual(full, input.previousContentHash);
@@ -133,6 +199,16 @@ export function decideSourceExtraction(input: {
 
   if (region.isolated) {
     if (hashesEqual(regionDigest, input.previousRegionHash)) {
+      if (emptyPricingUnlock) {
+        return {
+          contentHash: full,
+          regionHash: regionDigest,
+          regionIsolated: true,
+          action: "extract_region",
+          shouldRunLlm: true,
+          reason: "empty_plans_force",
+        };
+      }
       return {
         contentHash: full,
         regionHash: regionDigest,
@@ -153,6 +229,16 @@ export function decideSourceExtraction(input: {
   }
 
   if (hashesEqual(full, input.previousContentHash)) {
+    if (emptyPricingUnlock) {
+      return {
+        contentHash: full,
+        regionHash: regionDigest,
+        regionIsolated: false,
+        action: "extract_full",
+        shouldRunLlm: true,
+        reason: "empty_plans_force",
+      };
+    }
     return {
       contentHash: full,
       regionHash: regionDigest,

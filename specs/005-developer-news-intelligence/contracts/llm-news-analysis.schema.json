@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aidevradar.com/contracts/llm-news-analysis.schema.json",
+  "title": "Radar News structured analysis",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "summary_es",
+    "summary_en",
+    "why_it_matters_es",
+    "why_it_matters_en",
+    "category_slug",
+    "developer_relevance",
+    "technical_impact",
+    "novelty",
+    "key_facts",
+    "affected_areas",
+    "extraordinary",
+    "related_hints"
+  ],
+  "properties": {
+    "summary_es": { "type": "string", "maxLength": 800 },
+    "summary_en": { "type": "string", "maxLength": 800 },
+    "why_it_matters_es": { "type": "string", "maxLength": 800 },
+    "why_it_matters_en": { "type": "string", "maxLength": 800 },
+    "category_slug": {
+      "type": "string",
+      "enum": [
+        "ai-hardware",
+        "developer-platforms",
+        "ai-infrastructure",
+        "agents-standards",
+        "cloud-ai",
+        "ai-security",
+        "open-source",
+        "industry",
+        "research-to-production",
+        "developer-tools",
+        "other-technical"
+      ]
+    },
+    "developer_relevance": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+    "technical_impact": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+    "novelty": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+    "key_facts": { "type": "object" },
+    "affected_areas": {
+      "type": "array",
+      "items": { "type": "string" },
+      "maxItems": 8
+    },
+    "extraordinary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "major_platform_launch",
+        "major_hardware_launch",
+        "industry_changing",
+        "high_dev_and_tech"
+      ],
+      "properties": {
+        "major_platform_launch": { "type": "boolean" },
+        "major_hardware_launch": { "type": "boolean" },
+        "industry_changing": { "type": "boolean" },
+        "high_dev_and_tech": { "type": "boolean" }
+      }
+    },
+    "related_hints": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "name", "confidence"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["tool", "llm", "mcp", "repo", "skill"]
+          },
+          "name": { "type": "string" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    }
+  }
+}

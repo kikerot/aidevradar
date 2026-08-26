@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getIndexableSitemapRows, getRadarHistory } from "@/lib/radar/server";
+import { getIndexableSitemapRows, getRadarHistory, getIndexableNewsSitemapRows } from "@/lib/radar/server";
 import { languageAlternates } from "@/lib/seo";
 import { getSiteUrl, TYPE_SECTION, type RadarType } from "@/lib/site";
 import { withLocalePath } from "@/lib/i18n/routing";
@@ -23,8 +23,13 @@ function entry(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let items: Awaited<ReturnType<typeof getIndexableSitemapRows>> = [];
   let editions: Awaited<ReturnType<typeof getRadarHistory>> = [];
+  let newsRows: Awaited<ReturnType<typeof getIndexableNewsSitemapRows>> = [];
   try {
-    [items, editions] = await Promise.all([getIndexableSitemapRows(), getRadarHistory(90)]);
+    [items, editions, newsRows] = await Promise.all([
+      getIndexableSitemapRows(),
+      getRadarHistory(90),
+      getIndexableNewsSitemapRows(),
+    ]);
   } catch (error) {
     console.warn("sitemap data unavailable:", error instanceof Error ? error.message : error);
   }
@@ -39,6 +44,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   });
 
+  const newsDetailRoutes = newsRows.flatMap((row) =>
+    entry(`/news/${row.slug}`, {
+      lastModified: row.updatedAt ? new Date(row.updatedAt) : new Date(),
+      changeFrequency: "hourly",
+      priority: 0.6,
+    }),
+  );
+
   const editionRoutes = editions.flatMap((edition) =>
     entry(`/radar/${edition.radar_date}`, {
       lastModified: new Date(edition.radar_date),
@@ -52,6 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry("/radar", { lastModified: new Date(), priority: 0.9, changeFrequency: "daily" }),
     ...entry("/trending", { lastModified: new Date(), priority: 0.9, changeFrequency: "hourly" }),
     ...entry("/new", { lastModified: new Date(), priority: 0.9, changeFrequency: "hourly" }),
+    ...entry("/news", { lastModified: new Date(), priority: 0.9, changeFrequency: "hourly" }),
     ...entry("/rising", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
     ...entry("/price-drops", { lastModified: new Date(), priority: 0.6, changeFrequency: "daily" }),
     ...entry("/repositories", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
@@ -64,5 +78,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...entry("/privacy", { lastModified: new Date(), priority: 0.2, changeFrequency: "yearly" }),
     ...editionRoutes,
     ...itemRoutes,
+    ...newsDetailRoutes,
   ];
 }

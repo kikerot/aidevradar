@@ -58,6 +58,8 @@ services:
       - ./ai-radar-tools-monitor.json:/workflows/ai-radar-tools-monitor.json:ro
       - ./ai-radar-tools-discovery.json:/workflows/ai-radar-tools-discovery.json:ro
       - ./ai-radar-daily-builder.json:/workflows/ai-radar-daily-builder.json:ro
+      - ./ai-radar-developer-news-collector.json:/workflows/ai-radar-developer-news-collector.json:ro
+      - ./ai-radar-news-signal-refresh.json:/workflows/ai-radar-news-signal-refresh.json:ro
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5678/healthz || exit 1"]
       interval: 10s

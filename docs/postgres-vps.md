@@ -84,6 +84,8 @@ bash deploy/vps-seed-n8n.sh          # credenciales + import (incl. Tools Monito
 bash deploy/vps-run-collectors.sh    # activa schedules; el kick inmediato no dispara Monitor/Discovery
 
 # Si nginx da 502 tras recrear web: docker compose -f docker-compose.prod.yml restart nginx
-# n8n UI: ssh -L 5678:127.0.0.1:5678 root@VPS  → http://localhost:5678
+# n8n UI (5678 local suele estar ocupado por n8n de desarrollo):
+#   ssh -i $env:USERPROFILE\.ssh\id_rsa -o ExitOnForwardFailure=yes -L 127.0.0.1:15678:127.0.0.1:5678 root@VPS
+#   Abrir http://127.0.0.1:15678  (HTTP; no uses localhost ni https — cookies de localhost:5678 chocan con el n8n local)
 # Owner: /root/.n8n-owner.env en el VPS
 ```

@@ -72,7 +72,9 @@ for f in \
   ai-radar-youtube-collector.json \
   ai-radar-tools-monitor.json \
   ai-radar-tools-discovery.json \
-  ai-radar-daily-builder.json
+  ai-radar-daily-builder.json \
+  ai-radar-developer-news-collector.json \
+  ai-radar-news-signal-refresh.json
 do
   docker compose -f docker-compose.prod.yml exec -u node -T n8n \
     n8n import:workflow --input="/workflows/$f"

@@ -95,4 +95,31 @@ describe("region vs full-page hash", () => {
     );
     assert.equal(extractPricingRegion(page("x")).isolated, true);
   });
+
+  it("re-extracts pricing when hashes match but the tool still has no plans", () => {
+    const first = decideSourceExtraction({
+      rawBody: page("nav"),
+      sourceType: "pricing",
+    });
+    const locked = decideSourceExtraction({
+      rawBody: page("nav"),
+      sourceType: "pricing",
+      previousContentHash: first.contentHash,
+      previousRegionHash: first.regionHash,
+      hasExistingPlans: true,
+    });
+    assert.equal(locked.shouldRunLlm, false);
+    assert.equal(locked.reason, "region_unchanged");
+
+    const unlock = decideSourceExtraction({
+      rawBody: page("nav"),
+      sourceType: "pricing",
+      previousContentHash: first.contentHash,
+      previousRegionHash: first.regionHash,
+      hasExistingPlans: false,
+    });
+    assert.equal(unlock.shouldRunLlm, true);
+    assert.equal(unlock.reason, "empty_plans_force");
+    assert.equal(unlock.action, "extract_region");
+  });
 });

@@ -39,7 +39,8 @@ function parsePlans(raw) {
 const TAG_RE = /<[^>]*>/g;
 const SCRIPT_RE = /<script\b[^>]*>[\s\S]*?<\/script>/gi;
 const STYLE_RE = /<style\b[^>]*>[\s\S]*?<\/style>/gi;
-const PRICING_REGION = /(\$\s*\d|€\s*\d|£\s*\d|\d+\s*\/\s*mo|\/\s*mo\b|per month|per year|\/month|\bis free\b|free (plan|tier)|custom pricing|requests?\s*\/)/i;
+const PRICING_REGION = /(\$\s*\d|€\s*\d|£\s*\d|\d+\s*€|\d+\s*\/\s*mo|\/\s*mo\b|per month|per year|\/month|\bis free\b|free (plan|tier)|custom pricing|requests?\s*\/)/i;
+const PRICING_HASH_CORE = /(\$\s*\d[\d.,]*|\d+\s*€|€\s*\d[\d.,]*|£\s*\d[\d.,]*|\d+\s*\/\s*mo)/gi;
 const CHANGELOG_REGION = /(changelog|what.?s new|release notes|released|version \d|breaking change|new plan|price (increase|decrease|drop))/i;
 
 function esc(v) {
@@ -127,31 +128,65 @@ function textWithTagBreaks(input) {
   return String(input || '')
     .replace(SCRIPT_RE, ' ')
     .replace(STYLE_RE, ' ')
-    .replace(TAG_RE, '. ')
+    .replace(TAG_RE, ' ')
     .replace(/&nbsp;/gi, ' ')
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
     .replace(/&gt;/gi, '>')
     .normalize('NFKC')
     .replace(/\s+/g, ' ')
-    .replace(/[.\s]+/g, (chunk) => (chunk.includes('.') ? '. ' : ' '))
     .trim()
     .toLowerCase();
 }
 
-function pickChunks(raw, matcher) {
+function pickWindows(raw, matcher, radius) {
+  radius = radius == null ? 220 : radius;
   const normalized = textWithTagBreaks(raw);
-  const chunks = normalized.split(/(?<=\.)\s+/).filter((chunk) => chunk.length > 0);
-  const picked = chunks.filter((chunk) => matcher.test(chunk));
-  const text = picked.join(' ').trim();
-  if (text.length >= 24) return { text, isolated: true };
-  return { text: normalizeUntrustedText(raw), isolated: false };
+  const flags = matcher.flags.includes('g') ? matcher.flags : matcher.flags + 'g';
+  const re = new RegExp(matcher.source, flags);
+  const windows = [];
+  const seen = new Set();
+  let match;
+  while ((match = re.exec(normalized)) !== null) {
+    const start = Math.max(0, match.index - radius);
+    const end = Math.min(normalized.length, match.index + match[0].length + radius);
+    const slice = normalized.slice(start, end).trim();
+    if (slice.length < 12 || seen.has(slice)) continue;
+    seen.add(slice);
+    windows.push(slice);
+    if (windows.join(' ').length > 18000) break;
+  }
+  const text = windows.join(' … ').trim().slice(0, 20000);
+  if (text.length >= 24) return { text: text, isolated: true };
+  return { text: normalizeUntrustedText(raw).slice(0, 20000), isolated: false };
+}
+
+function pickMatchCores(raw, matcher) {
+  const normalized = textWithTagBreaks(raw);
+  const flags = matcher.flags.includes('g') ? matcher.flags : matcher.flags + 'g';
+  const re = new RegExp(matcher.source, flags);
+  const cores = new Set();
+  let match;
+  while ((match = re.exec(normalized)) !== null) {
+    const core = String(match[0] || '').replace(/\s+/g, ' ').trim();
+    if (core) cores.add(core);
+  }
+  return Array.from(cores).sort().join('|');
 }
 
 function extractSourceRegion(raw, sourceType) {
-  if (sourceType === 'changelog' || sourceType === 'release_notes') return pickChunks(raw, CHANGELOG_REGION);
-  if (sourceType === 'pricing') return pickChunks(raw, PRICING_REGION);
-  return { text: normalizeUntrustedText(raw), isolated: false };
+  if (sourceType === 'changelog' || sourceType === 'release_notes') {
+    const wide = pickWindows(raw, CHANGELOG_REGION, 160);
+    const cores = pickMatchCores(raw, CHANGELOG_REGION);
+    return { text: wide.text, isolated: wide.isolated, hashText: cores || wide.text };
+  }
+  if (sourceType === 'pricing') {
+    const wide = pickWindows(raw, PRICING_REGION, 220);
+    const cores = pickMatchCores(raw, PRICING_HASH_CORE);
+    return { text: wide.text, isolated: wide.isolated, hashText: cores || wide.text };
+  }
+  const normalized = normalizeUntrustedText(raw);
+  return { text: normalized, isolated: false, hashText: normalized };
 }
 
 function hashesEqual(a, b) {
@@ -196,11 +231,13 @@ function inspectOne(loop, http) {
   if (!fetchFailed) {
     const full = sha256Hex(normalizeUntrustedText(rawBody));
     const region = extractSourceRegion(rawBody, sourceType);
-    const regionDigest = sha256Hex(region.text);
+    const regionDigest = sha256Hex(region.hashText);
     contentHash = full;
     regionHash = regionDigest;
     regionIsolated = region.isolated;
     const pricingLike = sourceType === 'pricing' || sourceType === 'changelog' || sourceType === 'release_notes';
+    const existingPlans = parsePlans(loop.current_plans);
+    const emptyPricingUnlock = sourceType === 'pricing' && existingPlans.length === 0;
     const prevContent = loop.previous_content_hash || loop.content_hash || null;
     const prevRegion = loop.previous_region_hash || loop.region_hash || null;
     if (!pricingLike) {
@@ -210,7 +247,7 @@ function inspectOne(loop, http) {
       sourceStatus = hashesEqual(full, prevContent) ? 'unchanged' : 'changed';
       parseStatus = 'skipped_unchanged';
       keepExistingPlans = true;
-    } else if (region.isolated && hashesEqual(regionDigest, prevRegion)) {
+    } else if (region.isolated && hashesEqual(regionDigest, prevRegion) && !emptyPricingUnlock) {
       action = 'skip';
       shouldRunLlm = false;
       reason = 'region_unchanged';
@@ -220,12 +257,14 @@ function inspectOne(loop, http) {
     } else if (region.isolated) {
       action = 'extract_region';
       shouldRunLlm = true;
-      reason = prevRegion ? 'region_changed' : 'region_first_seen';
+      reason = emptyPricingUnlock && hashesEqual(regionDigest, prevRegion)
+        ? 'empty_plans_force'
+        : (prevRegion ? 'region_changed' : 'region_first_seen');
       sourceStatus = 'changed';
       parseStatus = 'ok';
       keepExistingPlans = false;
       dataText = region.text.slice(0, 20000);
-    } else if (hashesEqual(full, prevContent)) {
+    } else if (hashesEqual(full, prevContent) && !emptyPricingUnlock) {
       action = 'skip';
       shouldRunLlm = false;
       reason = 'full_unchanged_no_region';
@@ -235,13 +274,25 @@ function inspectOne(loop, http) {
     } else {
       action = 'extract_full';
       shouldRunLlm = true;
-      reason = prevContent ? 'full_changed_no_region' : 'full_first_seen_no_region';
+      reason = emptyPricingUnlock && hashesEqual(full, prevContent)
+        ? 'empty_plans_force'
+        : (prevContent ? 'full_changed_no_region' : 'full_first_seen_no_region');
       sourceStatus = 'changed';
       parseStatus = 'ok';
       keepExistingPlans = false;
       dataText = region.text.slice(0, 20000);
     }
     errorMessage = null;
+  }
+
+  const authoritativeFlag = !(loop.authoritative === false || loop.authoritative === 'false' || loop.authoritative === 0);
+  if (!fetchFailed && sourceType === 'pricing' && !authoritativeFlag) {
+    shouldRunLlm = false;
+    reason = 'non_authoritative_pricing';
+    parseStatus = 'skipped_unchanged';
+    keepExistingPlans = true;
+    dataText = '';
+    errorMessage = 'non_authoritative_pricing';
   }
 
   bump('sourcesChecked');

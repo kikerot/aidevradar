@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 const TRENDING = [
   { href: "/trending", key: "nav.trending" },
   { href: "/new", key: "nav.nuevo" },
+  { href: "/news", key: "nav.news" },
   { href: "/price-drops", key: "nav.drops" },
 ] as const;
 

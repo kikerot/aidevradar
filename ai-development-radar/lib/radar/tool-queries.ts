@@ -215,9 +215,10 @@ export const getDirectoryTools = cache(async (query: DirectoryQuery): Promise<Di
       limit 80
     `;
     const catalog = extras as unknown as RadarCatalogItem[];
-    const featured = catalog
+    const priorityFeatured = catalog
       .filter((item) => item.radar_priority === "breakout" || item.radar_priority === "must_try")
       .slice(0, 4);
+    const featured = priorityFeatured.length ? priorityFeatured : catalog.slice(0, 4);
     const bestFree = catalog
       .filter((item) =>
         (item.pricing_labels ?? []).some((label) => label === "FREE" || label === "FREE_WITH_LIMITS"),
@@ -342,20 +343,9 @@ export const getFeaturedToolSignals = cache(async (): Promise<RadarCatalogItem[]
           c.radar_score desc nulls last
         limit 5
       `;
-      return rows as unknown as RadarCatalogItem[];
-    } catch {
-      return [];
-    }
-  }, []);
-});
-
-export const getHomeTools = cache(async (): Promise<RadarCatalogItem[]> => {
-  const featured = await getFeaturedToolSignals();
-  if (featured.length) return featured.slice(0, 5);
-  return withDbTimeout(async () => {
-    const sql = getSql();
-    try {
-      const rows = await sql`
+      const featured = rows as unknown as RadarCatalogItem[];
+      if (featured.length) return featured;
+      const fallback = await sql`
         select
           c.*,
           i.logo_url,
@@ -371,10 +361,14 @@ export const getHomeTools = cache(async (): Promise<RadarCatalogItem[]> => {
         order by c.radar_score desc nulls last, c.name
         limit 5
       `;
-      return rows as unknown as RadarCatalogItem[];
+      return fallback as unknown as RadarCatalogItem[];
     } catch {
       return [];
     }
   }, []);
+});
+
+export const getHomeTools = cache(async (): Promise<RadarCatalogItem[]> => {
+  return (await getFeaturedToolSignals()).slice(0, 5);
 });
 

@@ -35,24 +35,24 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
     es: {
       title: "Nuevas herramientas de IA",
       description:
-        "Novedades de IA para desarrolladores vistas por primera vez hoy: repositorios, skills de agentes, servidores MCP y modelos.",
+        "Novedades de IA para desarrolladores de la última importación del radar: repositorios, skills, MCP y modelos.",
     },
     en: {
       title: "New AI tools for developers",
       description:
-        "AI news for developers first seen today: repositories, agent skills, MCP servers and language models.",
+        "AI updates for developers from the latest radar import: repositories, agent skills, MCP servers and models.",
     },
   },
   rising: {
     es: {
       title: "IA en alza para developers",
       description:
-        "Herramientas de IA que superan el umbral de vigilancia en AI Dev Radar y merecen seguimiento.",
+        "Ranking por Radar Score en AI Dev Radar: lo más alto del catálogo, aunque el score aún sea bajo.",
     },
     en: {
       title: "Rising AI tools for developers",
       description:
-        "AI tools that crossed the watch threshold on AI Dev Radar and deserve a closer look.",
+        "Ranked by Radar Score on AI Dev Radar — top catalog items even when scores are still low.",
     },
   },
   repositories: {
@@ -124,6 +124,18 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
       title: "AI Tools for Developers",
       description:
         "AI tools developers actually use: verified pricing, free tiers and limits, product updates, and Radar scores — not a generic app marketplace.",
+    },
+  },
+  news: {
+    es: {
+      title: "Noticias de IA para desarrolladores",
+      description:
+        "Cambios del ecosistema de IA que un developer necesita saber: anuncios oficiales, infraestructura, agentes y señales de alto impacto — no un portal genérico de noticias.",
+    },
+    en: {
+      title: "Developer AI News",
+      description:
+        "AI ecosystem changes developers actually need to know: official launches, infrastructure, agents, and high-signal events — not a generic news portal.",
     },
   },
   drops: {

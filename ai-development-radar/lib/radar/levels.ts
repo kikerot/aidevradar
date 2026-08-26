@@ -83,6 +83,17 @@ export {
   type ToolBreakoutSignals,
 } from "@/lib/tools/breakout";
 
+export {
+  isNewsBreakout,
+  type NewsBreakoutFlags,
+} from "@/lib/news/breakout";
+
+export {
+  newsRadarStatusFromScore,
+  NEWS_STATUS_MESSAGE_KEY,
+  newsStatusIconKey,
+} from "@/lib/news/status";
+
 export function isBreakout(score: number | null | undefined, signals?: BreakoutSignals): boolean {
   if (radarLevelFromScore(score) !== "breakout") return false;
   if (!signals) return true;

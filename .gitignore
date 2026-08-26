@@ -44,3 +44,5 @@ n8n/.generated/
 # graphify
 **/graphify-out/cache/
 **/graphify-out/cost.json
+
+.history/

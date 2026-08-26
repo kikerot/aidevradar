@@ -15,7 +15,9 @@ for file in \
   ai-radar-youtube-collector.json \
   ai-radar-tools-monitor.json \
   ai-radar-tools-discovery.json \
-  ai-radar-daily-builder.json
+  ai-radar-daily-builder.json \
+  ai-radar-developer-news-collector.json \
+  ai-radar-news-signal-refresh.json
 do
   "${compose[@]}" exec -u node n8n n8n import:workflow --input="/workflows/${file}"
 done

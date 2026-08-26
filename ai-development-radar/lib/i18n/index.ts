@@ -64,6 +64,8 @@ export function typeMessageKey(type: string): string {
     case "tool":
     case "tools":
       return "types.tool";
+    case "news":
+      return "types.news";
     default:
       return "common.item";
   }

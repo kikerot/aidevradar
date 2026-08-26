@@ -414,11 +414,76 @@ export type HomeExecutive = {
   video: RadarVideo | null;
   priceDrop: BiggestPriceDrop | null;
   breakout: RadarCatalogItem | null;
+  topNews: NewsStoryCard | null;
   topRadar: RadarCatalogItem[];
   topTools: RadarCatalogItem[];
   topRepos: RadarCatalogItem[];
   topSkills: RadarCatalogItem[];
   topModels: RadarCatalogItem[];
+};
+
+export type NewsCategoryRow = {
+  slug: string;
+  labelEn: string;
+  labelEs: string;
+  sortOrder: number;
+  active: boolean;
+};
+
+export type NewsStoryCard = {
+  id: string;
+  slug: string;
+  originalTitle: string | null;
+  displayTitle: string | null;
+  primaryUrl: string | null;
+  categorySlug: string | null;
+  categoryLabelEn: string | null;
+  categoryLabelEs: string | null;
+  publishedAt: string;
+  summaryEs: string | null;
+  summaryEn: string | null;
+  whyItMattersEs: string | null;
+  whyItMattersEn: string | null;
+  newsImpact: number;
+  radarStatus: string;
+  isBreakout: boolean;
+  seoIndexable: boolean;
+  primarySourceName: string | null;
+  mentionCount: number;
+  hnPoints: number | null;
+  hnComments: number | null;
+};
+
+export type NewsMentionRow = {
+  id: string;
+  title: string | null;
+  url: string;
+  sourceRole: string;
+  isPrimary: boolean;
+  publishedAt: string | null;
+  sourceName: string;
+  authorityTier: string;
+};
+
+export type NewsRelatedEntity = {
+  itemId: string;
+  name: string;
+  slug: string | null;
+  type: string;
+  confidence: number;
+  evidence: string | null;
+};
+
+export type NewsStoryDetail = NewsStoryCard & {
+  keyFacts: unknown;
+  affectedAreas: string[] | null;
+  developerRelevance: number | null;
+  technicalImpact: number | null;
+  novelty: number | null;
+  sourceAuthority: number | null;
+  communityBonus: number | null;
+  mentions: NewsMentionRow[];
+  related: NewsRelatedEntity[];
 };
 
 export type ItemExtras = {

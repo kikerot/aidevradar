@@ -7,7 +7,7 @@
     "start": "next start",
     "start:keep": "node ../scripts/keep-alive.mjs -- next start",
     "lint": "eslint .",
-    "test": "tsx --test lib/tools/*.test.ts lib/radar/*.test.ts lib/youtube/*.test.ts",
+    "test": "tsx --test lib/consent.test.ts lib/ops/*.test.ts lib/tools/*.test.ts lib/news/*.test.ts lib/radar/*.test.ts lib/youtube/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

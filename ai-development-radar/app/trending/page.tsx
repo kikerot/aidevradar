@@ -20,7 +20,10 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 }
 
 export default async function TrendingPage() {
-  const items = await getCatalog({ indexable: true, limit: 25 });
+  let items = await getCatalog({ indexable: true, limit: 25 });
+  if (!items.length) {
+    items = await getCatalog({ limit: 25 });
+  }
   return (
     <CatalogView
       items={items}

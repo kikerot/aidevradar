@@ -4,6 +4,7 @@ import { JsonLd, RankingTable, SectionTitle } from "@/components/radar/item-tabl
 import { CompactRanking } from "@/components/radar/home/compact-ranking";
 import { FeaturedVideo } from "@/components/radar/home/featured-video";
 import { HighImpactRow } from "@/components/radar/home/high-impact-row";
+import { TodaysBigStory } from "@/components/radar/home/todays-big-story";
 import { HomeContext } from "@/components/radar/home/home-context";
 import { HomeRadarCta } from "@/components/radar/home/home-radar-cta";
 import { ToolHomeRow } from "@/components/radar/tools/tool-row";
@@ -48,6 +49,7 @@ export function HomeView({ data }: { data: HomeExecutive }) {
       <HomeContext radarDate={data.radarDate} />
       <FeaturedVideo item={data.video} />
       <HighImpactRow priceDrop={data.priceDrop} editorPick={data.editorPick} breakout={data.breakout} />
+      {data.topNews ? <TodaysBigStory story={data.topNews} /> : null}
 
       <section className="mt-12">
         <SectionTitle kicker={t("home.top5Kicker")} title={t("home.top5Title")} href="/trending" />

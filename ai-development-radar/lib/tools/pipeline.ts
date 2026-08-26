@@ -61,6 +61,7 @@ export function inspectFetchedSource(input: SourceCheckInput): SourceCheckResult
     sourceType: input.sourceType,
     previousContentHash: input.previousContentHash,
     previousRegionHash: input.previousRegionHash,
+    hasExistingPlans: input.currentPlans.length > 0,
   });
 
   if (!hash.shouldRunLlm) {

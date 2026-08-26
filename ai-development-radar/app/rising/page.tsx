@@ -12,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RisingPage() {
-  const items = await getCatalog({ minScore: 40, limit: 30 });
+  // Always show top scores — low scores still render (IGNORE labels); never empty the section.
+  const items = await getCatalog({ limit: 30 });
   return (
     <CatalogView
       items={items}

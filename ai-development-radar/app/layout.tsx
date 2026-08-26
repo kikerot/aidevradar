@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ConsentProvider } from "@/components/radar/consent/consent-provider";
 import { SiteFooter } from "@/components/radar/site-footer";
 import { SiteHeader } from "@/components/radar/site-header";
 import { LanguageProvider } from "@/components/radar/language-provider";
@@ -82,9 +83,11 @@ export default async function RootLayout({
       <body className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className} min-h-screen font-sans text-zinc-100`}>
         <JsonLd data={siteJsonLd(locale)} />
         <LanguageProvider initialLocale={locale}>
-          <SiteHeader />
-          {children}
-          <SiteFooter />
+          <ConsentProvider>
+            <SiteHeader />
+            {children}
+            <SiteFooter />
+          </ConsentProvider>
         </LanguageProvider>
       </body>
     </html>

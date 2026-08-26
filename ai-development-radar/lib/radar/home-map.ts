@@ -180,5 +180,11 @@ export function selectBiggestPriceDrop(
 }
 
 export function pickBreakout(items: RadarCatalogItem[]): RadarCatalogItem | null {
-  return items.find((item) => isBreakout(item.radar_score, { starsGained: item.stars_gained })) ?? null;
+  if (!items.length) return null;
+  const hit = items.find((item) =>
+    isBreakout(item.radar_score, { starsGained: item.stars_gained }),
+  );
+  if (hit) return hit;
+  // Never leave the home breakout slot empty when catalog has rows.
+  return items.toSorted((a, b) => (b.radar_score ?? 0) - (a.radar_score ?? 0))[0] ?? null;
 }

@@ -507,6 +507,53 @@ export const getDailyRadar = cache(async (date: string): Promise<DailyRadarEditi
   return buildEdition(row, { catalog, extras, weekDeltas });
 });
 
+/** Items from the latest collector batch day (Madrid), keyed by radar_items.last_seen. */
+export async function getNewFromLastSeenBatch(limit = 40): Promise<{
+  items: RadarCatalogItem[];
+  batchDate: string | null;
+}> {
+  return withDbTimeout(async () => {
+    const sql = getSql();
+    const batchRows = await sql`
+      select (max(last_seen) at time zone 'Europe/Madrid')::date::text as batch_date
+      from public.radar_items
+      where type <> 'video'
+        and slug is not null
+        and last_seen is not null
+    `;
+    const batchDate = asDateKey(batchRows[0]?.batch_date) || null;
+    if (!batchDate) {
+      const fallback = (await sql`
+        select * from public.radar_catalog
+        where type <> 'video'
+          and slug is not null
+        order by radar_score desc nulls last
+        limit ${limit}
+      `) as RadarCatalogItem[];
+      return { items: fallback, batchDate: null };
+    }
+    const items = (await sql`
+      select c.*
+      from public.radar_catalog as c
+      join public.radar_items as i on i.id = c.id
+      where c.type <> 'video'
+        and c.slug is not null
+        and (i.last_seen at time zone 'Europe/Madrid')::date = ${batchDate}::date
+      order by c.radar_score desc nulls last
+      limit ${limit}
+    `) as RadarCatalogItem[];
+    if (items.length) return { items, batchDate };
+    const fallback = (await sql`
+      select * from public.radar_catalog
+      where type <> 'video'
+        and slug is not null
+      order by radar_score desc nulls last
+      limit ${limit}
+    `) as RadarCatalogItem[];
+    return { items: fallback, batchDate };
+  }, { items: [] as RadarCatalogItem[], batchDate: null });
+}
+
 export async function getIndexableSitemapRows(): Promise<
   { slug: string | null; type: string; content_updated_at: string | null }[]
 > {

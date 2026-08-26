@@ -41,7 +41,11 @@ $workflows = @(
     "ai-radar-mcp-collector.json",
     "ai-radar-llm-collector.json",
     "ai-radar-youtube-collector.json",
-    "ai-radar-daily-builder.json"
+    "ai-radar-tools-monitor.json",
+    "ai-radar-tools-discovery.json",
+    "ai-radar-daily-builder.json",
+    "ai-radar-developer-news-collector.json",
+    "ai-radar-news-signal-refresh.json"
 )
 foreach ($file in $workflows) {
     docker compose exec -u node n8n n8n import:workflow --input="/workflows/$file"

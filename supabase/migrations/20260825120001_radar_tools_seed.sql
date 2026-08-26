@@ -130,7 +130,7 @@ insert into public.radar_items (
   ),
   (
     'n8n', 'tool', 'seed', 'https://n8n.io', 'n8n', 'tool:n8n.io',
-    'n8n.io', 'automation', 'https://n8n.io/pricing', 'https://docs.n8n.io',
+    'n8n.io', 'automation', 'https://n8n.io/pricing/', 'https://docs.n8n.io',
     'https://docs.n8n.io/release-notes', 'https://github.com/n8n-io/n8n',
     'published', false, false, 'Workflow automation for developers'
   ),

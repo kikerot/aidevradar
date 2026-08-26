@@ -14,6 +14,8 @@ import {
 } from "@/lib/radar/home-map";
 import { getCatalog, getLatestDaily } from "@/lib/radar/queries";
 import { getHomeTools } from "@/lib/radar/tool-queries";
+import { getTopNewsCandidates } from "@/lib/radar/news-queries";
+import { pickTopNews } from "@/lib/radar/news-map";
 import type { BiggestPriceDrop, HomeExecutive, RadarCatalogItem } from "@/lib/radar/types";
 import { parseRecommendations } from "@/lib/radar/utils";
 import { getHomeVideos } from "@/lib/radar/video-queries";
@@ -31,6 +33,7 @@ export function emptyHomeExecutive(): HomeExecutive {
     video: null,
     priceDrop: null,
     breakout: null,
+    topNews: null,
     topRadar: [],
     topTools: [],
     topRepos: [],
@@ -207,8 +210,11 @@ export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
       getCatalog({ type: "llm", indexable: true, limit: HOME_CAPS.topModels }),
       getHomeVideos(HOME_CAPS.video),
       getHomeTools(),
-      getCatalog({ indexable: true, minScore: 95, limit: 20 }),
       getCatalog({ indexable: true, limit: 100 }),
+      getCatalog({ limit: HOME_CAPS.topRadar }),
+      getCatalog({ type: "llm", limit: HOME_CAPS.topModels }),
+      getCatalog({ limit: 100 }),
+      getTopNewsCandidates(),
     ]);
 
     const daily = await dailyPromise;
@@ -216,12 +222,34 @@ export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
     const dailyHref = daily?.radar_date ? `/radar/${asDateKey(daily.radar_date)}` : "/radar";
 
     const [
-      [topRadar, topRepos, topSkills, topModels, videos, tools, breakoutCandidates, lookup],
+      [
+        topRadarIndexed,
+        topRepos,
+        topSkills,
+        topModelsIndexed,
+        videos,
+        tools,
+        lookupIndexed,
+        topRadarFallback,
+        topModelsFallback,
+        lookupFallback,
+        newsCandidates,
+      ],
       priceDrop,
     ] = await Promise.all([listsPromise, getBiggestPriceDrop(radarDate)]);
 
+    const topRadar = topRadarIndexed.length ? topRadarIndexed : topRadarFallback;
+    const topModels = topModelsIndexed.length ? topModelsIndexed : topModelsFallback;
+    const lookup = lookupIndexed.length ? lookupIndexed : lookupFallback;
+
     const recommendations = parseRecommendations(daily?.try_this_week, lookup);
     const editorPick = enrichEditorPick(pickEditorPick(recommendations), lookup);
+    let topNews = null;
+    try {
+      topNews = pickTopNews(newsCandidates);
+    } catch {
+      topNews = null;
+    }
 
     return {
       radarDate: daily?.radar_date ? asDateKey(daily.radar_date) : null,
@@ -229,7 +257,8 @@ export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
       editorPick,
       video: videos[0] ?? null,
       priceDrop,
-      breakout: pickBreakout(breakoutCandidates),
+      breakout: pickBreakout(lookup),
+      topNews,
       topRadar: capHomeList(topRadar, HOME_CAPS.topRadar),
       topTools: capHomeList(tools, HOME_CAPS.topTools),
       topRepos: capHomeList(topRepos, HOME_CAPS.topRepos),
