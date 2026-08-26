@@ -2,22 +2,21 @@
 
 Internal operator UI at `/ops/tools` (noindex). Not linked from public header/footer.
 
+Auth: **local Postgres** — see [local-auth.md](./local-auth.md).
+
 ## Env (Next `web`)
 
 | Variable | Purpose |
 |----------|---------|
-| `OPS_OPERATOR_EMAILS` | Comma-separated allowlist (e.g. `you@aidevradar.com`) |
-| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Sign-in |
-| `DATABASE_URL` | Catalog writes |
+| `DATABASE_URL` | Catalog + ops auth |
 | `N8N_TOOLS_MONITOR_WEBHOOK_URL` | Full Monitor webhook URL for **Check now** |
 | `N8N_OPS_WEBHOOK_SECRET` or `REVALIDATE_SECRET` | Header `x-radar-secret` (same value as in n8n env) |
-
-Empty or missing allowlist → nobody is an operator (fail closed).
+| Mail + bootstrap vars | See [local-auth.md](./local-auth.md) |
 
 ## Operator runbook
 
-1. Put your email in `OPS_OPERATOR_EMAILS` and restart the Next app.
-2. Sign in via `/auth/login` with that account.
+1. Bootstrap the first owner (or ask an existing owner to create your account at `/ops/users`).
+2. Sign in via `/auth/login`.
 3. Open `/ops/tools` — filters: sin pricing URL / sin categoría / candidatas / publicadas.
 4. **Create** (`/ops/tools/new`): name, short description, homepage, pricing URL, optional category → saves as `candidate`. Duplicate name/domain hard-blocks with link to existing tool.
 5. **Edit** pricing URL: vendor page preferred; aggregator (Tier‑2) saves with warning and `authoritative=false` (Monitor will not verify prices from it).
@@ -38,3 +37,4 @@ Empty or missing allowlist → nobody is an operator (fail closed).
 - Do not link `/ops` from public header/footer.
 - Never put prices/limits in the panel forms.
 - Never expose webhook URL or secrets as `NEXT_PUBLIC_*`.
+- Operators are DB rows (`ops_users`), not an env allowlist.

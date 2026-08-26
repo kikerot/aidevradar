@@ -1,11 +1,15 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { isOpsOperatorEmail } from "@/lib/ops/allowlist";
+import {
+  findUserBySessionToken,
+  readSessionCookie,
+  type OpsUser,
+} from "@/lib/auth/session";
 
 export type OperatorSession = {
   email: string;
   userId: string;
+  role: "owner" | "operator";
 };
 
 export class OpsAuthError extends Error {
@@ -16,34 +20,26 @@ export class OpsAuthError extends Error {
   }
 }
 
-function emailFromClaims(claims: Record<string, unknown> | null | undefined): string | null {
-  if (!claims) return null;
-  const email = claims.email;
-  return typeof email === "string" ? email : null;
+async function currentUser(): Promise<OpsUser | null> {
+  const token = await readSessionCookie();
+  if (!token) return null;
+  return findUserBySessionToken(token);
 }
 
 export async function requireOperator(): Promise<OperatorSession> {
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
-    throw new OpsAuthError("Auth unavailable", 503);
-  }
-
-  const { data, error } = await supabase.auth.getClaims();
-  if (error || !data?.claims) {
+  const user = await currentUser();
+  if (!user) {
     redirect("/auth/login?next=/ops/tools");
   }
+  return { email: user.email, userId: user.id, role: user.role };
+}
 
-  const claims = data.claims as Record<string, unknown>;
-  const email = emailFromClaims(claims);
-  const userId = typeof claims.sub === "string" ? claims.sub : "";
-
-  if (!email || !isOpsOperatorEmail(email)) {
+export async function requireOwner(): Promise<OperatorSession> {
+  const op = await requireOperator();
+  if (op.role !== "owner") {
     throw new OpsAuthError("Forbidden", 403);
   }
-
-  return { email, userId };
+  return op;
 }
 
 /** Layout-friendly: redirect instead of throw for non-operators. */
@@ -56,4 +52,21 @@ export async function requireOperatorOrRedirect(): Promise<OperatorSession> {
     }
     throw err;
   }
+}
+
+export async function requireOwnerOrRedirect(): Promise<OperatorSession> {
+  try {
+    return await requireOwner();
+  } catch (err) {
+    if (err instanceof OpsAuthError && err.status === 403) {
+      redirect("/ops/tools?error=owner_only");
+    }
+    throw err;
+  }
+}
+
+export async function getOptionalOperator(): Promise<OperatorSession | null> {
+  const user = await currentUser();
+  if (!user) return null;
+  return { email: user.email, userId: user.id, role: user.role };
 }
