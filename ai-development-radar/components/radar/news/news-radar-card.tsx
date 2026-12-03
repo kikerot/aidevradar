@@ -27,11 +27,9 @@ function asStatus(raw: string): NewsRadarStatus {
 }
 
 export function NewsImpactBadge({
-  impact,
   status,
   isBreakout,
 }: {
-  impact: number;
   status: string;
   isBreakout?: boolean;
 }) {
@@ -50,7 +48,6 @@ export function NewsImpactBadge({
         className="size-[18px]"
       />
       <span className="uppercase tracking-wider">{t(labelKey)}</span>
-      <span className="tabular-nums text-zinc-400">{Math.round(impact)}</span>
     </span>
   );
 }
@@ -101,7 +98,6 @@ export function NewsRadarCard({
       ) : null}
       <div className="mt-3 flex flex-wrap items-center gap-4">
         <NewsImpactBadge
-          impact={story.newsImpact}
           status={story.radarStatus}
           isBreakout={story.isBreakout}
         />

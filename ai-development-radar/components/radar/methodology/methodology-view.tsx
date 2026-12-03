@@ -46,7 +46,6 @@ export function MethodologyView({ content }: { content: MethodologyContent }) {
     label,
     value,
   }));
-  const newsRows = Object.entries(liveWeights.newsImpact).map(([label, value]) => ({ label, value }));
 
   return (
     <article className="mx-auto max-w-4xl px-5 py-10">
@@ -75,10 +74,6 @@ export function MethodologyView({ content }: { content: MethodologyContent }) {
         <p className="text-sm text-zinc-400">{t("methodology.weightsLead")}</p>
         <WeightTable title={t("methodology.toolScore")} rows={toolRows} />
         <WeightTable title={t("methodology.catalogScore")} rows={catalogRows} />
-        <WeightTable title={t("methodology.newsImpact")} rows={newsRows} />
-        <p className="text-xs text-zinc-500">
-          {t("methodology.newsBonus", { cap: liveWeights.newsCommunityBonusCap })}
-        </p>
         <div className="rounded-xl border border-white/10 bg-white/[0.02] p-4 text-sm text-zinc-400">
           <p className="font-medium text-zinc-200">{t("methodology.youtubeTitle")}</p>
           <p className="mt-2">{t("methodology.youtubeLead")}</p>

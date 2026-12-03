@@ -44,7 +44,6 @@ export function TodaysBigStory({ story }: { story: NewsStoryCard }) {
         ) : null}
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <NewsImpactBadge
-            impact={story.newsImpact}
             status={story.radarStatus}
             isBreakout={story.isBreakout}
           />

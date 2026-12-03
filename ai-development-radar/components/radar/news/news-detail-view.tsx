@@ -6,7 +6,6 @@ import { useI18n } from "@/components/radar/language-provider";
 import { newsCategoryLabel, newsEditorial } from "@/lib/radar/news-map";
 import type { NewsStoryDetail } from "@/lib/radar/types";
 import { itemPath } from "@/lib/site";
-import { NEWS_SCORE_WEIGHTS } from "@/lib/news/constants";
 
 const ROLE_KEY: Record<string, string> = {
   PRIMARY: "news.primary",
@@ -39,7 +38,6 @@ export function NewsDetailView({ story }: { story: NewsStoryDetail }) {
         </time>
         {story.primarySourceName ? <span>{story.primarySourceName}</span> : null}
         <NewsImpactBadge
-          impact={story.newsImpact}
           status={story.radarStatus}
           isBreakout={story.isBreakout}
         />
@@ -70,29 +68,6 @@ export function NewsDetailView({ story }: { story: NewsStoryDetail }) {
           </ul>
         </section>
       ) : null}
-
-      <section className="mt-8">
-        <h2 className="text-sm font-medium uppercase tracking-wider text-zinc-500">
-          {t("news.scoreExplain")}
-        </h2>
-        <ul className="mt-3 space-y-1 text-sm text-zinc-400">
-          <li>
-            R {NEWS_SCORE_WEIGHTS.developerRelevance}%: {story.developerRelevance ?? "—"}
-          </li>
-          <li>
-            A {NEWS_SCORE_WEIGHTS.sourceAuthority}%: {story.sourceAuthority ?? "—"}
-          </li>
-          <li>
-            T {NEWS_SCORE_WEIGHTS.technicalImpact}%: {story.technicalImpact ?? "—"}
-          </li>
-          <li>
-            N {NEWS_SCORE_WEIGHTS.novelty}%: {story.novelty ?? "—"}
-          </li>
-          <li>
-            Community bonus: {story.communityBonus ?? 0} / 10
-          </li>
-        </ul>
-      </section>
 
       <section className="mt-8">
         <h2 className="text-sm font-medium uppercase tracking-wider text-zinc-500">

@@ -202,12 +202,12 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
     es: {
       title: "Metodología y scoring",
       description:
-        "Cómo calculamos Radar Score, Impact Score y señales verificadas en AI Dev Radar. Pesos de producción, versionado y taxonomía unificada.",
+        "Cómo calculamos Radar Score y las señales verificadas en AI Dev Radar. Pesos de producción, versionado y taxonomía unificada.",
     },
     en: {
       title: "Methodology and scoring",
       description:
-        "How AI Dev Radar calculates Radar Score, Impact Score and verified signals. Production weights, versioning and unified taxonomy.",
+        "How AI Dev Radar calculates Radar Score and verified signals. Production weights, versioning and unified taxonomy.",
     },
   },
   changes: {
