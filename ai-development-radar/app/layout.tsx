@@ -12,6 +12,9 @@ import { PAGE_COPY, siteJsonLd } from "@/lib/seo";
 import { getSiteUrl } from "@/lib/site";
 import "./globals.css";
 
+// Stay close to the Supabase project (eu-west-3) to avoid cross-region query timeouts.
+export const preferredRegion = "cdg1";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   display: "swap",
@@ -54,6 +57,11 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: BRAND_NAME,
       locale: locale === "en" ? "en_US" : "es_ES",
       type: "website",
+    },
+    alternates: {
+      types: {
+        "application/rss+xml": `${site}/rss.xml`,
+      },
     },
     twitter: {
       card: "summary_large_image",

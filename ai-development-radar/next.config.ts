@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "standalone",
+  // Vercel manages its own server output; standalone is only for the Docker/VPS build.
+  output: process.env.VERCEL ? undefined : "standalone",
   reactStrictMode: true,
   agentRules: false,
   serverExternalPackages: ["postgres"],

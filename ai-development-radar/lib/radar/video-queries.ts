@@ -11,6 +11,8 @@ import {
 } from "@/lib/youtube/constants";
 import type { RadarVideo } from "@/lib/youtube/types";
 import { mapVideoRows, parseDailyRadarVideos } from "@/lib/radar/video-map";
+import { isHomepageEligibleVideo } from "@/lib/radar/trust/publication-gate";
+import { VIDEO_HOME_MIN_RELEVANCE } from "@/lib/radar/trust/constants";
 
 export {
   toRadarVideo,
@@ -36,7 +38,7 @@ const PUBLIC_VIDEO_WHERE = `
   and coalesce(video_format, 'video') <> 'short'
   and coalesce(duration_seconds, 0) >= ${YOUTUBE_MIN_CONTENT_SECONDS}
   and coalesce(video_recommendation, 'watch') <> 'ignore'
-  and language in ('en', 'es')
+  and (language is null or language in ('en', 'es'))
 `;
 
 export const getBreakoutVideos = cache(async (limit = 6): Promise<RadarVideo[]> => {
@@ -131,6 +133,8 @@ export const getHomeVideos = cache(async (limit = YOUTUBE_HOME_VIDEO_LIMIT): Pro
     ...recent,
   ]) {
     if (seen.has(item.video_id)) continue;
+    if (!isHomepageEligibleVideo(item)) continue;
+    if ((item.developer_relevance_score ?? 0) < VIDEO_HOME_MIN_RELEVANCE) continue;
     seen.add(item.video_id);
     picked.push(item);
     if (picked.length >= limit) break;

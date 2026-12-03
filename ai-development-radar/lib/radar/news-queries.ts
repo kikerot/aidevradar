@@ -464,4 +464,34 @@ export const getIndexableNewsSitemapRows = cache(
   },
 );
 
+export type RssNewsRow = {
+  slug: string;
+  title: string;
+  summary: string;
+  publishedAt: string;
+};
+
+export const getRssNews = cache(async (limit = 40): Promise<RssNewsRow[]> => {
+  return withDbTimeout(async () => {
+    const sql = getSql();
+    const rows = await sql`
+      select
+        slug,
+        coalesce(display_title, original_title, slug) as title,
+        coalesce(summary_es, summary_en, why_it_matters_es, why_it_matters_en, '') as summary,
+        coalesce(published_at, updated_at, created_at) as published_at
+      from public.news_stories
+      where seo_indexable = true
+      order by published_at desc nulls last
+      limit ${limit}
+    `;
+    return rows.map((row) => ({
+      slug: String(row.slug),
+      title: String(row.title),
+      summary: String(row.summary),
+      publishedAt: new Date(row.published_at).toISOString(),
+    }));
+  }, [] as RssNewsRow[]);
+});
+
 export { NEWS_PAGE_SIZE };

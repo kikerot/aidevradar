@@ -295,6 +295,14 @@ export function composeDailySignal(source: SignalSource, locale: Locale = "es"):
   }
 
   const text = paragraphs.map((p) => p.replace(/\s+/g, " ").trim()).filter(Boolean).join("\n\n");
+  const hasChanges = prices.length > 0 || tools.some((t) => t.latest_change || t.percentage_change != null);
+  if (hasChanges) {
+    const changesNote =
+      locale === "en"
+        ? "For the full verified change history (pricing, adoption spikes, releases), see the Changes feed — each signal includes type, magnitude and source."
+        : "Para el histórico completo de cambios verificados (precios, picos de adopción, lanzamientos), consulta el feed de Cambios — cada señal incluye tipo, magnitud y fuente.";
+    return [text, changesNote].filter(Boolean).join("\n\n") || null;
+  }
   return text || null;
 }
 

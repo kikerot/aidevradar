@@ -9,28 +9,49 @@ import {
   pickBreakout,
   pickEditorPick,
   pickModelDropDimension,
+  pickTopSignals,
+  pickBiggestChange,
+  pickCostOpportunity,
+  buildEditorPickCard,
+  buildCompactRows,
   selectBiggestPriceDrop,
   type PriceDropCandidateInput,
 } from "@/lib/radar/home-map";
+import { getBiggestSignalEvent } from "@/lib/radar/signals/queries";
 import { getCatalog, getLatestDaily } from "@/lib/radar/queries";
 import { getHomeTools } from "@/lib/radar/tool-queries";
 import { getTopNewsCandidates } from "@/lib/radar/news-queries";
 import { pickTopNews } from "@/lib/radar/news-map";
 import type { BiggestPriceDrop, HomeExecutive, RadarCatalogItem } from "@/lib/radar/types";
 import { parseRecommendations } from "@/lib/radar/utils";
-import { getHomeVideos } from "@/lib/radar/video-queries";
+import { getHomeVideos, parseDailyRadarVideos } from "@/lib/radar/video-queries";
+import {
+  filterFeaturedTools,
+  isEditorialEligiblePick,
+  isHomepageEligibleVideo,
+} from "@/lib/radar/trust/publication-gate";
 import { itemPath } from "@/lib/site";
 
 function asDateKey(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
   return String(value ?? "").slice(0, 10);
 }
 
 export function emptyHomeExecutive(): HomeExecutive {
+  const day = intelligenceDay();
   return {
     radarDate: null,
     dailyHref: "/radar",
+    intelligenceDay: day,
+    positioning: { kicker: "", h1: "", lead: "" },
     editorPick: null,
+    editorPickCard: null,
+    biggestChange: null,
+    bigStory: null,
     video: null,
+    videoOfDay: null,
+    topSignals: [],
+    costOpportunity: null,
     priceDrop: null,
     breakout: null,
     topNews: null,
@@ -39,6 +60,8 @@ export function emptyHomeExecutive(): HomeExecutive {
     topRepos: [],
     topSkills: [],
     topModels: [],
+    compact: { tools: [], repos: [], skills: [], models: [] },
+    dailyRadarCta: { date: day, href: "/radar" },
   };
 }
 
@@ -243,7 +266,44 @@ export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
     const lookup = lookupIndexed.length ? lookupIndexed : lookupFallback;
 
     const recommendations = parseRecommendations(daily?.try_this_week, lookup);
-    const editorPick = enrichEditorPick(pickEditorPick(recommendations), lookup);
+    const rawPick = pickEditorPick(recommendations);
+    const catalogMatch = rawPick
+      ? lookup.find(
+          (item) => (rawPick.id && item.id === rawPick.id) || (rawPick.slug && item.slug === rawPick.slug),
+        )
+      : undefined;
+    const editorPick =
+      rawPick && isEditorialEligiblePick(rawPick, catalogMatch)
+        ? enrichEditorPick(rawPick, lookup)
+        : null;
+    const editorPickCard = editorPick ? buildEditorPickCard(editorPick, catalogMatch) : null;
+
+    const featuredTools = capHomeList(filterFeaturedTools(tools), HOME_CAPS.topTools);
+    const breakout = pickBreakout(lookup);
+    const signalSince = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+    const signalEvent = await getBiggestSignalEvent(signalSince);
+    const biggestChange = pickBiggestChange({ priceDrop, catalog: lookup, signalEvent });
+    const excludeIds = new Set<string>();
+    if (editorPick?.id) excludeIds.add(editorPick.id);
+    if (biggestChange?.id) excludeIds.add(biggestChange.id);
+    if (breakout?.id) excludeIds.add(breakout.id);
+    const topSignals = pickTopSignals(lookup, excludeIds, HOME_CAPS.topRadar);
+
+    const priceDropCatalog =
+      priceDrop?.kind === "tool"
+        ? lookup.find((item) => item.id === priceDrop.id)
+        : priceDrop?.kind === "model"
+          ? lookup.find((item) => item.id === priceDrop.id)
+          : undefined;
+    const costOpportunity = pickCostOpportunity(priceDrop, priceDropCatalog ?? null);
+
+    const dailyVideos = parseDailyRadarVideos(daily?.videos);
+    const eligibleVideo =
+      videos.find((v) => isHomepageEligibleVideo(v)) ??
+      dailyVideos.find((v) => isHomepageEligibleVideo(v)) ??
+      dailyVideos[0] ??
+      null;
+
     let topNews = null;
     try {
       topNews = pickTopNews(newsCandidates);
@@ -254,16 +314,31 @@ export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
     return {
       radarDate: daily?.radar_date ? asDateKey(daily.radar_date) : null,
       dailyHref,
+      intelligenceDay: radarDate,
+      positioning: { kicker: "", h1: "", lead: "" },
       editorPick,
-      video: videos[0] ?? null,
+      editorPickCard,
+      biggestChange,
+      bigStory: topNews,
+      video: eligibleVideo,
+      videoOfDay: eligibleVideo,
+      topSignals,
+      costOpportunity,
       priceDrop,
-      breakout: pickBreakout(lookup),
+      breakout,
       topNews,
       topRadar: capHomeList(topRadar, HOME_CAPS.topRadar),
-      topTools: capHomeList(tools, HOME_CAPS.topTools),
+      topTools: featuredTools,
       topRepos: capHomeList(topRepos, HOME_CAPS.topRepos),
       topSkills: capHomeList(topSkills, HOME_CAPS.topSkills),
       topModels: capHomeList(topModels, HOME_CAPS.topModels),
+      compact: buildCompactRows({
+        tools: featuredTools,
+        repos: capHomeList(topRepos, HOME_CAPS.topRepos),
+        skills: capHomeList(topSkills, HOME_CAPS.topSkills),
+        models: capHomeList(topModels, HOME_CAPS.topModels),
+      }),
+      dailyRadarCta: { date: daily ? radarDate : "", href: dailyHref },
     };
   } catch (error) {
     console.warn("Home executive data unavailable:", error instanceof Error ? error.message : error);

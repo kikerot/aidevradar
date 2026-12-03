@@ -1,6 +1,8 @@
 import type { RadarLevel, RadarRecommendationType } from "@/lib/radar/types";
 import { YOUTUBE_BREAKOUT } from "@/lib/youtube/constants";
 
+import { CATALOG_BREAKOUT } from "@/lib/radar/trust/constants";
+
 export const RADAR_LEVELS: RadarLevel[] = [
   "ignore",
   "low_priority",
@@ -96,19 +98,29 @@ export {
 
 export function isBreakout(score: number | null | undefined, signals?: BreakoutSignals): boolean {
   if (radarLevelFromScore(score) !== "breakout") return false;
-  if (!signals) return true;
+  if (!signals) return false;
+
   const hasVideoSignals =
     signals.viewsPerHour != null ||
     signals.acceleration != null ||
     signals.channelRelativePerformance != null ||
     signals.engagementRate != null;
-  if (!hasVideoSignals) return true;
-  return (
-    (signals.viewsPerHour ?? 0) >= YOUTUBE_BREAKOUT.viewsPerHour ||
-    (signals.acceleration ?? 0) >= YOUTUBE_BREAKOUT.acceleration ||
-    (signals.channelRelativePerformance ?? 0) >= YOUTUBE_BREAKOUT.channelMultiplier ||
-    (signals.engagementRate ?? 0) >= YOUTUBE_BREAKOUT.engagementRate
-  );
+
+  if (hasVideoSignals) {
+    return (
+      (signals.viewsPerHour ?? 0) >= YOUTUBE_BREAKOUT.viewsPerHour ||
+      (signals.acceleration ?? 0) >= YOUTUBE_BREAKOUT.acceleration ||
+      (signals.channelRelativePerformance ?? 0) >= YOUTUBE_BREAKOUT.channelMultiplier ||
+      (signals.engagementRate ?? 0) >= YOUTUBE_BREAKOUT.engagementRate
+    );
+  }
+
+  if (signals.isNew === true) return true;
+  if ((signals.starsGained ?? 0) >= CATALOG_BREAKOUT.minStarsGained) return true;
+  if ((signals.growthPercentage ?? 0) >= CATALOG_BREAKOUT.minGrowthPct) return true;
+  if ((signals.priceDropPct ?? 0) <= -CATALOG_BREAKOUT.minGrowthPct) return true;
+
+  return false;
 }
 
 export function radarLevelFrom(

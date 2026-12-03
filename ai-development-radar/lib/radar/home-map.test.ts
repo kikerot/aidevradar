@@ -4,13 +4,17 @@ import {
   capHomeList,
   HOME_CAPS,
   madridDateKey,
+  pickBiggestChange,
   pickBreakout,
+  pickCostOpportunity,
   pickEditorPick,
   pickModelDropDimension,
+  pickTopSignals,
   selectBiggestPriceDrop,
+  toBiggestPriceDrop,
   type PriceDropCandidateInput,
 } from "@/lib/radar/home-map";
-import type { RadarCatalogItem, RadarRecommendation } from "@/lib/radar/types";
+import type { BiggestPriceDrop, RadarCatalogItem, RadarRecommendation } from "@/lib/radar/types";
 
 function rec(partial: Partial<RadarRecommendation> & { name: string }): RadarRecommendation {
   return partial;
@@ -198,12 +202,201 @@ describe("home caps and breakout", () => {
 
   it("picks the first catalog item that is a real Breakout", () => {
     const items = [
-      { id: "a", name: "Watch", radar_score: 70, stars_gained: 10 },
-      { id: "b", name: "Breakout", radar_score: 97, stars_gained: 80 },
-      { id: "c", name: "Later", radar_score: 99, stars_gained: 12 },
+      {
+        id: "a",
+        name: "Watch",
+        type: "repo",
+        radar_score: 70,
+        trend_score: 70,
+        developer_value_score: 70,
+        hype_risk: 30,
+        stars_gained: 10,
+      },
+      {
+        id: "b",
+        name: "Breakout",
+        type: "repo",
+        radar_score: 97,
+        trend_score: 90,
+        developer_value_score: 90,
+        hype_risk: 20,
+        stars_gained: 80,
+        is_breakout: true,
+      },
+      {
+        id: "c",
+        name: "Later",
+        type: "repo",
+        radar_score: 99,
+        trend_score: 99,
+        developer_value_score: 99,
+        hype_risk: 10,
+        stars_gained: 12,
+      },
     ] as RadarCatalogItem[];
     assert.equal(pickBreakout(items)?.id, "b");
-    assert.equal(pickBreakout([{ id: "x", name: "No", radar_score: 90 }] as RadarCatalogItem[])?.id, "x");
+    assert.equal(
+      pickBreakout([
+        {
+          id: "x",
+          name: "High score only",
+          type: "repo",
+          radar_score: 90,
+          trend_score: 90,
+          developer_value_score: 90,
+          hype_risk: 20,
+          stars_gained: 3,
+        },
+      ] as RadarCatalogItem[]),
+      null,
+    );
     assert.equal(pickBreakout([]), null);
+  });
+});
+
+function catalog(partial: Partial<RadarCatalogItem> & Pick<RadarCatalogItem, "id" | "name">): RadarCatalogItem {
+  const slug = partial.slug ?? partial.name.toLowerCase().replace(/\s+/g, "-");
+  return {
+    type: "repo",
+    source: "github",
+    url: null,
+    slug,
+    seo_title: null,
+    seo_description: null,
+    seo_indexable: true,
+    content_updated_at: null,
+    description: null,
+    ai_summary: "Useful AI tooling for developers building agents and MCP servers.",
+    why_it_matters: null,
+    main_use_cases: null,
+    stars: 1000,
+    forks: null,
+    installs: null,
+    language: "TypeScript",
+    provider: null,
+    context_length: null,
+    price_input: null,
+    price_output: null,
+    is_free: null,
+    supports_tools: null,
+    supports_reasoning: null,
+    supports_structured_outputs: null,
+    recommendation: "watch",
+    category: null,
+    first_seen: null,
+    external_id: null,
+    canonical_slug: null,
+    install_url: null,
+    version: null,
+    is_remote: null,
+    trend_score: 70,
+    developer_value_score: 72,
+    hype_risk: 25,
+    radar_score: 70,
+    radar_priority: "watch",
+    stars_gained: 10,
+    stars_growth_percentage: 15,
+    installs_gained: null,
+    installs_growth_percentage: null,
+    weekly_rank: null,
+    price_input_per_million: null,
+    price_output_per_million: null,
+    is_breakout: false,
+    ...partial,
+  } as RadarCatalogItem;
+}
+
+describe("pickTopSignals", () => {
+  it("returns at most five labeled cross-category signals", () => {
+    const items = [
+      catalog({ id: "a", name: "Alpha Repo", stars_growth_percentage: 30, stars_gained: 60 }),
+      catalog({ id: "b", name: "Beta Repo", type: "skill", stars_growth_percentage: 28, stars_gained: 55, installs_growth_percentage: 28, installs_gained: 55 }),
+      catalog({ id: "c", name: "Gamma Repo", radar_score: 82, stars_growth_percentage: 14 }),
+      catalog({ id: "d", name: "Delta Repo", radar_score: 78, stars_growth_percentage: 13 }),
+      catalog({ id: "e", name: "Epsilon Repo", radar_score: 76, stars_growth_percentage: 12 }),
+      catalog({ id: "f", name: "Zeta Repo", radar_score: 74, stars_growth_percentage: 11 }),
+    ];
+    const signals = pickTopSignals(items);
+    assert.ok(signals.length <= 5);
+    assert.ok(signals.every((signal) => signal.signalType));
+  });
+
+  it("excludes ids in the exclude set", () => {
+    const items = [catalog({ id: "skip", name: "Skip Me" }), catalog({ id: "keep", name: "Keep Me" })];
+    const signals = pickTopSignals(items, new Set(["skip"]));
+    assert.ok(signals.every((signal) => signal.id !== "skip"));
+  });
+
+  it("returns empty when no items qualify", () => {
+    assert.deepEqual(pickTopSignals([catalog({ id: "low", name: "Low", radar_score: 10, stars_growth_percentage: 1, stars_gained: 1 })]), []);
+  });
+});
+
+function biggestDrop(
+  partial: Partial<PriceDropCandidateInput> & Pick<PriceDropCandidateInput, "kind" | "id" | "name">,
+): BiggestPriceDrop {
+  const mapped = toBiggestPriceDrop(drop(partial));
+  assert.ok(mapped);
+  return mapped;
+}
+
+describe("pickBiggestChange", () => {
+  it("prefers signal_events when provided", () => {
+    const change = pickBiggestChange({
+      priceDrop: biggestDrop({ kind: "model", id: "m1", name: "Cheap Model", slug: "cheap-model", percentage: -30 }),
+      catalog: [catalog({ id: "r1", name: "Growing Repo", stars_growth_percentage: 26, stars_gained: 51 })],
+      signalEvent: {
+        id: "evt-1",
+        signalType: "adoption_spike",
+        entityType: "repo",
+        entityId: "r2",
+        entitySlug: "spike-repo",
+        title: "Spike Repo",
+        summary: "Strong adoption move",
+        magnitude: 40,
+        detectedAt: "2026-08-26T10:00:00.000Z",
+        verified: true,
+        sourceTable: "radar_growth",
+        sourceId: "g1",
+        href: "/repositories/spike-repo",
+      },
+    });
+    assert.equal(change?.name, "Spike Repo");
+    assert.equal(change?.changeKind, "growth_spike");
+  });
+
+  it("prefers a verified price drop over moderate growth when no signal event", () => {
+    const change = pickBiggestChange({
+      priceDrop: biggestDrop({ kind: "model", id: "m1", name: "Cheap Model", slug: "cheap-model", percentage: -30 }),
+      catalog: [catalog({ id: "r1", name: "Growing Repo", stars_growth_percentage: 26, stars_gained: 51 })],
+    });
+    assert.equal(change?.changeKind, "price_drop");
+    assert.equal(change?.name, "Cheap Model");
+  });
+
+  it("returns null when no price drop or growth qualifies", () => {
+    assert.equal(
+      pickBiggestChange({
+        priceDrop: null,
+        catalog: [catalog({ id: "flat", name: "Flat Repo", stars_growth_percentage: 2, stars_gained: 1 })],
+      }),
+      null,
+    );
+  });
+});
+
+describe("pickCostOpportunity", () => {
+  it("returns null without a verified price drop", () => {
+    assert.equal(pickCostOpportunity(null, null), null);
+  });
+
+  it("maps a verified drop into a cost opportunity card", () => {
+    const opportunity = pickCostOpportunity(
+      biggestDrop({ kind: "tool", id: "t1", name: "Tool Pro", slug: "tool-pro", percentage: -18 }),
+      catalog({ id: "t1", name: "Tool Pro", type: "tool", verification_status: "VERIFIED", pricing_verified_at: "2026-08-25T10:00:00.000Z" }),
+    );
+    assert.equal(opportunity?.name, "Tool Pro");
+    assert.equal(opportunity?.percentage, -18);
+    assert.equal(opportunity?.kind, "tool");
   });
 });

@@ -6,8 +6,11 @@ import {
   getIndexableSlugs,
   getItemBySlug,
   getItemMetrics,
+  getItemsBySlugs,
 } from "@/lib/radar/server";
 import type { RadarCatalogItem } from "@/lib/radar/types";
+import { getFrontierModel } from "@/lib/radar/frontier-models";
+import { findComparison } from "@/lib/radar/comparisons";
 import { itemPath, type RadarType } from "@/lib/site";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { entitySeoDescription, entitySeoTitle, pageMetadata } from "@/lib/seo";
@@ -50,10 +53,18 @@ export async function EntityPage({ type, slug }: { type: RadarType; slug: string
   const item = await getItemBySlug(type, slug);
   if (!item) notFound();
 
-  const [metrics, alternatives] = await Promise.all([
+  const frontierNote = getFrontierModel(slug);
+  const [metrics, alternatives, comparisons] = await Promise.all([
     getItemMetrics(String(item.id)),
     getAlternatives(item),
+    frontierNote && type === "llm"
+      ? getItemsBySlugs("llm", frontierNote.compare)
+      : Promise.resolve([]),
   ]);
+  const comparison =
+    type === "llm"
+      ? comparisons.map((other) => findComparison(slug, other.slug ?? "")).find(Boolean) ?? null
+      : null;
 
   return (
     <EntityView
@@ -61,6 +72,9 @@ export async function EntityPage({ type, slug }: { type: RadarType; slug: string
       item={toClientData(item)}
       metrics={toClientData(metrics)}
       alternatives={toClientData(alternatives)}
+      frontierNote={toClientData(frontierNote)}
+      comparisons={toClientData(comparisons)}
+      comparisonSlug={comparison?.slug ?? null}
     />
   );
 }

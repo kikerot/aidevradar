@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BRAND_EMAIL, BRAND_NAME } from "@/lib/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { getSiteUrl } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 import { ogLocale, withLocalePath } from "@/lib/i18n/routing";
@@ -17,6 +17,18 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
       title: "AI news for developers",
       description:
         "Daily radar of AI news for developers: repos, skills, MCP, LLM models, AI Tools and YouTube videos ranked by signal, not hype. Updated every morning.",
+    },
+  },
+  homeV2: {
+    es: {
+      title: "Inteligencia de IA para developers — hoy",
+      description:
+        "Selección editorial, mayor cambio, señales verificadas y oportunidades de coste en IA para desarrolladores. Datos de GitHub, Skills.sh, MCP, OpenRouter y YouTube.",
+    },
+    en: {
+      title: "Developer AI intelligence — today",
+      description:
+        "Editorial pick, biggest change, verified signals and cost opportunities in AI for developers. Data from GitHub, Skills.sh, MCP, OpenRouter and YouTube.",
     },
   },
   trending: {
@@ -186,6 +198,54 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
         "Privacy policy for AI Dev Radar: you do not need to provide personal data to use the radar. Technical cookies and contact.",
     },
   },
+  methodology: {
+    es: {
+      title: "Metodología y scoring",
+      description:
+        "Cómo calculamos Radar Score, Impact Score y señales verificadas en AI Dev Radar. Pesos de producción, versionado y taxonomía unificada.",
+    },
+    en: {
+      title: "Methodology and scoring",
+      description:
+        "How AI Dev Radar calculates Radar Score, Impact Score and verified signals. Production weights, versioning and unified taxonomy.",
+    },
+  },
+  changes: {
+    es: {
+      title: "Cambios y señales",
+      description:
+        "Feed histórico de cambios verificados: precios, adopción, lanzamientos y breakouts en repos, skills, MCP, modelos, tools y noticias.",
+    },
+    en: {
+      title: "Changes and signals",
+      description:
+        "Historical feed of verified changes: pricing, adoption, releases and breakouts across repos, skills, MCP, models, tools and news.",
+    },
+  },
+  about: {
+    es: {
+      title: "Quiénes somos y cómo trabajamos",
+      description:
+        "El equipo editorial de AI Dev Radar, cómo verificamos fuentes, cómo corregimos errores y por qué publicamos solo noticias y tests reproducibles para developers.",
+    },
+    en: {
+      title: "Who we are and how we work",
+      description:
+        "The AI Dev Radar editorial team, how we verify sources, how we correct mistakes, and why we only publish reproducible news and tests for developers.",
+    },
+  },
+  howWeTest: {
+    es: {
+      title: "Cómo probamos modelos y skills",
+      description:
+        "Método de prueba de AI Dev Radar: mismos prompts, mismos modelos, resultados públicos y decisiones basadas en evidencia reproducible.",
+    },
+    en: {
+      title: "How we test models and skills",
+      description:
+        "AI Dev Radar's testing method: same prompts, same models, public results, and decisions based on reproducible evidence.",
+    },
+  },
 };
 
 export function localizedUrl(path: string, locale: Locale) {
@@ -271,7 +331,6 @@ export function siteJsonLd(locale: Locale) {
       "@type": "Organization",
       name: BRAND_NAME,
       url: getSiteUrl(),
-      email: BRAND_EMAIL,
       logo: `${getSiteUrl()}/opengraph-image`,
     },
     {

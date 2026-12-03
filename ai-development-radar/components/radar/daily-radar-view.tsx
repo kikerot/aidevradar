@@ -1,5 +1,6 @@
 "use client";
 
+import { LocaleLink } from "@/components/radar/locale-link";
 import { RadarBreadcrumbs } from "@/components/radar/radar-breadcrumbs";
 import { RadarHeader } from "@/components/radar/radar-header";
 import { RadarDailySummary } from "@/components/radar/radar-daily-summary";
@@ -77,6 +78,13 @@ export function DailyRadarView({
         summary={resolveDailySummary(edition, locale, edition.daily_summary)}
         empty={t("daily.signalEmpty")}
       />
+      {(edition.price_changes.length > 0 || edition.tools.some((tool) => tool.latest_change)) && (
+        <p className="mt-4 text-sm text-zinc-400">
+          <LocaleLink href="/changes" className="font-medium text-signal hover:underline">
+            {t("daily.changesFeedLink")} →
+          </LocaleLink>
+        </p>
+      )}
       <WorthTrying
         kicker={t("daily.worthKicker")}
         title={t("daily.worthTitle")}

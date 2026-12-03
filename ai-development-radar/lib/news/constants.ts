@@ -20,7 +20,7 @@ export const NEWS_AUTHORITY_DEFAULTS = {
 } as const;
 
 export const NEWS_LISTING_FLOOR = 60;
-export const NEWS_INDEXABLE_FLOOR = 75;
+export const NEWS_INDEXABLE_FLOOR = 60;
 export const NEWS_BREAKOUT_SCORE = 95;
 
 export const NEWS_FRESHNESS_HOURS = 72;

@@ -13,8 +13,9 @@ describe("tools BREAKOUT fail-closed", () => {
     assert.equal(isToolBreakout(100, { exceptionalAdoption: true }), true);
   });
 
-  it("does not change generic isBreakout fail-open when signals are omitted", () => {
-    assert.equal(isBreakout(97), true);
-    assert.equal(isBreakout(97, undefined), true);
+  it("isBreakout is fail-closed when signals are omitted", () => {
+    assert.equal(isBreakout(97), false);
+    assert.equal(isBreakout(97, undefined), false);
+    assert.equal(isBreakout(97, { starsGained: 60 }), true);
   });
 });

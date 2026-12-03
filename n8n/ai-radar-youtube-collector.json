@@ -52,7 +52,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const queries = [\n  'tutorial OR \"how to\" OR guía (\"Claude Code\" OR Cursor OR Copilot OR Codex)',\n  '(\"agent skills\" OR \"Claude skills\" OR MCP) (tutorial OR explainer OR \"how to\" OR guía)',\n  '(\"Gemini\" OR \"OpenAI\" OR Claude) (modelo OR model OR API) (novedades OR release OR tutorial OR \"how to\")',\n  'n8n (tutorial OR \"how to\" OR guía OR MCP OR agent OR automatización OR automation)',\n  '(\"local LLM\" OR Ollama OR \"coding agent\") (tutorial OR setup OR \"how to\" OR guía)'\n];\nconst seeds = [{\"channelId\":\"UC8LeXCWOalN8SxlrPcG-PaQ\",\"name\":\"midudev\"},{\"channelId\":\"UC4FHiPgS1KXkUMx3dxBUtPg\",\"name\":\"HolaMundo\"},{\"channelId\":\"UCxPD7bsocoAMq8Dj18kmGyQ\",\"name\":\"MoureDev\"},{\"channelId\":\"UCX9NJ471o7Wie1DQe94RVIg\",\"name\":\"Fazt\"},{\"channelId\":\"UCMn28O1sQGochG94HdlthbA\",\"name\":\"Fazt Code\"},{\"channelId\":\"UCVsiHnTNORDqa9558-x9RSw\",\"name\":\"Fatz Dev\"},{\"channelId\":\"UCl5-lvQyfILb-l2abPk4Ntg\",\"name\":\"Inteligencia Artificial\"},{\"channelId\":\"UCOTko-zmnQTcOxSRdg5_uOQ\",\"name\":\"Dot CSV Lab\"},{\"channelId\":\"UCy5znSnfMsDwaLlROnZ7Qbg\",\"name\":\"Dot CSV\"}];\nconst keywordItems = queries.map((q) => ({ json: { q, hours: 48, maxResults: 25 } }));\nconst seedItems = seeds.map((s) => ({ json: { channelId: s.channelId, name: s.name, hours: 336, maxResults: 8 } }));\nreturn keywordItems.concat(seedItems);"
+        "jsCode": "const rows = $('Load admin sources').all().map((item) => item.json || {});\nconst dbQueries = rows.filter((r) => r.kind === 'query' && r.value).map((r) => String(r.value));\nconst dbSeeds = rows\n  .filter((r) => r.kind === 'channel' && r.channel_id)\n  .map((r) => ({ channelId: String(r.channel_id), name: String(r.name || r.channel_id) }));\n\nconst fallbackQueries = [\n  'tutorial OR \"how to\" OR guía (\"Claude Code\" OR Cursor OR Copilot OR Codex)',\n  '(\"agent skills\" OR \"Claude skills\" OR MCP) (tutorial OR explainer OR \"how to\" OR guía)',\n  '(\"Gemini\" OR \"OpenAI\" OR Claude) (modelo OR model OR API) (novedades OR release OR tutorial OR \"how to\")',\n  'n8n (tutorial OR \"how to\" OR guía OR MCP OR agent OR automatización OR automation)',\n  '(\"local LLM\" OR Ollama OR \"coding agent\") (tutorial OR setup OR \"how to\" OR guía)'\n];\nconst fallbackSeeds = [\n  { channelId: 'UC8LeXCWOalN8SxlrPcG-PaQ', name: 'midudev' },\n  { channelId: 'UC4FHiPgS1KXkUMx3dxBUtPg', name: 'HolaMundo' },\n  { channelId: 'UCxPD7bsocoAMq8Dj18kmGyQ', name: 'MoureDev' }\n];\n\nconst queries = dbQueries.length ? dbQueries : fallbackQueries;\nconst seeds = dbSeeds.length ? dbSeeds : fallbackSeeds;\nconst keywordItems = queries.map((q) => ({ json: { q, hours: 48, maxResults: 25 } }));\nconst seedItems = seeds.map((s) => ({ json: { channelId: s.channelId, name: s.name, hours: 336, maxResults: 8 } }));\nreturn keywordItems.concat(seedItems);"
       },
       "id": "emit-queries",
       "name": "Emit Search Queries",
@@ -583,6 +583,26 @@
           "name": "Radar Postgres"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select 'query' as kind, q.query as value, null::text as channel_id, null::text as name, q.priority\nfrom public.youtube_queries q where q.active = true\nunion all\nselect 'channel' as kind, null::text as value, c.channel_id, c.name, c.priority\nfrom public.youtube_channels c where c.active = true\norder by priority asc, kind, value",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        40,
+        300
+      ],
+      "name": "Load admin sources",
+      "credentials": {
+        "postgres": {
+          "id": "radar-postgres-local",
+          "name": "Radar Postgres"
+        }
+      }
     }
   ],
   "connections": {
@@ -590,7 +610,7 @@
       "main": [
         [
           {
-            "node": "Emit Search Queries",
+            "node": "Load admin sources",
             "type": "main",
             "index": 0
           }
@@ -601,7 +621,7 @@
       "main": [
         [
           {
-            "node": "Emit Search Queries",
+            "node": "Load admin sources",
             "type": "main",
             "index": 0
           }
@@ -858,6 +878,17 @@
         [
           {
             "node": "Patch Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load admin sources": {
+      "main": [
+        [
+          {
+            "node": "Emit Search Queries",
             "type": "main",
             "index": 0
           }

@@ -13,6 +13,7 @@ import type {
 import { buildEdition, collectIds, collectNames, isValidRadarDate } from "@/lib/radar/utils";
 
 function asDateKey(value: unknown): string {
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
   return String(value ?? "").slice(0, 10);
 }
 
@@ -32,6 +33,30 @@ export async function getCatalog(
   return withDbTimeout(async () => {
     const sql = getSql();
     const limit = options.limit ?? 100;
+    const orderBy =
+      options.type === "llm"
+        ? sql`case
+            when name ilike '%GPT-6.2 Astra%' then 0
+            when name ilike '%GPT-6.2 Sol%' then 1
+            when name ilike '%Claude Opus 5%' then 2
+            when name ilike '%Claude Fable 5.2%' then 3
+            when name ilike '%Claude Fable 5.1%' then 4
+            when name ilike '%Gemini 4 Neon%' then 5
+            when name ilike '%Gemini 4 Hydrogen%' then 6
+            when name ilike '%Gemini 4 Carbon%' then 7
+            when name ilike '%Gemini 4 Argon%' then 8
+            when name ilike '%Grok 4.7%' then 9
+            when name ilike '%Grok 4.6%' then 10
+            when name ilike '%DeepSeek V4 Pro%' then 11
+            when name ilike '%DeepSeek V4.1 Flash%' then 12
+            when name ilike '%Muse Wonder%' then 13
+            when name ilike '%Muse Ember%' then 14
+            when name ilike '%Kimi K3.1 Pro%' then 15
+            when name ilike '%Qwen%Max%' then 16
+            when name ilike '%GLM-5.4%' then 17
+            else 100
+          end, name desc`
+        : sql`radar_score desc nulls last`;
     const publishedTools = sql`and (type <> 'tool' or coalesce(publish_status, 'published') = 'published')`;
     // Callers only use radar_score; keep ORDER BY static for safe parameterization.
     void options.order;
@@ -45,7 +70,7 @@ export async function getCatalog(
             and radar_score >= ${options.minScore}
             and slug is not null
             ${publishedTools}
-          order by radar_score desc nulls last
+          order by ${orderBy}
           limit ${limit}
         `) as RadarCatalogItem[];
       }
@@ -56,7 +81,7 @@ export async function getCatalog(
             and seo_indexable = true
             and slug is not null
             ${publishedTools}
-          order by radar_score desc nulls last
+          order by ${orderBy}
           limit ${limit}
         `) as RadarCatalogItem[];
       }
@@ -67,7 +92,7 @@ export async function getCatalog(
             and radar_score >= ${options.minScore}
             and slug is not null
             ${publishedTools}
-          order by radar_score desc nulls last
+          order by ${orderBy}
           limit ${limit}
         `) as RadarCatalogItem[];
       }
@@ -76,7 +101,7 @@ export async function getCatalog(
         where type = ${options.type}
           and slug is not null
           ${publishedTools}
-        order by radar_score desc nulls last
+        order by ${orderBy}
         limit ${limit}
       `) as RadarCatalogItem[];
     }
@@ -89,7 +114,7 @@ export async function getCatalog(
           and radar_score >= ${options.minScore}
           and slug is not null
           ${publishedTools}
-        order by radar_score desc nulls last
+        order by ${orderBy}
         limit ${limit}
       `) as RadarCatalogItem[];
     }
@@ -100,7 +125,7 @@ export async function getCatalog(
           and seo_indexable = true
           and slug is not null
           ${publishedTools}
-        order by radar_score desc nulls last
+        order by ${orderBy}
         limit ${limit}
       `) as RadarCatalogItem[];
     }
@@ -111,7 +136,7 @@ export async function getCatalog(
           and radar_score >= ${options.minScore}
           and slug is not null
           ${publishedTools}
-        order by radar_score desc nulls last
+        order by ${orderBy}
         limit ${limit}
       `) as RadarCatalogItem[];
     }
@@ -120,7 +145,7 @@ export async function getCatalog(
       where type <> 'video'
         and slug is not null
         ${publishedTools}
-      order by radar_score desc nulls last
+      order by ${orderBy}
       limit ${limit}
     `) as RadarCatalogItem[];
   }, [] as RadarCatalogItem[]);
@@ -138,6 +163,22 @@ export async function getItemBySlug(type: RadarType, slug: string) {
     `;
     return (rows[0] as RadarCatalogItem | undefined) ?? null;
   }, null);
+}
+
+export async function getItemsBySlugs(type: RadarType, slugs: string[]) {
+  const wanted = slugs.filter(Boolean);
+  if (!wanted.length) return [] as RadarCatalogItem[];
+  return withDbTimeout(async () => {
+    const sql = getSql();
+    const rows = (await sql`
+      select * from public.radar_catalog
+      where type = ${type}
+        and slug in ${sql(wanted)}
+        and (type <> 'tool' or coalesce(publish_status, 'published') = 'published')
+    `) as RadarCatalogItem[];
+    const bySlug = new Map(rows.map((row) => [row.slug, row]));
+    return wanted.map((slug) => bySlug.get(slug)).filter(Boolean) as RadarCatalogItem[];
+  }, [] as RadarCatalogItem[]);
 }
 
 export async function getItemMetrics(itemId: string, limit = 14) {

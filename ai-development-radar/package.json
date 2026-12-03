@@ -7,7 +7,8 @@
     "start": "next start",
     "start:keep": "node ../scripts/keep-alive.mjs -- next start",
     "lint": "eslint .",
-    "test": "tsx --test lib/consent.test.ts lib/auth/*.test.ts lib/ops/*.test.ts lib/tools/*.test.ts lib/news/*.test.ts lib/radar/*.test.ts lib/youtube/*.test.ts",
+    "test": "tsx --test lib/consent.test.ts lib/auth/*.test.ts lib/ops/*.test.ts lib/tools/*.test.ts lib/news/*.test.ts lib/radar/*.test.ts lib/radar/trust/*.test.ts lib/radar/signals/*.test.ts lib/methodology/*.test.ts lib/youtube/*.test.ts",
+    "audit:methodology": "tsx scripts/audit-methodology-weights.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "@radix-ui/react-label": "^2.1.6",
     "@radix-ui/react-popover": "^1.1.23",
     "@radix-ui/react-slot": "^1.2.2",
+    "@vercel/oidc": "^3.8.5",
     "bcryptjs": "^3.0.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

@@ -1,7 +1,7 @@
 import postgres from "postgres";
 import "server-only";
 
-const QUERY_TIMEOUT_MS = 8_000;
+const QUERY_TIMEOUT_MS = 10_000;
 
 declare global {
   // eslint-disable-next-line no-var
@@ -14,6 +14,7 @@ function createSql() {
     throw new Error("Missing DATABASE_URL");
   }
   return postgres(url, {
+    // Serverless functions multiply connections; keep the pool small against Supabase's pooler.
     max: 8,
     idle_timeout: 20,
     connect_timeout: 8,

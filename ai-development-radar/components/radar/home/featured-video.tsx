@@ -11,10 +11,14 @@ import { formatDurationMinutes, formatRelativeHours } from "@/lib/youtube/format
 import { youtubeThumbnailUrl } from "@/lib/youtube/scores";
 import type { RadarVideo } from "@/lib/youtube/types";
 
-export function FeaturedVideo({ item }: { item: RadarVideo | null }) {
+export function FeaturedVideo({
+  item,
+  titleKey = "home.videoOfTheDay",
+}: {
+  item: RadarVideo;
+  titleKey?: string;
+}) {
   const { t, locale } = useI18n();
-
-  if (!item) return null;
 
   const thumb = item.thumbnail_url || youtubeThumbnailUrl(item.video_id);
   const when = formatRelativeHours(item.published_at, locale);
@@ -30,7 +34,7 @@ export function FeaturedVideo({ item }: { item: RadarVideo | null }) {
 
   return (
     <section className="mt-10">
-      <SectionTitle kicker={t("home.videosKicker")} title={t("home.videoOfTheDay")} href="/videos" />
+      <SectionTitle kicker={t("home.videosKicker")} title={t(titleKey)} href="/videos" />
       <article className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]">
         <div className="flex flex-col lg:flex-row">
           <a

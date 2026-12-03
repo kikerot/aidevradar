@@ -2,8 +2,18 @@
 
 import { AlertTriangle, Star, TrendingUp } from "lucide-react";
 import { RadarMark } from "@/components/radar/radar-mark";
+import { AnalysisPendingBlock } from "@/components/radar/trust/analysis-pending-block";
+import { DataConfidenceBadge } from "@/components/radar/trust/data-confidence-badge";
+import { ScoreReadinessLabel } from "@/components/radar/trust/score-readiness-label";
 import { radarMessageKey } from "@/lib/i18n";
 import { useI18n } from "@/components/radar/language-provider";
+import type { RadarCatalogItem } from "@/lib/radar/types";
+import {
+  canShowAuthoritativeBand,
+  displayRadarScore,
+  resolveTrustSnapshot,
+  toTrustInput,
+} from "@/lib/radar/trust/display-score";
 
 function MetricPill({
   label,
@@ -34,14 +44,20 @@ export function ScorePills({
   hype,
   radar,
   priority,
+  item,
 }: {
   trend?: number | null;
   value?: number | null;
   hype?: number | null;
   radar?: number | null;
   priority?: string | null;
+  item?: Partial<RadarCatalogItem> & { type: string };
 }) {
   const { t } = useI18n();
+  const trustItem = item ?? { type: "repo", trend_score: trend, developer_value_score: value, hype_risk: hype, radar_score: radar, radar_priority: priority };
+  const snapshot = resolveTrustSnapshot(toTrustInput(trustItem as RadarCatalogItem));
+  const displayScore = item ? displayRadarScore(item) : radar;
+  const showBand = item ? canShowAuthoritativeBand(item) : displayScore != null;
 
   return (
     <div className="flex flex-wrap items-stretch gap-3">
@@ -50,12 +66,22 @@ export function ScorePills({
       <MetricPill label={t("scores.hypeRisk")} value={hype} icon={AlertTriangle} />
       <div className="min-w-[148px] rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
         <p className="text-[11px] uppercase tracking-wider text-zinc-500">{t("scores.radar")}</p>
-        <RadarMark
-          score={radar}
-          label={t(radarMessageKey(priority, radar))}
-          size="sm"
-          className="mt-1"
-        />
+        {showBand ? (
+          <RadarMark
+            score={displayScore}
+            label={t(radarMessageKey(priority, displayScore))}
+            size="sm"
+            className="mt-1"
+          />
+        ) : (
+          <AnalysisPendingBlock className="mt-1 border-0 bg-transparent px-0 py-1 text-xs" />
+        )}
+        {item ? (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <ScoreReadinessLabel readiness={snapshot.scoreReadiness} />
+            <DataConfidenceBadge level={snapshot.dataConfidence} />
+          </div>
+        ) : null}
       </div>
     </div>
   );

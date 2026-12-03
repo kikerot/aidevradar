@@ -15,16 +15,25 @@ function formatEditionDate(date: string, locale: Locale) {
   });
 }
 
-export function HomeContext({ radarDate }: { radarDate: string | null }) {
+export function HomeContext({
+  radarDate,
+  variant = "legacy",
+}: {
+  radarDate: string | null;
+  variant?: "legacy" | "v2";
+}) {
   const { t, locale } = useI18n();
+  const prefix = variant === "v2" ? "home.v2" : "home";
   return (
     <section>
       <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-signal">
-        {t("home.kicker")}
+        {t(`${prefix}.kicker`)}
         {radarDate ? ` · ${formatEditionDate(radarDate, locale)}` : null}
       </p>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 md:text-3xl">{t("home.h1")}</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400">{t("home.lead")}</p>
+      <h1 className="mt-2 text-2xl font-semibold tracking-tight text-zinc-50 md:text-3xl lg:text-4xl">
+        {t(`${prefix}.h1`)}
+      </h1>
+      <p className="mt-3 max-w-3xl text-sm leading-relaxed text-zinc-400 md:text-base">{t(`${prefix}.lead`)}</p>
     </section>
   );
 }

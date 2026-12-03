@@ -134,6 +134,6 @@ export function parseDailyRadarVideos(value: unknown): RadarVideo[] {
   if (!Array.isArray(value)) return [];
   return value
     .map((row) => (row && typeof row === "object" ? mapVideo(row as VideoRow) : null))
-    .filter((row): row is RadarVideo => row != null && isAllowedContentLanguage(row.language))
+    .filter((row): row is RadarVideo => row != null && (row.language == null || isAllowedContentLanguage(row.language)))
     .slice(0, 3);
 }

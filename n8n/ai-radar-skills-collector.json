@@ -5,7 +5,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## AI Radar — Skills Collector\n\n1. Despliega `ai-radar-skills-api` en Vercel.\n2. Settings → OIDC Federation → Enable.\n3. En Vercel, variable `RADAR_PROXY_SECRET` (la misma que en `.env`).\n4. En `.env` local: `SKILLS_PROXY_URL=https://TU-PROYECTO.vercel.app` y reinicia n8n.\n\nSchedule: 07:05 Europe/Madrid. GitHub queda a las 07:00.\n\nNo LLM en este workflow. `view=hot` y SKILL.md van después.",
+        "content": "## AI Radar — Skills Collector\n\n1. Proxy en `ai-development-radar` (`GET /api/skills`).\n2. Despliega esa misma app en Vercel y activa OIDC Federation (skills.sh).\n3. En Vercel: `RADAR_PROXY_SECRET` (igual que en `.env`).\n4. En `.env`: `SKILLS_PROXY_URL=https://TU-PROYECTO.vercel.app` y reinicia n8n.\n5. No uses la URL del VPS: sin OIDC → 503.\n\nSchedule: 07:05 Europe/Madrid. GitHub queda a las 07:00.\n\nNo LLM en este workflow. `view=hot` y SKILL.md van después.",
         "height": 420,
         "width": 380,
         "color": 4

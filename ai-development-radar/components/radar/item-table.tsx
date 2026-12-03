@@ -3,10 +3,12 @@
 import { LocaleLink } from "@/components/radar/locale-link";
 import { RadarLevelPopover } from "@/components/radar/radar-level-popover";
 import { RadarLevelLegend } from "@/components/radar/radar-level-legend";
-import { RadarMark } from "@/components/radar/radar-mark";
+import { TrustedRadarMark } from "@/components/radar/trust/trusted-radar-mark";
 import { TrendBadge } from "@/components/radar/trend-badge";
+import { ProviderMark } from "@/components/radar/provider-mark";
 import { itemPath, formatCompact, formatPct } from "@/lib/site";
 import type { RadarCatalogItem } from "@/lib/radar/types";
+import { canShowAuthoritativeBand, displayRadarScore } from "@/lib/radar/trust/display-score";
 import { radarLevelFrom } from "@/lib/radar/levels";
 import { trendFromScore } from "@/lib/radar/utils";
 import { radarMessageKey, trendMessageKey, typeMessageKey } from "@/lib/i18n";
@@ -91,9 +93,8 @@ export function RankingTable({
                   </span>
                 </p>
               </div>
-              <RadarMark
-                score={item.radar_score}
-                label={t(radarMessageKey(item.radar_priority, item.radar_score))}
+              <TrustedRadarMark
+                item={item}
                 size="xs"
               />
             </li>
@@ -131,7 +132,11 @@ export function RankingTable({
           </thead>
           <tbody>
             {items.map((item, index) => {
-              const level = radarLevelFrom(item.radar_score, item.radar_priority);
+              const displayScore = displayRadarScore(item);
+              const showBand = canShowAuthoritativeBand(item);
+              const level = showBand
+                ? radarLevelFrom(displayScore, item.radar_priority)
+                : radarLevelFrom(null, item.radar_priority);
               const trend = trendFromScore(item.trend_score);
               const trendKey = trendMessageKey(trend);
               return (
@@ -145,13 +150,18 @@ export function RankingTable({
                 >
                   <td className="px-4 py-3 font-mono text-zinc-500">{index + 1}</td>
                   <td className="px-4 py-3">
-                    {item.slug ? (
-                      <LocaleLink href={itemPath(item.type, item.slug)} className="font-medium text-zinc-100 hover:text-signal">
-                        {item.name}
-                      </LocaleLink>
-                    ) : (
-                      <span className="text-zinc-100">{item.name}</span>
-                    )}
+                    <div className={columns === "models" ? "flex items-center gap-2" : undefined}>
+                      {columns === "models" ? (
+                        <ProviderMark provider={item.provider} name={item.name} />
+                      ) : null}
+                      {item.slug ? (
+                        <LocaleLink href={itemPath(item.type, item.slug)} className="font-medium text-zinc-100 hover:text-signal">
+                          {item.name}
+                        </LocaleLink>
+                      ) : (
+                        <span className="text-zinc-100">{item.name}</span>
+                      )}
+                    </div>
                   </td>
                   {columns === "home" ? (
                     <td className="px-4 py-3 text-zinc-400">{t(typeMessageKey(item.type))}</td>
@@ -191,13 +201,15 @@ export function RankingTable({
                     {trend && trendKey ? <TrendBadge status={trend} label={t(trendKey)} /> : <span className="text-zinc-600">—</span>}
                   </td>
                   <td className="px-4 py-3">
-                    {item.radar_score == null && !item.radar_priority ? (
+                    {!showBand && displayScore == null && !item.radar_priority ? (
                       <span className="text-zinc-600">—</span>
-                    ) : (
+                    ) : showBand ? (
                       <RadarLevelPopover
                         level={level}
-                        label={t(radarMessageKey(item.radar_priority, item.radar_score))}
+                        label={t(radarMessageKey(item.radar_priority, displayScore))}
                       />
+                    ) : (
+                      <span className="text-xs text-zinc-500">{t("trust.analysisPending")}</span>
                     )}
                   </td>
                 </tr>

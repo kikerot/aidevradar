@@ -155,6 +155,18 @@ export function NewsDetailView({ story }: { story: NewsStoryDetail }) {
           </ul>
         </section>
       ) : null}
+
+      <footer className="mt-10 border-t border-white/10 pt-4 text-xs leading-relaxed text-zinc-500">
+        <p>
+          {locale === "en"
+            ? "Verified against the primary source. See how we verify, fund the site and correct mistakes in "
+            : "Verificado contra la fuente primaria. Cómo verificamos, nos financiamos y corregimos errores en "}
+          <LocaleLink href="/about" className="text-signal hover:underline">
+            {locale === "en" ? "our editorial policy" : "nuestra política editorial"}
+          </LocaleLink>
+          .
+        </p>
+      </footer>
     </main>
   );
 }

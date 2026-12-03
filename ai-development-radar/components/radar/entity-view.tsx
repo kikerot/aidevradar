@@ -18,6 +18,7 @@ import {
 } from "@/lib/site";
 import { TryModelCta } from "@/components/radar/try-model-cta";
 import { recommendationMessageKey, typeMessageKey } from "@/lib/i18n";
+import type { FrontierModelNote } from "@/lib/radar/frontier-models";
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
@@ -33,11 +34,17 @@ export function EntityView({
   item,
   metrics,
   alternatives,
+  frontierNote,
+  comparisons = [],
+  comparisonSlug = null,
 }: {
   type: RadarType;
   item: RadarCatalogItem;
   metrics: RadarMetric[];
   alternatives: RadarCatalogItem[];
+  frontierNote?: FrontierModelNote | null;
+  comparisons?: RadarCatalogItem[];
+  comparisonSlug?: string | null;
 }) {
   const { t, locale } = useI18n();
   const useCases = (Array.isArray(item.main_use_cases) ? item.main_use_cases : []).flatMap((useCase) =>
@@ -72,6 +79,24 @@ export function EntityView({
       },
     ],
   };
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    headline: item.seo_title ?? item.name,
+    description: item.seo_description ?? summary,
+    inLanguage: locale === "en" ? "en" : "es",
+    url: itemUrl(type, item.slug!, locale),
+    mainEntityOfPage: itemUrl(type, item.slug!, locale),
+    datePublished: item.first_seen ?? item.content_updated_at ?? undefined,
+    dateModified: item.content_updated_at ?? item.first_seen ?? undefined,
+    author: { "@type": "Organization", name: "AI Dev Radar", url: site },
+    publisher: {
+      "@type": "Organization",
+      name: "AI Dev Radar",
+      url: site,
+      logo: { "@type": "ImageObject", url: `${site}/icon.png` },
+    },
+  };
 
   const maxMetric = Math.max(
     ...metrics.map((row) => Number(row.stars ?? row.installs ?? 0)),
@@ -81,12 +106,23 @@ export function EntityView({
   return (
     <article className="mx-auto max-w-6xl px-5 py-10">
       <JsonLd data={jsonLd} />
+      {item.seo_indexable ? <JsonLd data={articleJsonLd} /> : null}
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
         {t(typeMessageKey(type))}
       </p>
       <h1 className="mt-2 text-4xl font-semibold tracking-tight text-zinc-50">{item.name}</h1>
       {item.provider ? (
         <p className="mt-2 text-zinc-400">{t("entity.provider", { name: item.provider })}</p>
+      ) : null}
+      {item.content_updated_at ? (
+        <p className="mt-1 text-xs text-zinc-500">
+          {locale === "en" ? "Last updated" : "Actualizado"}:{" "}
+          <time dateTime={item.content_updated_at}>
+            {new Date(item.content_updated_at).toLocaleDateString(locale === "en" ? "en-GB" : "es-ES", {
+              dateStyle: "long",
+            })}
+          </time>
+        </p>
       ) : null}
       {type === "llm" ? (
         <TryModelCta url={item.url} />
@@ -108,6 +144,7 @@ export function EntityView({
           hype={item.hype_risk}
           radar={item.radar_score}
           priority={item.radar_priority}
+          item={item}
         />
       </div>
 
@@ -192,6 +229,59 @@ export function EntityView({
           </div>
         ) : null}
       </section>
+
+      {frontierNote ? (
+        <section className="mt-10 rounded-3xl border border-signal/20 bg-signal/[0.06] p-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
+            {locale === "en" ? "Our take" : "Nuestra lectura"}
+          </p>
+          <h2 className="mt-2 text-lg font-semibold text-zinc-50">
+            {locale === "en"
+              ? `Why ${item.name.replace(" (batch)", "")} is on the frontier list`
+              : `Por qué ${item.name.replace(" (batch)", "")} está en la lista frontier`}
+          </h2>
+          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">{frontierNote.pitch}</p>
+          <div className="mt-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              {locale === "en" ? "Best for" : "Mejor para"}
+            </p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {frontierNote.bestFor.map((tag) => (
+                <li key={tag} className="rounded-full border border-white/10 px-3 py-1 text-sm text-zinc-200">
+                  {tag}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {comparisons.length ? (
+            <div className="mt-4">
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                {locale === "en" ? "Compare with" : "Compáralo con"}
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {comparisons.map((other) => (
+                  <li key={other.id}>
+                    <LocaleLink
+                      href={itemPath("llm", other.slug!)}
+                      className="inline-block rounded-full border border-signal/30 px-3 py-1 text-sm text-signal hover:bg-signal/10"
+                    >
+                      {other.name.replace(" (batch)", "")}
+                    </LocaleLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {comparisonSlug ? (
+            <LocaleLink
+              href={`/compare/${comparisonSlug}`}
+              className="mt-4 inline-block rounded-full bg-signal px-4 py-2 text-sm font-semibold text-ink hover:bg-signal/90"
+            >
+              {locale === "en" ? "Read the full comparison" : "Leer la comparativa completa"}
+            </LocaleLink>
+          ) : null}
+        </section>
+      ) : null}
 
       {metrics.length ? (
         <section className="mt-10">

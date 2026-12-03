@@ -3,7 +3,7 @@
 import { BrandLogo } from "@/components/radar/brand-logo";
 import { LocaleLink } from "@/components/radar/locale-link";
 import { useI18n } from "@/components/radar/language-provider";
-import { BRAND_DOMAIN, BRAND_EMAIL, BRAND_NAME } from "@/lib/brand";
+import { BRAND_DOMAIN, BRAND_NAME } from "@/lib/brand";
 
 const TODAY = [
   { href: "/radar", key: "nav.radar" },
@@ -11,6 +11,13 @@ const TODAY = [
   { href: "/trending", key: "nav.trending" },
   { href: "/rising", key: "footer.linkRising" },
   { href: "/price-drops", key: "nav.drops" },
+] as const;
+
+const TRUST = [
+  { href: "/about", key: "footer.linkAbout" },
+  { href: "/how-we-test", key: "footer.linkHowWeTest" },
+  { href: "/methodology", key: "footer.linkMethodology" },
+  { href: "/changes", key: "footer.linkChanges" },
 ] as const;
 
 const CATALOG = [
@@ -79,23 +86,16 @@ export function SiteFooter() {
               <BrandLogo className="h-7 md:h-8" />
             </LocaleLink>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">{t("footer.tagline")}</p>
-            <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-signal">
-              {t("footer.colContact")}
-            </p>
-            <p className="mt-3 text-sm text-zinc-400">{t("footer.contact")}</p>
-            <a
-              href={`mailto:${BRAND_EMAIL}`}
-              className="mt-3 inline-flex w-fit items-center gap-2.5 rounded-sm border border-white/10 bg-white/[0.03] px-3 py-2 font-mono text-[13px] text-zinc-200 transition hover:border-signal/45 hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
-            >
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-signal shadow-signal" aria-hidden />
-              {BRAND_EMAIL}
-            </a>
+
           </div>
 
           <div className="lg:col-span-2">
             <FooterColumn title={t("footer.colToday")} links={TODAY} />
           </div>
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
+            <FooterColumn title={t("footer.colTrust")} links={TRUST} />
+          </div>
+          <div className="lg:col-span-2">
             <FooterColumn title={t("footer.colCatalog")} links={CATALOG} />
           </div>
           <div className="lg:col-span-2">

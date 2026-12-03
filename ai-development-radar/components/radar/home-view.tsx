@@ -47,7 +47,16 @@ export function HomeView({ data }: { data: HomeExecutive }) {
       {toolsJsonLd ? <JsonLd data={toolsJsonLd} /> : null}
       <JsonLd data={faqJsonLd(faq)} />
       <HomeContext radarDate={data.radarDate} />
-      <FeaturedVideo item={data.video} />
+      {data.video ? (
+        <FeaturedVideo item={data.video} />
+      ) : (
+        <section className="mt-10 rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-5 py-6">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
+            {t("home.videosKicker")}
+          </p>
+          <p className="mt-2 text-sm text-zinc-500">{t("trust.videoHomeEmpty")}</p>
+        </section>
+      )}
       <HighImpactRow priceDrop={data.priceDrop} editorPick={data.editorPick} breakout={data.breakout} />
       {data.topNews ? <TodaysBigStory story={data.topNews} /> : null}
 

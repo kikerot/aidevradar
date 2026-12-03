@@ -55,19 +55,36 @@ export default async function NewsDetailPage({ params }: Props) {
   const { headline, summary } = newsEditorial(story, locale);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "NewsArticle",
     headline,
-    datePublished: story.publishedAt,
-    inLanguage: locale === "en" ? "en" : "es",
     description: summary,
+    datePublished: story.publishedAt,
+    dateModified: story.publishedAt,
+    inLanguage: locale === "en" ? "en" : "es",
     mainEntityOfPage: canonical,
+    url: canonical,
+    articleSection: locale === "en" ? story.categoryLabelEn : story.categoryLabelEs,
+    image: [`${site}/news/${story.slug}/opengraph-image`],
+    author: {
+      "@type": "Organization",
+      name: "AI Dev Radar",
+      url: `${site}${withLocalePath("/about", locale)}`,
+    },
     publisher: {
       "@type": "Organization",
-      name: "AI Development Radar",
+      name: "AI Dev Radar",
       url: site,
+      logo: { "@type": "ImageObject", url: `${site}/icon.png` },
     },
-    ...(story.primaryUrl
-      ? { citation: story.primaryUrl, sameAs: story.primaryUrl }
+    isBasedOn: story.primaryUrl ?? undefined,
+    ...(story.primarySourceName
+      ? {
+          citation: {
+            "@type": "CreativeWork",
+            name: story.primarySourceName,
+            url: story.primaryUrl ?? undefined,
+          },
+        }
       : {}),
   };
 

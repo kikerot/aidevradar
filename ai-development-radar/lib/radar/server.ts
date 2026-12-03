@@ -11,6 +11,7 @@ export {
   getIndexableSlugs,
   getItemBySlug,
   getItemMetrics,
+  getItemsBySlugs,
   getLatestDaily,
   getNewFromLastSeenBatch,
   getNewTodayCounts,
@@ -45,9 +46,10 @@ export {
 } from "@/lib/radar/tool-queries";
 
 export {
+  getIndexableNewsSitemapRows,
   getNewsBySlug,
   getNewsCategories,
   getNewsListingSections,
-  getIndexableNewsSitemapRows,
+  getRssNews,
   getTopNewsCandidates,
 } from "@/lib/radar/news-queries";

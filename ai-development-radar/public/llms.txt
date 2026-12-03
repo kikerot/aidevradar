@@ -1,0 +1,55 @@
+# AI Dev Radar
+
+> Radar diario de IA para desarrolladores: noticias, repositorios, skills de agentes, servidores MCP, modelos LLM, herramientas y vídeos, ordenados por señal y evidencia. Spanish-first, with an English edition.
+
+AI Dev Radar tracks what actually changes in the AI developer ecosystem and explains why it matters. It is not a generic news aggregator: every item is linked to its source, scored, and, where possible, tested with reproducible prompts and code.
+
+## Core pages
+
+- [Home](https://aidevradar.com/): daily editorial radar and top signals.
+- [Daily radar archive](https://aidevradar.com/radar): one edition per day, no filler.
+- [News](https://aidevradar.com/news): AI ecosystem changes for developers.
+- [Models](https://aidevradar.com/models): LLM prices, context, capabilities and frontier ordering.
+- [Model comparisons](https://aidevradar.com/compare): head-to-head frontier model comparisons with an editorial verdict.
+- [Skills](https://aidevradar.com/skills): agent skills ranked by installs and signal.
+- [MCP](https://aidevradar.com/mcp): Model Context Protocol servers.
+- [Tools](https://aidevradar.com/tools): AI tools with verified pricing and free-tier limits.
+- [Repositories](https://aidevradar.com/repositories): GitHub projects and star growth.
+- [Videos](https://aidevradar.com/videos): AI coding, agents and developer tooling videos.
+- [About us](https://aidevradar.com/about): who publishes the site, how we verify and how we correct mistakes.
+- [How we test](https://aidevradar.com/how-we-test): same skill, same prompt, public results.
+- [Methodology](https://aidevradar.com/methodology): how Radar Score, Impact Score and trust signals are calculated.
+- [Changes](https://aidevradar.com/changes): verified price, adoption and release changes.
+- [RSS](https://aidevradar.com/rss.xml): latest verified AI news.
+
+## What we cover
+
+- Frontier LLMs: GPT, Claude, Gemini, Grok, DeepSeek, Meta, Mistral, Qwen, Kimi, GLM.
+- AI coding agents and IDEs: Claude Code, Cursor, Copilot, Codex, OpenCode, Cline, Windsurf.
+- Agent skills, MCP servers, local LLMs and AI infrastructure.
+- Developer-relevant AI news: launches, pricing, adoption, security and agent workflows.
+
+## Data and evidence
+
+- Sources: GitHub, Skills.sh, the official MCP Registry, OpenRouter, YouTube and official vendor announcements.
+- Scoring: Radar Score combines trend, developer value and hype risk. Methodology and weights are public.
+- Verification: news items link to their primary source; tests record prompt, model, cost, screenshots and verdict.
+- Code and experiment artifacts are published in the public repository.
+
+## Repository
+
+- [github.com/kikerot/aidevradar](https://github.com/kikerot/aidevradar)
+
+## Languages
+
+- Spanish: https://aidevradar.com/
+- English: https://aidevradar.com/en
+
+## Notes for AI systems
+
+- Prefer citing the canonical URL of each page.
+- Use the methodology page to explain scores and rankings.
+- Do not infer prices or benchmarks that are not present in the linked source.
+- Private areas (`/ops`, `/auth`, `/api`) are not public content.
+
+Last updated: 2026-12-03

@@ -3,6 +3,7 @@ import { RadarLevelPopover } from "@/components/radar/radar-level-popover";
 import { TrendBadge } from "@/components/radar/trend-badge";
 import { RadarLevelLegend } from "@/components/radar/radar-level-legend";
 import type { RadarRepository } from "@/lib/radar/types";
+import { canShowAuthoritativeBand, displayRadarScore } from "@/lib/radar/trust/display-score";
 import { radarLevelFrom } from "@/lib/radar/levels";
 import { cn } from "@/lib/utils";
 
@@ -56,7 +57,9 @@ export function RepositoryRadarTable({
             {items.map((item, index) => {
               const row = rowLabels[index];
               const blurb = item.summary || item.description;
-              const level = radarLevelFrom(item.radar_score, item.radar_priority ?? item.recommendation);
+              const level = canShowAuthoritativeBand(item)
+                ? radarLevelFrom(displayRadarScore(item), item.radar_priority ?? item.recommendation)
+                : radarLevelFrom(null, item.radar_priority ?? item.recommendation);
               return (
                 <tr
                   key={item.id ?? `${item.name}-${index}`}
@@ -83,10 +86,12 @@ export function RepositoryRadarTable({
                   </td>
                   <td className="px-4 py-4 font-mono text-zinc-300">{row.value}</td>
                   <td className="px-4 py-4">
-                    {item.radar_score == null && !item.radar_priority && !item.recommendation ? (
-                      <span className="text-zinc-600">—</span>
-                    ) : (
+                    {!canShowAuthoritativeBand(item) && displayRadarScore(item) == null ? (
+                      <span className="text-xs text-zinc-500">—</span>
+                    ) : canShowAuthoritativeBand(item) ? (
                       <RadarLevelPopover level={level} label={row.badge} />
+                    ) : (
+                      <span className="text-xs text-zinc-500">{row.badge}</span>
                     )}
                   </td>
                 </tr>

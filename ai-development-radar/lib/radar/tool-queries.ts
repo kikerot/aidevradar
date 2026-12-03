@@ -11,6 +11,7 @@ import type {
   ToolSnapshotRow,
   ToolSourceRow,
 } from "@/lib/radar/types";
+import { filterFeaturedTools } from "@/lib/radar/trust/publication-gate";
 import {
   DIRECTORY_PAGE_SIZE,
   ilikePattern,
@@ -313,6 +314,7 @@ export const getFeaturedToolSignals = cache(async (): Promise<RadarCatalogItem[]
           i.pricing_source_url
         from public.radar_catalog as c
         join public.radar_items as i on i.id = c.id
+        left join public.tool_verification as tv on tv.tool_id = c.id
         where c.type = 'tool'
           and c.publish_status = 'published'
           and c.slug is not null
@@ -335,16 +337,23 @@ export const getFeaturedToolSignals = cache(async (): Promise<RadarCatalogItem[]
             )
           )
         order by
+          case tv.verification_status
+            when 'VERIFIED' then 0
+            when 'RECENTLY_VERIFIED' then 1
+            when 'STALE' then 2
+            else 3
+          end,
           case
             when c.radar_priority in ('breakout', 'must_try') or coalesce(i.is_breakout, false) then 0
             else 1
           end,
           i.last_changed_at desc nulls last,
           c.radar_score desc nulls last
-        limit 5
+        limit 12
       `;
       const featured = rows as unknown as RadarCatalogItem[];
-      if (featured.length) return featured;
+      const eligible = filterFeaturedTools(featured);
+      if (eligible.length) return eligible.slice(0, 5);
       const fallback = await sql`
         select
           c.*,
@@ -355,13 +364,23 @@ export const getFeaturedToolSignals = cache(async (): Promise<RadarCatalogItem[]
           i.pricing_source_url
         from public.radar_catalog as c
         join public.radar_items as i on i.id = c.id
+        left join public.tool_verification as tv on tv.tool_id = c.id
         where c.type = 'tool'
           and c.publish_status = 'published'
           and c.slug is not null
-        order by c.radar_score desc nulls last, c.name
-        limit 5
+          and c.score_readiness <> 'unavailable'
+        order by
+          case tv.verification_status
+            when 'VERIFIED' then 0
+            when 'RECENTLY_VERIFIED' then 1
+            when 'STALE' then 2
+            else 3
+          end,
+          c.radar_score desc nulls last,
+          c.name
+        limit 12
       `;
-      return fallback as unknown as RadarCatalogItem[];
+      return filterFeaturedTools(fallback as unknown as RadarCatalogItem[]).slice(0, 5);
     } catch {
       return [];
     }

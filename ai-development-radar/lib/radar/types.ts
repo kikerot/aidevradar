@@ -17,6 +17,10 @@ export type TrendStatus = "exploding" | "trending" | "rising" | "stable";
 
 export type InstallDifficulty = "easy" | "medium" | "advanced";
 
+export type ScoreReadiness = "ready" | "preliminary" | "unavailable";
+export type DataConfidence = "high" | "medium" | "low" | "incomplete";
+export type AnalysisStatus = "complete" | "pending" | "failed";
+
 export type RadarCatalogItem = {
   id: string;
   name: string;
@@ -115,6 +119,16 @@ export type RadarCatalogItem = {
   publish_status?: "candidate" | "published" | "rejected" | string | null;
   needs_review?: boolean | null;
   verification_status?: string | null;
+  adoption_score?: number | null;
+  updates_score?: number | null;
+  price_value_score?: number | null;
+  maturity_score?: number | null;
+  community_score?: number | null;
+  documentation_score?: number | null;
+  analysis_status?: AnalysisStatus | string | null;
+  score_readiness?: ScoreReadiness | string | null;
+  data_confidence?: DataConfidence | string | null;
+  authoritative_radar_score?: number | null;
 };
 
 export type ToolCategoryRow = {
@@ -359,6 +373,9 @@ export type RadarRecommendation = {
   best_explanation?: boolean;
   duration_seconds?: number | null;
   breakout?: boolean;
+  why_picked?: string | null;
+  audience?: string | null;
+  recommended_action?: string | null;
 };
 
 export type RadarNeighbor = {
@@ -392,6 +409,86 @@ export type DailyRadarEdition = {
 
 export type EditorPick = RadarRecommendation & {
   href: string | null;
+  why_picked?: string | null;
+  audience?: string | null;
+  recommended_action?: string | null;
+};
+
+export type HomeSignalType =
+  | "adoption_spike"
+  | "price_drop"
+  | "new_release"
+  | "accelerating"
+  | "breakout";
+
+export type HomeChangeKind = "price_drop" | "growth_spike" | "breakout" | "product_release";
+
+export type SignalCard = {
+  id: string;
+  entityType: string;
+  name: string;
+  href: string | null;
+  signalType: HomeSignalType;
+  takeaway: string | null;
+  metric: string | null;
+  dataConfidence: DataConfidence;
+  scoreReadiness: ScoreReadiness;
+  trustLine: string | null;
+};
+
+export type ChangeSpotlight = {
+  id: string;
+  entityType: string;
+  name: string;
+  href: string | null;
+  changeKind: HomeChangeKind;
+  headline: string;
+  takeaway: string;
+  metric: string | null;
+  dataConfidence: DataConfidence;
+  scoreReadiness: ScoreReadiness;
+  trustLine: string | null;
+};
+
+export type CostOpportunity = {
+  kind: "model" | "tool";
+  id: string;
+  name: string;
+  href: string | null;
+  previous: number;
+  current: number;
+  percentage: number;
+  dimension: string;
+  verifiedAt: string | null;
+  dataConfidence: DataConfidence;
+  scoreReadiness: ScoreReadiness;
+};
+
+export type EditorPickCard = EditorPick & {
+  whyPicked: string | null;
+  audience: string | null;
+  recommendedAction: string | null;
+  keyMetric: string | null;
+  dataConfidence: DataConfidence;
+  scoreReadiness: ScoreReadiness;
+  trustLine: string | null;
+};
+
+export type CompactRow = {
+  id: string;
+  entityType: string;
+  name: string;
+  href: string | null;
+  metric: string;
+  radarScore: number | null;
+  dataConfidence: DataConfidence;
+  scoreReadiness: ScoreReadiness;
+};
+
+export type HomePositioning = {
+  kicker: string;
+  h1: string;
+  lead: string;
 };
 
 export type BiggestPriceDrop = {
@@ -410,8 +507,16 @@ export type BiggestPriceDrop = {
 export type HomeExecutive = {
   radarDate: string | null;
   dailyHref: string;
+  intelligenceDay: string;
+  positioning: HomePositioning;
   editorPick: EditorPick | null;
+  editorPickCard: EditorPickCard | null;
+  biggestChange: ChangeSpotlight | null;
+  bigStory: NewsStoryCard | null;
   video: RadarVideo | null;
+  videoOfDay: RadarVideo | null;
+  topSignals: SignalCard[];
+  costOpportunity: CostOpportunity | null;
   priceDrop: BiggestPriceDrop | null;
   breakout: RadarCatalogItem | null;
   topNews: NewsStoryCard | null;
@@ -420,6 +525,13 @@ export type HomeExecutive = {
   topRepos: RadarCatalogItem[];
   topSkills: RadarCatalogItem[];
   topModels: RadarCatalogItem[];
+  compact: {
+    tools: CompactRow[];
+    repos: CompactRow[];
+    skills: CompactRow[];
+    models: CompactRow[];
+  };
+  dailyRadarCta: { date: string; href: string };
 };
 
 export type NewsCategoryRow = {

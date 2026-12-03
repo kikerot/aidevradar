@@ -4,14 +4,7 @@ import { useEffect } from "react";
 import Script from "next/script";
 import { useConsent } from "@/components/radar/consent/consent-context";
 import { getPlausibleDomain } from "@/lib/consent";
-
-declare global {
-  interface Window {
-    plausible?: ((event: string, options?: { callback?: () => void }) => void) & {
-      q?: unknown[];
-    };
-  }
-}
+import "@/lib/analytics/plausible-events";
 
 export function PlausibleBeacon() {
   const { preferences } = useConsent();
