@@ -18,7 +18,7 @@ AI Dev Radar tracks what actually changes in the AI developer ecosystem and expl
 - [Videos](https://aidevradar.com/videos): AI coding, agents and developer tooling videos.
 - [About us](https://aidevradar.com/about): who publishes the site, how we verify and how we correct mistakes.
 - [How we test](https://aidevradar.com/how-we-test): same skill, same prompt, public results.
-- [Methodology](https://aidevradar.com/methodology): how Radar Score, Impact Score and trust signals are calculated.
+- [Methodology](https://aidevradar.com/methodology): how Radar Score and trust signals are calculated.
 - [Changes](https://aidevradar.com/changes): verified price, adoption and release changes.
 - [RSS](https://aidevradar.com/rss.xml): latest verified AI news.
 
