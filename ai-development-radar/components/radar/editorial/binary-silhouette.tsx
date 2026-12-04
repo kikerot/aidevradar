@@ -251,6 +251,7 @@ export function BinarySilhouette() {
             if (ms < 1500) lit = group <= (ms / 1500) * 6;
             else if (ms < 6500) lit = true;
             else if (ms < 7500) lit = mask.dist[r][c] > ((ms - 6500) / 1000) * 4.5;
+            else lit = true;
           }
           ctx.fillStyle = lit ? litColor : dimColor;
           ctx.fillText(digit, c * cw + cw / 2, r * ch + ch / 2);
