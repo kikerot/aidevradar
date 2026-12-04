@@ -1,32 +1,25 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import "server-only";
 import { getSql, withDbTimeout } from "@/lib/db";
 import {
-  capHomeList,
   HOME_CAPS,
   intelligenceDay,
   madridDateKey,
   pickBreakout,
   pickEditorPick,
   pickModelDropDimension,
-  pickTopSignals,
-  pickBiggestChange,
-  pickCostOpportunity,
   buildEditorPickCard,
-  buildCompactRows,
   selectBiggestPriceDrop,
   type PriceDropCandidateInput,
 } from "@/lib/radar/home-map";
-import { getBiggestSignalEvent } from "@/lib/radar/signals/queries";
 import { getCatalog, getLatestDaily } from "@/lib/radar/queries";
-import { getHomeTools } from "@/lib/radar/tool-queries";
 import { getTopNewsCandidates } from "@/lib/radar/news-queries";
 import { pickTopNews } from "@/lib/radar/news-map";
 import type { BiggestPriceDrop, HomeExecutive, RadarCatalogItem } from "@/lib/radar/types";
 import { parseRecommendations } from "@/lib/radar/utils";
 import { getHomeVideos, parseDailyRadarVideos } from "@/lib/radar/video-queries";
 import {
-  filterFeaturedTools,
   isEditorialEligiblePick,
   isHomepageEligibleVideo,
 } from "@/lib/radar/trust/publication-gate";
@@ -223,47 +216,34 @@ function enrichEditorPick(
   };
 }
 
-export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
+const loadHomeExecutive = cache(async (): Promise<HomeExecutive> => {
   try {
-    const dailyPromise = getLatestDaily();
-    const listsPromise = Promise.all([
-      getCatalog({ indexable: true, limit: HOME_CAPS.topRadar }),
-      getCatalog({ type: "repo", limit: HOME_CAPS.topRepos }),
-      getCatalog({ type: "skill", limit: HOME_CAPS.topSkills }),
-      getCatalog({ type: "llm", indexable: true, limit: HOME_CAPS.topModels }),
-      getHomeVideos(HOME_CAPS.video),
-      getHomeTools(),
-      getCatalog({ indexable: true, limit: 100 }),
-      getCatalog({ limit: HOME_CAPS.topRadar }),
-      getCatalog({ type: "llm", limit: HOME_CAPS.topModels }),
-      getCatalog({ limit: 100 }),
-      getTopNewsCandidates(),
-    ]);
-
-    const daily = await dailyPromise;
+    const daily = await getLatestDaily();
     const radarDate = daily?.radar_date ? asDateKey(daily.radar_date) : intelligenceDay();
     const dailyHref = daily?.radar_date ? `/radar/${asDateKey(daily.radar_date)}` : "/radar";
 
-    const [
-      [
-        topRadarIndexed,
-        topRepos,
-        topSkills,
-        topModelsIndexed,
-        videos,
-        tools,
-        lookupIndexed,
-        topRadarFallback,
-        topModelsFallback,
-        lookupFallback,
-        newsCandidates,
-      ],
-      priceDrop,
-    ] = await Promise.all([listsPromise, getBiggestPriceDrop(radarDate)]);
+    const [broadCatalog, topRepos, topSkills, topModelsFallback, videos, newsCandidates, priceDrop] =
+      await Promise.all([
+        getCatalog({ limit: 300 }),
+        getCatalog({ type: "repo", limit: HOME_CAPS.topRepos }),
+        getCatalog({ type: "skill", limit: HOME_CAPS.topSkills }),
+        getCatalog({ type: "llm", limit: HOME_CAPS.topModels }),
+        getHomeVideos(HOME_CAPS.video),
+        getTopNewsCandidates(),
+        getBiggestPriceDrop(radarDate),
+      ]);
 
-    const topRadar = topRadarIndexed.length ? topRadarIndexed : topRadarFallback;
-    const topModels = topModelsIndexed.length ? topModelsIndexed : topModelsFallback;
-    const lookup = lookupIndexed.length ? lookupIndexed : lookupFallback;
+    const topRadarIndexed = broadCatalog.filter((item) => item.seo_indexable);
+    const topRadar = (topRadarIndexed.length ? topRadarIndexed : broadCatalog).slice(0, HOME_CAPS.topRadar);
+    const topModelsIndexed = broadCatalog.filter(
+      (item) => item.type === "llm" && item.seo_indexable,
+    );
+    const topModels = (topModelsIndexed.length ? topModelsIndexed : topModelsFallback).slice(
+      0,
+      HOME_CAPS.topModels,
+    );
+    const lookupIndexed = broadCatalog.filter((item) => item.seo_indexable);
+    const lookup = lookupIndexed.length ? lookupIndexed.slice(0, 100) : broadCatalog.slice(0, 100);
 
     const recommendations = parseRecommendations(daily?.try_this_week, lookup);
     const rawPick = pickEditorPick(recommendations);
@@ -277,25 +257,7 @@ export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
         ? enrichEditorPick(rawPick, lookup)
         : null;
     const editorPickCard = editorPick ? buildEditorPickCard(editorPick, catalogMatch) : null;
-
-    const featuredTools = capHomeList(filterFeaturedTools(tools), HOME_CAPS.topTools);
     const breakout = pickBreakout(lookup);
-    const signalSince = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
-    const signalEvent = await getBiggestSignalEvent(signalSince);
-    const biggestChange = pickBiggestChange({ priceDrop, catalog: lookup, signalEvent });
-    const excludeIds = new Set<string>();
-    if (editorPick?.id) excludeIds.add(editorPick.id);
-    if (biggestChange?.id) excludeIds.add(biggestChange.id);
-    if (breakout?.id) excludeIds.add(breakout.id);
-    const topSignals = pickTopSignals(lookup, excludeIds, HOME_CAPS.topRadar);
-
-    const priceDropCatalog =
-      priceDrop?.kind === "tool"
-        ? lookup.find((item) => item.id === priceDrop.id)
-        : priceDrop?.kind === "model"
-          ? lookup.find((item) => item.id === priceDrop.id)
-          : undefined;
-    const costOpportunity = pickCostOpportunity(priceDrop, priceDropCatalog ?? null);
 
     const dailyVideos = parseDailyRadarVideos(daily?.videos);
     const eligibleVideo =
@@ -318,26 +280,21 @@ export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
       positioning: { kicker: "", h1: "", lead: "" },
       editorPick,
       editorPickCard,
-      biggestChange,
+      biggestChange: null,
       bigStory: topNews,
       video: eligibleVideo,
       videoOfDay: eligibleVideo,
-      topSignals,
-      costOpportunity,
+      topSignals: [],
+      costOpportunity: null,
       priceDrop,
       breakout,
       topNews,
-      topRadar: capHomeList(topRadar, HOME_CAPS.topRadar),
-      topTools: featuredTools,
-      topRepos: capHomeList(topRepos, HOME_CAPS.topRepos),
-      topSkills: capHomeList(topSkills, HOME_CAPS.topSkills),
-      topModels: capHomeList(topModels, HOME_CAPS.topModels),
-      compact: buildCompactRows({
-        tools: featuredTools,
-        repos: capHomeList(topRepos, HOME_CAPS.topRepos),
-        skills: capHomeList(topSkills, HOME_CAPS.topSkills),
-        models: capHomeList(topModels, HOME_CAPS.topModels),
-      }),
+      topRadar,
+      topTools: [],
+      topRepos,
+      topSkills,
+      topModels,
+      compact: { tools: [], repos: [], skills: [], models: [] },
       dailyRadarCta: { date: daily ? radarDate : "", href: dailyHref },
     };
   } catch (error) {
@@ -345,3 +302,4 @@ export const getHomeExecutive = cache(async (): Promise<HomeExecutive> => {
     return emptyHomeExecutive();
   }
 });
+export const getHomeExecutive = unstable_cache(loadHomeExecutive, ["home-executive-v2"], { revalidate: 30 });

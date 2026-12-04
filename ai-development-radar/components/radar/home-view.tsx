@@ -35,8 +35,8 @@ export function HomeView({ data }: { data: HomeExecutive }) {
   const site = getSiteUrl();
   const story = data.topNews ?? data.bigStory;
   const editorial = story ? newsEditorial(story, locale) : null;
-  const headline = editorial?.headline ?? data.positioning.h1;
-  const summary = editorial?.whyItMatters || editorial?.summary || data.positioning.lead;
+  const headline = editorial?.headline || t("home.h1");
+  const summary = editorial?.whyItMatters || editorial?.summary || t("home.lead");
   const heroHref = story ? `/news/${story.slug}` : data.dailyHref;
   const edition = editionLabel(data.radarDate, locale);
   const video = data.video ?? data.videoOfDay;
