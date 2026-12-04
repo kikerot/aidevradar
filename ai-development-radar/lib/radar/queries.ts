@@ -198,6 +198,29 @@ export async function getItemMetrics(itemId: string, limit = 14) {
   }, [] as RadarMetric[]);
 }
 
+export type SkillProfile = {
+  skill_topic: string | null;
+  skill_systems: string[];
+};
+
+export async function getSkillProfile(itemId: string) {
+  return withDbTimeout(async () => {
+    const sql = getSql();
+    const rows = await sql`
+      select skill_topic, skill_systems
+      from public.radar_items
+      where id = ${itemId} and type = 'skill'
+      limit 1
+    `;
+    const row = rows[0] as { skill_topic?: string | null; skill_systems?: string[] | null } | undefined;
+    if (!row) return null;
+    return {
+      skill_topic: row.skill_topic ?? null,
+      skill_systems: Array.isArray(row.skill_systems) ? row.skill_systems : [],
+    } satisfies SkillProfile;
+  }, null as SkillProfile | null);
+}
+
 export async function getAlternatives(item: RadarCatalogItem, limit = 3) {
   return withDbTimeout(async () => {
     const sql = getSql();

@@ -36,6 +36,9 @@ export type RadarCatalogItem = {
   ai_summary: string | null;
   why_it_matters: string | null;
   main_use_cases: string[] | null;
+  category: string | null;
+  skill_topic?: string | null;
+  skill_systems?: string[] | null;
   stars: number | null;
   forks: number | null;
   installs: number | null;
@@ -49,7 +52,6 @@ export type RadarCatalogItem = {
   supports_reasoning: boolean | null;
   supports_structured_outputs: boolean | null;
   recommendation: string | null;
-  category: string | null;
   first_seen: string | null;
   external_id: string | null;
   canonical_slug: string | null;

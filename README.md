@@ -223,7 +223,26 @@ Puntos importantes del esquema:
 - `tool_*` cubre herramientas, precios, planes y eventos.
 - RLS activo en tablas públicas y vistas con `security_invoker=true`.
 
-### 5. Tests
+### 5. Revisión de skills
+
+El colector diario de n8n (`ai-radar-skills-collector`, 07:05 Europe/Madrid) trae los skills en tendencia desde skills.sh, elimina duplicados, actualiza `radar_items` y guarda las instalaciones del día en `radar_metrics`.
+
+El contenido editorial se completa con:
+
+```powershell
+cd ai-development-radar
+npm run skills:refresh
+```
+
+`skills:refresh` ejecuta tres pasos idempotentes:
+
+1. `skills:enrich:missing`: lee la página pública de cada skill, extrae el `SKILL.md` y pide a Groq (`openai/gpt-oss-120b`) un resumen, un "por qué importa" y tres casos de uso.
+2. `skills:clean`: normaliza el texto y convierte `main_use_cases` en un array JSON.
+3. `skills:classify`: asigna una categoría estable (Diseño y UI, Testing, Cloud, Vídeo, Anti-slop, etc.).
+
+La clasificación también detecta los agentes compatibles documentados (`claude`, `gemini`, `grok`, `opencode`, `codex`, `cursor`) y los guarda en `radar_items.skill_systems`.
+
+### 6. Tests
 
 ```powershell
 cd ai-development-radar

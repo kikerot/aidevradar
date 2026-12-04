@@ -9,6 +9,11 @@
     "lint": "eslint .",
     "test": "tsx --test lib/consent.test.ts lib/auth/*.test.ts lib/ops/*.test.ts lib/tools/*.test.ts lib/news/*.test.ts lib/radar/*.test.ts lib/radar/trust/*.test.ts lib/radar/signals/*.test.ts lib/methodology/*.test.ts lib/youtube/*.test.ts",
     "audit:methodology": "tsx scripts/audit-methodology-weights.ts",
+    "skills:enrich": "node --env-file=.env.local scripts/enrich-skills.mjs",
+    "skills:enrich:missing": "node --env-file=.env.local scripts/enrich-skills.mjs --missing",
+    "skills:clean": "node --env-file=.env.local scripts/clean-skill-content.mjs",
+    "skills:classify": "node --env-file=.env.local scripts/classify-skills.mjs",
+    "skills:refresh": "npm run skills:enrich:missing && npm run skills:clean && npm run skills:classify",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

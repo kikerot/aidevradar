@@ -19,6 +19,7 @@ export {
   getPreviousRadar,
   getPriceDrops,
   getRadarHistory,
+  getSkillProfile,
 } from "@/lib/radar/queries";
 
 export {

@@ -77,8 +77,8 @@ export function CatalogView({
     const term = query.trim().toLowerCase();
     if (!term) return items;
     return items.filter((item) => {
-      const signal = item.why_it_matters || item.ai_summary || item.description || "";
-      return `${item.name} ${signal}`.toLowerCase().includes(term);
+      const signal = item.ai_summary || item.why_it_matters || item.description || "";
+      return `${item.name} ${item.category ?? ""} ${signal}`.toLowerCase().includes(term);
     });
   }, [items, query]);
 
@@ -98,6 +98,14 @@ export function CatalogView({
             {locale === "en" ? `${filtered.length} results` : `${filtered.length} resultados`}
           </span>
         </div>
+
+        {columns === "skills" ? (
+          <p className="max-w-3xl font-sans text-body-md text-on-surface-variant">
+            {locale === "en"
+              ? "Daily review: we track installs, read each SKILL.md and summarize what it does, what it is for, and which agents it supports."
+              : "Revisión diaria: seguimos las instalaciones, leemos el SKILL.md y resumimos qué hace, para qué sirve y con qué agentes es compatible."}
+          </p>
+        ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="relative w-full md:w-80">
@@ -149,7 +157,7 @@ export function CatalogView({
             </thead>
             <tbody className="divide-y divide-outline-variant">
               {filtered.map((item) => {
-                const signal = item.why_it_matters || item.ai_summary || item.description || "—";
+                const signal = item.ai_summary || item.why_it_matters || item.description || "—";
                 const value = scoreFor(item);
                 return (
                   <tr key={item.id} className="transition-colors duration-state-change hover:bg-surface-container-low">
@@ -161,6 +169,11 @@ export function CatalogView({
                       ) : (
                         item.name
                       )}
+                      {item.type === "skill" && item.category ? (
+                        <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-primary">
+                          {item.category}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 font-mono text-mono-sm text-on-surface-variant">
                       {t(typeMessageKey(item.type))}
