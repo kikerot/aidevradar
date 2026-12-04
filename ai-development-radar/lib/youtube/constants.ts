@@ -18,6 +18,9 @@ export const YOUTUBE_SEED_CHANNELS = [
   { id: "UCl5-lvQyfILb-l2abPk4Ntg", handle: "la_inteligencia_artificial", name: "Inteligencia Artificial" },
   { id: "UCOTko-zmnQTcOxSRdg5_uOQ", handle: "dotCSVlab", name: "Dot CSV Lab" },
   { id: "UCy5znSnfMsDwaLlROnZ7Qbg", handle: "DotCSV", name: "Dot CSV" },
+  { id: "UCeHLJ4KCTC9GT5afsl9DY7A", handle: "Jorge_Marfil", name: "Jorge Marfil" },
+  { id: "UCCJlFHWLtyoILfWLjtlyc7Q", handle: "jorgemarfil_ia", name: "Marfil Lab" },
+  { id: "UCwYlw2jpIeEC7l9bH9BQMZQ", handle: "EugeOller", name: "Euge Oller" },
 ] as const;
 
 /** Idiomas de contenido admitidos en revisión / listados públicos. */
