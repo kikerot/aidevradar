@@ -81,7 +81,7 @@ function SearchField({
         id={id}
         name="q"
         placeholder={placeholder}
-        className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-8 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none md:w-60"
+        className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-8 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none xl:w-52"
       />
     </form>
   );
@@ -133,6 +133,7 @@ export function SiteHeader() {
   const drawerId = useId();
 
   const radarActive = isExactHome(path);
+  const newsActive = isPrefixActive(path, "/news");
   const trendingActive = isGroupActive(path, TRENDING.map((item) => item.href));
   const ecosystemActive = isGroupActive(path, ECOSYSTEM.map((item) => item.href));
   const toolsActive = isPrefixActive(path, "/tools");
@@ -157,9 +158,12 @@ export function SiteHeader() {
           <LocaleLink href="/" className="shrink-0">
             <BrandLogo priority />
           </LocaleLink>
-          <nav className="hidden items-center gap-gutter-lg lg:flex" aria-label={t("home.kicker")}>
+          <nav className="hidden items-center gap-5 xl:flex" aria-label={t("home.kicker")}>
             <LocaleLink href="/" className={navLinkClass(radarActive)} aria-current={radarActive ? "page" : undefined}>
               {t("nav.radar")}
+            </LocaleLink>
+            <LocaleLink href="/news" className={navLinkClass(newsActive)} aria-current={newsActive ? "page" : undefined}>
+              {t("nav.news")}
             </LocaleLink>
             <LocaleLink href="/trending" className={navLinkClass(trendingActive)}>
               {t("nav.trending")}
@@ -177,7 +181,7 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-gutter-md lg:flex">
+        <div className="hidden items-center gap-gutter-md xl:flex">
           <SearchField
             id={searchId}
             locale={locale}
@@ -188,7 +192,7 @@ export function SiteHeader() {
           <LanguageSwitcher />
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2 xl:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -224,6 +228,9 @@ export function SiteHeader() {
           <nav className="mt-6 space-y-5 text-base" aria-label={t("home.kicker")}>
             <LocaleLink href="/" className={cn("block", navLinkClass(radarActive))} onClick={() => setOpen(false)}>
               {t("nav.radar")}
+            </LocaleLink>
+            <LocaleLink href="/news" className={cn("block", navLinkClass(newsActive))} onClick={() => setOpen(false)}>
+              {t("nav.news")}
             </LocaleLink>
             <div>
               <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.trendingGroup")}</p>
