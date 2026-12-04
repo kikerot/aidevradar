@@ -520,6 +520,7 @@ export type HomeExecutive = {
   priceDrop: BiggestPriceDrop | null;
   breakout: RadarCatalogItem | null;
   topNews: NewsStoryCard | null;
+  news: NewsStoryCard[];
   topRadar: RadarCatalogItem[];
   topTools: RadarCatalogItem[];
   topRepos: RadarCatalogItem[];

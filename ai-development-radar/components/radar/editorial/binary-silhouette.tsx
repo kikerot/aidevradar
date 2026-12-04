@@ -5,12 +5,8 @@ import { useTheme } from "next-themes";
 import { Pause, Play } from "lucide-react";
 import { useI18n } from "@/components/radar/language-provider";
 
-const COLS = 34;
-const ROWS = 14;
-
-const FALLBACK = Array.from({ length: ROWS }, (_, r) =>
-  Array.from({ length: COLS }, (_, c) => ((r * 7 + c * 13) % 2 === 0 ? "1" : "0")).join(""),
-).join("\n");
+const COLS = 52;
+const ROWS = 22;
 
 type Mask = { name: string; grid: boolean[][]; dist: number[][] };
 
@@ -21,7 +17,7 @@ function buildMasks(): Mask[] {
       draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => {
         ctx.translate(w / 2, h / 2);
         ctx.strokeStyle = "#fff";
-        ctx.lineWidth = 2.1;
+        ctx.lineWidth = 1.5;
         const r = Math.min(w, h) * 0.27;
         for (let i = 0; i < 6; i++) {
           const a = (i * Math.PI) / 3;
@@ -73,7 +69,7 @@ function buildMasks(): Mask[] {
         const cx = w / 2;
         const cy = h / 2;
         const r = Math.min(w, h) * 0.34;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.arc(cx, cy, r, -0.45, Math.PI * 1.78, true);
         ctx.stroke();
@@ -141,7 +137,12 @@ function buildMasks(): Mask[] {
     c.height = ROWS;
     const ctx = c.getContext("2d");
     if (!ctx) return { name: brand.name, grid: [], dist: [] };
+    ctx.save();
+    ctx.translate(COLS / 2, ROWS / 2);
+    ctx.scale(1.12, 1.12);
+    ctx.translate(-COLS / 2, -ROWS / 2);
     brand.draw(ctx, COLS, ROWS);
+    ctx.restore();
     const data = ctx.getImageData(0, 0, COLS, ROWS).data;
     const grid = Array.from({ length: ROWS }, (_, r) =>
       Array.from({ length: COLS }, (_, col) => data[(r * COLS + col) * 4 + 3] > 90),
@@ -202,8 +203,8 @@ export function BinarySilhouette() {
     const masks = buildMasks();
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     const dark = resolvedTheme !== "light";
-    const litColor = dark ? "rgba(241, 238, 230, 0.72)" : "rgba(28, 27, 25, 0.78)";
-    const dimColor = dark ? "rgba(172, 171, 169, 0.07)" : "rgba(28, 27, 25, 0.10)";
+    const litColor = dark ? "rgba(241, 238, 230, 0.95)" : "rgba(28, 27, 25, 0.92)";
+    const dimColor = dark ? "rgba(172, 171, 169, 0.04)" : "rgba(28, 27, 25, 0.06)";
     if (reduced) {
       pausedRef.current = true;
       setPaused(true);
@@ -216,9 +217,9 @@ export function BinarySilhouette() {
     let lastBrand = "";
 
     const phaseLabel = (ms: number) => {
-      if (ms < 2000) return locale === "en" ? "Formation" : "Formación";
-      if (ms < 5000) return locale === "en" ? "Recognizable" : "Marca reconocible";
-      if (ms < 7000) return locale === "en" ? "Dissolution" : "Disolución";
+      if (ms < 1500) return locale === "en" ? "Formation" : "Formación";
+      if (ms < 6500) return locale === "en" ? "Recognizable" : "Marca reconocible";
+      if (ms < 7500) return locale === "en" ? "Dissolution" : "Disolución";
       return locale === "en" ? "Rest" : "Reposo";
     };
 
@@ -235,7 +236,7 @@ export function BinarySilhouette() {
         setPhase(p);
       }
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.font = "500 11px 'Geist Mono', monospace";
+      ctx.font = "500 8px 'Geist Mono', monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       const cw = canvas.width / COLS;
@@ -247,9 +248,9 @@ export function BinarySilhouette() {
           let lit = false;
           if (active) {
             const group = (r * 3 + c * 5) % 6;
-            if (ms < 2000) lit = group <= (ms / 2000) * 6;
-            else if (ms < 5000) lit = true;
-            else if (ms < 7000) lit = mask.dist[r][c] > ((ms - 5000) / 2000) * 4.5;
+            if (ms < 1500) lit = group <= (ms / 1500) * 6;
+            else if (ms < 6500) lit = true;
+            else if (ms < 7500) lit = mask.dist[r][c] > ((ms - 6500) / 1000) * 4.5;
           }
           ctx.fillStyle = lit ? litColor : dimColor;
           ctx.fillText(digit, c * cw + cw / 2, r * ch + ch / 2);
@@ -279,12 +280,6 @@ export function BinarySilhouette() {
 
   return (
     <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded border border-outline-variant bg-surface-container-low p-gutter-md">
-      <pre
-        className="pointer-events-none absolute inset-0 overflow-hidden p-2 font-mono text-[9px] leading-[12px] text-on-surface-variant/[0.06]"
-        aria-hidden
-      >
-        {FALLBACK}
-      </pre>
       <div className="z-10 flex items-center justify-between gap-2">
         <span className="font-mono text-mono-sm text-on-surface-variant">
           {locale === "en" ? "Binary silhouette" : "Silueta binaria"} · {brand}

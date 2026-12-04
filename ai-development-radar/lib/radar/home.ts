@@ -48,6 +48,7 @@ export function emptyHomeExecutive(): HomeExecutive {
     priceDrop: null,
     breakout: null,
     topNews: null,
+    news: [],
     topRadar: [],
     topTools: [],
     topRepos: [],
@@ -272,6 +273,9 @@ const loadHomeExecutive = cache(async (): Promise<HomeExecutive> => {
     } catch {
       topNews = null;
     }
+    const homeNews = newsCandidates
+      .filter((story) => story.id !== topNews?.id)
+      .slice(0, 5);
 
     return {
       radarDate: daily?.radar_date ? asDateKey(daily.radar_date) : null,
@@ -289,6 +293,7 @@ const loadHomeExecutive = cache(async (): Promise<HomeExecutive> => {
       priceDrop,
       breakout,
       topNews,
+      news: homeNews,
       topRadar,
       topTools: [],
       topRepos,
@@ -302,4 +307,4 @@ const loadHomeExecutive = cache(async (): Promise<HomeExecutive> => {
     return emptyHomeExecutive();
   }
 });
-export const getHomeExecutive = unstable_cache(loadHomeExecutive, ["home-executive-v2"], { revalidate: 30 });
+export const getHomeExecutive = unstable_cache(loadHomeExecutive, ["home-executive-v3"], { revalidate: 30 });

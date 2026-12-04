@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { LocaleLink } from "@/components/radar/locale-link";
 import { BinarySilhouette } from "@/components/radar/editorial/binary-silhouette";
+import { NewsRadarCard } from "@/components/radar/news/news-radar-card";
 import { useI18n } from "@/components/radar/language-provider";
 import { newsEditorial } from "@/lib/radar/news-map";
 import { displayRadarScore } from "@/lib/radar/trust/display-score";
@@ -290,6 +291,29 @@ export function HomeView({ data }: { data: HomeExecutive }) {
               </div>
             </article>
           ) : null}
+        </section>
+      ) : null}
+
+      {data.news?.length ? (
+        <section aria-labelledby="home-news-heading" className="flex flex-col gap-gutter-md">
+          <div className="flex flex-wrap items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-sm">
+            <div className="flex flex-wrap items-center gap-gutter-md">
+              <h2 id="home-news-heading" className="font-sans text-title-lg text-on-surface">
+                {locale === "en" ? "AI news" : "Noticias de IA"}
+              </h2>
+              <span className="font-mono text-mono-sm text-on-surface-variant">
+                {locale === "en" ? "Latest verified" : "Últimas verificadas"}
+              </span>
+            </div>
+            <LocaleLink href="/news" className="font-sans text-label-md text-primary hover:text-on-primary-container">
+              {locale === "en" ? "View all →" : "Ver todas →"}
+            </LocaleLink>
+          </div>
+          <div>
+            {data.news.map((story) => (
+              <NewsRadarCard key={story.id} story={story} />
+            ))}
+          </div>
         </section>
       ) : null}
 
