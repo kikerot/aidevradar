@@ -1,9 +1,45 @@
 "use client";
 
-import { JsonLd, RankingTable, SectionTitle } from "@/components/radar/item-table";
+import { useMemo, useState } from "react";
+import { LocaleLink } from "@/components/radar/locale-link";
+import { JsonLd } from "@/components/radar/item-table";
 import { useI18n } from "@/components/radar/language-provider";
+import { displayRadarScore } from "@/lib/radar/trust/display-score";
 import type { RadarCatalogItem } from "@/lib/radar/types";
-import { getSiteUrl, itemUrl } from "@/lib/site";
+import { typeMessageKey } from "@/lib/i18n";
+import { formatCompact, formatContext, formatPct, formatUsd, getSiteUrl, itemPath, itemUrl } from "@/lib/site";
+
+function metricFor(item: RadarCatalogItem, locale: "es" | "en") {
+  switch (item.type) {
+    case "repo":
+      return `${formatCompact(item.stars, locale)} stars · ${formatPct(item.stars_growth_percentage)}`;
+    case "skill":
+      return `${formatCompact(item.installs, locale)} installs · ${formatPct(item.installs_growth_percentage)}`;
+    case "llm":
+      return `${formatUsd(item.price_input)} /1M · ${formatContext(item.context_length)}`;
+    case "mcp":
+      return `${formatCompact(item.stars, locale)} stars · ${item.is_remote ? "remote" : "local"}`;
+    case "tool":
+      return item.pricing_labels?.[0] ?? item.free_plan_name ?? "—";
+    case "video":
+      return `${formatCompact(item.views, locale)} views${item.duration_seconds ? ` · ${Math.floor(item.duration_seconds / 60)}:${String(item.duration_seconds % 60).padStart(2, "0")}` : ""}`;
+    default:
+      return "—";
+  }
+}
+
+function dateFor(item: RadarCatalogItem) {
+  const raw = item.content_updated_at || item.first_seen || item.published_at;
+  if (!raw) return "—";
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("es-ES", { day: "2-digit", month: "short" }).replace(".", "");
+}
+
+function scoreFor(item: RadarCatalogItem) {
+  const value = displayRadarScore(item) ?? item.radar_score;
+  return value == null ? null : Math.round(Number(value));
+}
 
 export function CatalogView({
   items,
@@ -22,6 +58,7 @@ export function CatalogView({
 }) {
   const { t, locale } = useI18n();
   const site = getSiteUrl();
+  const [query, setQuery] = useState("");
   const jsonLd = jsonLdNameKey
     ? {
         "@context": "https://schema.org",
@@ -36,11 +73,122 @@ export function CatalogView({
       }
     : null;
 
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term) return items;
+    return items.filter((item) => {
+      const signal = item.why_it_matters || item.ai_summary || item.description || "";
+      return `${item.name} ${signal}`.toLowerCase().includes(term);
+    });
+  }, [items, query]);
+
   return (
-    <main className="mx-auto max-w-6xl px-5 py-12">
+    <main className="mx-auto flex max-w-[1440px] flex-col gap-gutter-xl px-4 py-gutter-xl md:px-page-margin">
       {jsonLd ? <JsonLd data={jsonLd} /> : null}
-      <SectionTitle kicker={t(kickerKey)} title={t(titleKey, titleValues)} as="h1" />
-      <RankingTable items={items} columns={columns} showLegend />
+
+      <section className="flex flex-col gap-gutter-lg border-b border-outline-variant pb-gutter-lg">
+        <div className="flex flex-wrap items-end justify-between gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-xs">
+            <span className="font-mono text-mono-sm uppercase text-primary">{t(kickerKey)}</span>
+            <h1 className="max-w-3xl text-balance font-display text-headline-lg-mobile text-on-surface md:text-headline-lg">
+              {t(titleKey, titleValues)}
+            </h1>
+          </div>
+          <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
+            {locale === "en" ? `${filtered.length} results` : `${filtered.length} resultados`}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div className="relative w-full md:w-80">
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={locale === "en" ? "Filter by name or signal..." : "Filtrar por nombre o señal..."}
+              aria-label={locale === "en" ? "Filter archive" : "Filtrar archivo"}
+              className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-3 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+            />
+          </div>
+          <span className="font-mono text-mono-sm text-on-surface-variant">
+            {columns === "models"
+              ? locale === "en"
+                ? "Metric adapted: $/1M tokens · context"
+                : "Métrica adaptada: $/1M tokens · contexto"
+              : locale === "en"
+                ? "Metric adapted by category"
+                : "Métrica adaptada por categoría"}
+          </span>
+        </div>
+      </section>
+
+      <section aria-label={locale === "en" ? "Dense signal list" : "Listado denso de señales"}>
+        <div className="w-full overflow-x-auto">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="border-b border-outline-variant">
+                <th scope="col" className="py-3 pr-4 font-mono text-mono-sm font-normal uppercase text-on-surface-variant">
+                  {t("table.name")}
+                </th>
+                <th scope="col" className="px-4 py-3 font-mono text-mono-sm font-normal uppercase text-on-surface-variant">
+                  {t("table.type")}
+                </th>
+                <th scope="col" className="px-4 py-3 font-mono text-mono-sm font-normal uppercase text-on-surface-variant">
+                  {locale === "en" ? "Main signal" : "Señal principal"}
+                </th>
+                <th scope="col" className="px-4 py-3 font-mono text-mono-sm font-normal uppercase text-on-surface-variant">
+                  {locale === "en" ? "Adapted metric" : "Métrica adaptada"}
+                </th>
+                <th scope="col" className="px-4 py-3 font-mono text-mono-sm font-normal uppercase text-on-surface-variant">
+                  {locale === "en" ? "Date" : "Fecha"}
+                </th>
+                <th scope="col" className="py-3 pl-4 text-right font-mono text-mono-sm font-normal uppercase text-primary">
+                  {t("table.radar")}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-outline-variant">
+              {filtered.map((item) => {
+                const signal = item.why_it_matters || item.ai_summary || item.description || "—";
+                const value = scoreFor(item);
+                return (
+                  <tr key={item.id} className="transition-colors duration-state-change hover:bg-surface-container-low">
+                    <td className="py-3 pr-4 font-sans text-title-sm text-on-surface">
+                      {item.slug ? (
+                        <LocaleLink href={itemPath(item.type, item.slug)} className="hover:text-primary">
+                          {item.name}
+                        </LocaleLink>
+                      ) : (
+                        item.name
+                      )}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-mono-sm text-on-surface-variant">
+                      {t(typeMessageKey(item.type))}
+                    </td>
+                    <td className="max-w-[44ch] px-4 py-3">
+                      <span className="line-clamp-1 font-sans text-body-sm text-on-surface-variant">{signal}</span>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-mono-sm text-on-surface-variant">
+                      {metricFor(item, locale)}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-mono-sm text-on-surface-variant">
+                      {dateFor(item)}
+                    </td>
+                    <td className="py-3 pl-4 text-right font-mono text-mono-md text-primary tabular-nums">
+                      {value ?? "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {!filtered.length ? (
+          <p className="py-8 text-center font-sans text-body-sm text-on-surface-variant">
+            {locale === "en" ? "No results for that filter." : "No hay resultados para ese filtro."}
+          </p>
+        ) : null}
+      </section>
     </main>
   );
 }

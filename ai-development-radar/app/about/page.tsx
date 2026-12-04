@@ -131,15 +131,15 @@ export default async function AboutPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">{copy.eyebrow}</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-zinc-50">{copy.title}</h1>
-      <p className="mt-6 text-lg leading-relaxed text-zinc-300">{copy.intro}</p>
+      <p className="font-mono text-mono-sm uppercase text-primary">{copy.eyebrow}</p>
+      <h1 className="mt-3 font-display text-headline-lg text-on-surface">{copy.title}</h1>
+      <p className="mt-6 text-lg leading-relaxed text-on-surface-variant">{copy.intro}</p>
 
       <div className="mt-10 space-y-8">
         {copy.sections.map((section) => (
           <section key={section.title}>
-            <h2 className="text-xl font-semibold text-zinc-50">{section.title}</h2>
-            <div className="mt-3 space-y-3 text-zinc-300 leading-relaxed">
+            <h2 className="font-sans text-title-lg text-on-surface">{section.title}</h2>
+            <div className="mt-3 space-y-3 text-on-surface-variant leading-relaxed">
               {section.body.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
@@ -148,26 +148,26 @@ export default async function AboutPage() {
         ))}
       </div>
 
-      <section className="mt-10 rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-        <h2 className="text-xl font-semibold text-zinc-50">{copy.teamTitle}</h2>
-        <p className="mt-3 text-zinc-300 leading-relaxed">{copy.teamBody}</p>
+      <section className="mt-10 rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
+        <h2 className="font-sans text-title-lg text-on-surface">{copy.teamTitle}</h2>
+        <p className="mt-3 text-on-surface-variant leading-relaxed">{copy.teamBody}</p>
       </section>
 
-      <section className="mt-6 rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-        <h2 className="text-xl font-semibold text-zinc-50">{copy.contactTitle}</h2>
-        <p className="mt-3 text-zinc-300 leading-relaxed">{copy.contactBody}</p>
+      <section className="mt-6 rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
+        <h2 className="font-sans text-title-lg text-on-surface">{copy.contactTitle}</h2>
+        <p className="mt-3 text-on-surface-variant leading-relaxed">{copy.contactBody}</p>
       </section>
 
       <nav className="mt-10 flex flex-wrap gap-3 text-sm">
         <a
           href={withLocalePath("/how-we-test", locale)}
-          className="rounded-full border border-signal/30 px-4 py-2 text-signal hover:bg-signal/10"
+          className="rounded bg-primary px-4 py-2 font-sans text-label-lg text-on-primary hover:bg-on-primary-container"
         >
           {copy.testCta}
         </a>
         <a
           href={withLocalePath("/methodology", locale)}
-          className="rounded-full border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5"
+          className="rounded border border-outline-variant px-4 py-2 font-sans text-label-lg text-on-surface-variant hover:text-on-surface"
         >
           {copy.methodologyCta}
         </a>

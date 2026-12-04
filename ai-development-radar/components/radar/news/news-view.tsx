@@ -1,6 +1,5 @@
 "use client";
 
-import { SectionTitle } from "@/components/radar/item-table";
 import { NewsFilters } from "@/components/radar/news/news-filters";
 import { NewsRadarCard } from "@/components/radar/news/news-radar-card";
 import { LocaleLink } from "@/components/radar/locale-link";
@@ -8,6 +7,14 @@ import { useI18n } from "@/components/radar/language-provider";
 import type { NewsDirectoryQuery } from "@/lib/news/filters";
 import { newsDirectoryHref } from "@/lib/news/filters";
 import type { NewsCategoryRow, NewsStoryCard } from "@/lib/radar/types";
+
+function NewsSectionTitle({ title }: { title: string }) {
+  return (
+    <div className="mb-gutter-md flex items-end justify-between border-b border-outline-variant pb-gutter-sm">
+      <h2 className="font-sans text-title-lg text-on-surface">{title}</h2>
+    </div>
+  );
+}
 
 export function NewsView({
   topStory,
@@ -28,36 +35,40 @@ export function NewsView({
 }) {
   const { t } = useI18n();
   const pageCount = Math.max(1, Math.ceil(latestTotal / query.pageSize));
-  const empty =
-    !topStory && !mustKnow.length && !breakout.length && !latest.length;
+  const empty = !topStory && !mustKnow.length && !breakout.length && !latest.length;
 
   return (
-    <main className="mx-auto max-w-6xl px-5 py-8">
-      <header className="max-w-3xl">
-        <h1 className="text-3xl font-medium tracking-tight text-zinc-50">{t("news.title")}</h1>
-        <p className="mt-3 text-base text-zinc-400">{t("news.lead")}</p>
+    <main className="mx-auto max-w-[1440px] px-4 py-gutter-xl md:px-page-margin">
+      <header className="max-w-3xl border-b border-outline-variant pb-gutter-lg">
+        <span className="font-mono text-mono-sm uppercase text-primary">{t("news.title")}</span>
+        <h1 className="mt-gutter-sm text-balance font-display text-headline-lg-mobile text-on-surface md:text-headline-lg">
+          {t("news.title")}
+        </h1>
+        <p className="mt-gutter-sm max-w-prose text-pretty font-sans text-body-lg text-on-surface-variant">
+          {t("news.lead")}
+        </p>
       </header>
 
-      <div className="mt-8">
+      <div className="mt-gutter-lg">
         <NewsFilters categories={categories} query={query} />
       </div>
 
       {empty ? (
-        <p className="mt-12 text-sm text-zinc-500">
+        <p className="mt-section font-sans text-body-sm text-on-surface-variant">
           {query.category ? t("news.emptyFilter") : t("news.empty")}
         </p>
       ) : null}
 
       {topStory ? (
-        <section className="mt-10">
-          <SectionTitle kicker={t("news.topStory")} title={t("news.topStory")} />
+        <section className="mt-section">
+          <NewsSectionTitle title={t("news.topStory")} />
           <NewsRadarCard story={topStory} featured />
         </section>
       ) : null}
 
       {mustKnow.length ? (
-        <section className="mt-12">
-          <SectionTitle kicker={t("news.mustKnow")} title={t("news.mustKnow")} />
+        <section className="mt-section">
+          <NewsSectionTitle title={t("news.mustKnow")} />
           <div>
             {mustKnow.map((story) => (
               <NewsRadarCard key={story.id} story={story} />
@@ -67,8 +78,8 @@ export function NewsView({
       ) : null}
 
       {breakout.length ? (
-        <section className="mt-12">
-          <SectionTitle kicker={t("news.breakout")} title={t("news.breakout")} />
+        <section className="mt-section">
+          <NewsSectionTitle title={t("news.breakout")} />
           <div>
             {breakout.map((story) => (
               <NewsRadarCard key={story.id} story={story} />
@@ -78,23 +89,23 @@ export function NewsView({
       ) : null}
 
       {latest.length || latestTotal > 0 ? (
-        <section className="mt-12">
-          <SectionTitle kicker={t("news.latest")} title={t("news.latest")} />
+        <section className="mt-section">
+          <NewsSectionTitle title={t("news.latest")} />
           <div>
             {latest.map((story) => (
               <NewsRadarCard key={story.id} story={story} />
             ))}
           </div>
           {pageCount > 1 ? (
-            <nav className="mt-8 flex flex-wrap gap-2" aria-label="Pagination">
+            <nav className="mt-gutter-lg flex flex-wrap gap-1.5" aria-label="Pagination">
               {Array.from({ length: pageCount }, (_, i) => i + 1).map((page) => (
                 <LocaleLink
                   key={page}
                   href={newsDirectoryHref(query, { page })}
                   className={
                     page === query.page
-                      ? "rounded-sm border border-signal/50 px-3 py-1 text-sm text-zinc-50"
-                      : "rounded-sm border border-white/10 px-3 py-1 text-sm text-zinc-400 hover:text-zinc-200"
+                      ? "rounded border border-primary bg-primary-container px-3 py-1 font-mono text-mono-sm text-on-primary-container"
+                      : "rounded border border-outline-variant px-3 py-1 font-mono text-mono-sm text-on-surface-variant hover:text-on-surface"
                   }
                 >
                   {page}

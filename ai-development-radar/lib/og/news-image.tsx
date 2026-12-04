@@ -22,8 +22,6 @@ export async function newsOpenGraphImage(slug: string) {
           flexDirection: "column",
           justifyContent: "space-between",
           background: BRAND_COLORS.ink,
-          backgroundImage:
-            "radial-gradient(ellipse 80% 50% at 0% 0%, rgba(0,168,255,0.22), transparent 55%), radial-gradient(ellipse 70% 45% at 100% 100%, rgba(109,74,255,0.28), transparent 50%)",
           color: "white",
           padding: 72,
         }}

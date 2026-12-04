@@ -32,7 +32,7 @@ export function PricingBadges({ labels }: { labels: readonly string[] | null | u
   const unique = listingPricingLabels(labels);
   if (!unique.length) {
     return (
-      <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-zinc-500">
+      <span className="rounded-full border border-outline-variant px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-on-surface-variant">
         {t("tools.unknownPricing")}
       </span>
     );
@@ -42,7 +42,7 @@ export function PricingBadges({ labels }: { labels: readonly string[] | null | u
       {unique.map((label) => (
         <li
           key={label}
-          className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-zinc-300"
+          className="rounded-full border border-outline-variant px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-on-surface-variant"
         >
           {t(pricingLabelMessageKey(label))}
         </li>
@@ -67,19 +67,19 @@ export function VerificationBadge({
   const label = t(verificationMessageKey(status));
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-xs text-zinc-300"
+      className="inline-flex items-center gap-1.5 text-xs text-on-surface-variant"
       title={t(verificationHintKey(status))}
     >
-      <Icon className="size-3.5 shrink-0 text-signal" aria-hidden />
+      <Icon className="size-3.5 shrink-0 text-primary" aria-hidden />
       <span>{label}</span>
     </span>
   );
 }
 
 export function CategoryBadge({ category }: { category: string | null | undefined }) {
-  if (!category) return <span className="text-zinc-600">—</span>;
+  if (!category) return <span className="text-on-surface-variant">—</span>;
   return (
-    <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-zinc-400">
+    <span className="rounded-full border border-outline-variant px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-on-surface-variant">
       {category.replace(/-/g, " ")}
     </span>
   );
@@ -89,7 +89,7 @@ export function ToolRadarBadge({ item }: { item: RadarCatalogItem }) {
   const { t } = useI18n();
   const level = radarLevelFrom(item.radar_score, item.radar_priority);
   if (item.radar_score == null && !item.radar_priority) {
-    return <span className="text-zinc-600">—</span>;
+    return <span className="text-on-surface-variant">—</span>;
   }
   return (
     <span className="inline-flex items-center gap-2">
@@ -97,7 +97,7 @@ export function ToolRadarBadge({ item }: { item: RadarCatalogItem }) {
         level={level}
         label={t(radarMessageKey(item.radar_priority, item.radar_score))}
       />
-      <span className="font-mono text-sm text-zinc-200">
+      <span className="font-mono text-sm text-on-surface">
         {item.radar_score == null ? "—" : Math.round(Number(item.radar_score))}
       </span>
     </span>
@@ -108,15 +108,15 @@ export function CheapestPaidText({ item }: { item: RadarCatalogItem }) {
   const { t, locale } = useI18n();
   const labels = listingPricingLabels(item.pricing_labels);
   if (labels.includes("ENTERPRISE") && item.cheapest_paid_price == null) {
-    return <span className="text-zinc-400">{t("tools.customPricing")}</span>;
+    return <span className="text-on-surface-variant">{t("tools.customPricing")}</span>;
   }
   const money = formatToolMoney(item.cheapest_paid_price, item.cheapest_paid_currency, locale);
   if (!money) {
-    return <span className="text-zinc-500">{t("tools.unknownPricing")}</span>;
+    return <span className="text-on-surface-variant">{t("tools.unknownPricing")}</span>;
   }
   const period = formatBillingPeriod(item.cheapest_paid_period, locale);
   return (
-    <span className="font-mono text-zinc-200">
+    <span className="font-mono text-on-surface">
       {money}
       {period ? ` ${period}` : ""}
     </span>
@@ -144,24 +144,24 @@ export function FreeLimitText({
   if (item.free_limit_value != null) {
     const period = item.free_limit_period ? ` / ${item.free_limit_period}` : "";
     return (
-      <span className={cn("font-mono text-zinc-300", className)}>
+      <span className={cn("font-mono text-on-surface-variant", className)}>
         {item.free_limit_value} {item.free_limit_unit ?? ""}
         {period}
       </span>
     );
   }
   if (item.free_limit_text) {
-    return <span className={cn("text-zinc-400", className)}>{item.free_limit_text}</span>;
+    return <span className={cn("text-on-surface-variant", className)}>{item.free_limit_text}</span>;
   }
-  if (hasFree) return <span className={cn("text-zinc-500", className)}>{t("tools.qualitativeLimit")}</span>;
-  return <span className={cn("text-zinc-600", className)}>—</span>;
+  if (hasFree) return <span className={cn("text-on-surface-variant", className)}>{t("tools.qualitativeLimit")}</span>;
+  return <span className={cn("text-on-surface-variant", className)}>—</span>;
 }
 
 export function PriceChangeBadge({ percent }: { percent: number | null | undefined }) {
   if (percent == null || !Number.isFinite(percent)) return null;
   const drop = percent < 0;
   return (
-    <span className="rounded-full border border-white/10 px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-zinc-200">
+    <span className="rounded-full border border-outline-variant px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-on-surface">
       {drop ? "↓" : "↑"} {Math.abs(percent).toFixed(0)}%
     </span>
   );
@@ -170,7 +170,7 @@ export function PriceChangeBadge({ percent }: { percent: number | null | undefin
 export function ToolUpdateBadge({ kind }: { kind: string }) {
   const { t } = useI18n();
   return (
-    <span className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-zinc-300">
+    <span className="rounded-full border border-outline-variant px-2.5 py-0.5 text-[11px] uppercase tracking-wider text-on-surface-variant">
       {t(dailyToolKindMessageKey(kind))}
     </span>
   );

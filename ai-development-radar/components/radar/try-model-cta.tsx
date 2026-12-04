@@ -20,12 +20,12 @@ export function TryModelCta({
         href={link.href}
         target="_blank"
         rel={link.rel}
-        className="inline-flex w-fit items-center rounded-full bg-signal px-4 py-2 text-sm font-semibold text-ink transition hover:bg-signal/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+        className="inline-flex w-fit items-center rounded bg-primary px-4 py-2 font-sans text-label-lg text-on-primary transition-colors duration-state-change hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70"
       >
         {link.partner === "openrouter" ? t("entity.tryOpenRouter") : t("entity.tryModel")}
       </a>
       {link.sponsored ? (
-        <p className="text-xs text-zinc-500">{t("entity.affiliateNote")}</p>
+        <p className="font-mono text-mono-sm text-on-surface-variant">{t("entity.affiliateNote")}</p>
       ) : null}
     </div>
   );

@@ -5,116 +5,47 @@ import { LocaleLink } from "@/components/radar/locale-link";
 import { useI18n } from "@/components/radar/language-provider";
 import { BRAND_DOMAIN, BRAND_NAME } from "@/lib/brand";
 
-const TODAY = [
+const LINKS = [
   { href: "/radar", key: "nav.radar" },
-  { href: "/new", key: "nav.nuevo" },
   { href: "/trending", key: "nav.trending" },
-  { href: "/rising", key: "footer.linkRising" },
-  { href: "/price-drops", key: "nav.drops" },
-] as const;
-
-const TRUST = [
-  { href: "/about", key: "footer.linkAbout" },
-  { href: "/how-we-test", key: "footer.linkHowWeTest" },
-  { href: "/methodology", key: "footer.linkMethodology" },
-  { href: "/changes", key: "footer.linkChanges" },
-] as const;
-
-const CATALOG = [
-  { href: "/repositories", key: "nav.repos" },
-  { href: "/skills", key: "nav.skills" },
-  { href: "/mcp", key: "nav.mcp" },
   { href: "/models", key: "nav.models" },
   { href: "/tools", key: "nav.tools" },
-  { href: "/videos", key: "nav.videos" },
-] as const;
-
-const LEGAL = [
-  { href: "/legal", key: "footer.linkLegal" },
+  { href: "/about", key: "footer.linkAbout" },
+  { href: "/methodology", key: "footer.linkMethodology" },
   { href: "/privacy", key: "footer.linkPrivacy" },
 ] as const;
 
-function FooterColumn({
-  title,
-  links,
-}: {
-  title: string;
-  links: ReadonlyArray<{ href: string; key: string }>;
-}) {
-  const { t } = useI18n();
-  return (
-    <nav aria-label={title}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-signal">{title}</p>
-      <ul className="mt-4 space-y-2.5">
-        {links.map((item) => (
-          <li key={item.href}>
-            <LocaleLink
-              href={item.href}
-              className="text-sm text-zinc-400 transition hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
-            >
-              {t(item.key)}
-            </LocaleLink>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
 export function SiteFooter() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative mt-20">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-signal/55 to-transparent"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-signal/[0.06] to-transparent"
-      />
-
-      <div className="relative mx-auto max-w-6xl px-5 py-12 md:py-16">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12 lg:gap-x-10">
-          <div className="col-span-2 flex max-w-md flex-col sm:col-span-3 lg:col-span-5">
-            <LocaleLink
-              href="/"
-              className="w-fit opacity-90 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
-            >
-              <BrandLogo className="h-7 md:h-8" />
-            </LocaleLink>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">{t("footer.tagline")}</p>
-
-          </div>
-
-          <div className="lg:col-span-2">
-            <FooterColumn title={t("footer.colToday")} links={TODAY} />
-          </div>
-          <div className="lg:col-span-2">
-            <FooterColumn title={t("footer.colTrust")} links={TRUST} />
-          </div>
-          <div className="lg:col-span-2">
-            <FooterColumn title={t("footer.colCatalog")} links={CATALOG} />
-          </div>
-          <div className="lg:col-span-2">
-            <FooterColumn title={t("footer.colLegal")} links={LEGAL} />
-          </div>
+    <footer className="mt-12 border-t border-outline-variant bg-surface">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-gutter-lg md:flex-row md:items-center md:justify-between md:px-page-margin">
+        <div className="flex flex-col gap-2">
+          <BrandLogo />
+          <p className="font-mono text-mono-sm text-on-surface-variant">
+            {locale === "en"
+              ? "Daily technical bulletin and verifiable archive"
+              : "Boletín técnico diario y archivo verificable"}
+          </p>
         </div>
-
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            <span className="mr-2 font-mono text-[10px] uppercase tracking-[0.18em] text-zinc-600">
-              {t("footer.sourcesLabel")}
-            </span>
-            {t("footer.sources")}
-          </p>
-          <p className="font-mono text-[11px] tracking-wide text-zinc-500">
-            {t("footer.copyright", { year, name: BRAND_NAME })}
-            <span className="mx-2 text-zinc-700">·</span>
-            {BRAND_DOMAIN}
-          </p>
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label={t("footer.colCatalog")}>
+          {LINKS.map((item) => (
+            <LocaleLink
+              key={item.href}
+              href={item.href}
+              className="font-sans text-body-sm text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+            >
+              {t(item.key)}
+            </LocaleLink>
+          ))}
+        </nav>
+      </div>
+      <div className="border-t border-outline-variant">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-3 font-mono text-mono-sm text-on-surface-variant sm:flex-row sm:items-center sm:justify-between md:px-page-margin">
+          <span>{t("footer.copyright", { year, name: BRAND_NAME })}</span>
+          <span>{BRAND_DOMAIN}</span>
         </div>
       </div>
     </footer>

@@ -15,15 +15,15 @@ export function NewsFilters({
 }) {
   const { t, locale } = useI18n();
   return (
-    <ul className="flex flex-wrap gap-2">
+    <ul className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por categoría">
       <li>
         <LocaleLink
           href="/news"
           className={cn(
-            "rounded-sm border px-2.5 py-1 text-xs uppercase tracking-wider",
+            "inline-flex rounded border px-3 py-1.5 font-sans text-label-md transition-colors duration-state-change",
             !query.category
-              ? "border-signal/50 text-zinc-50"
-              : "border-white/10 text-zinc-400 hover:text-zinc-200",
+              ? "border-primary bg-primary-container text-on-primary-container"
+              : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface",
           )}
         >
           {t("common.viewAll")}
@@ -37,10 +37,10 @@ export function NewsFilters({
             <LocaleLink
               href={newsDirectoryHref(query, { category: cat.slug, page: 1 })}
               className={cn(
-                "rounded-sm border px-2.5 py-1 text-xs uppercase tracking-wider",
+                "inline-flex rounded border px-3 py-1.5 font-sans text-label-md transition-colors duration-state-change",
                 active
-                  ? "border-signal/50 text-zinc-50"
-                  : "border-white/10 text-zinc-400 hover:text-zinc-200",
+                  ? "border-primary bg-primary-container text-on-primary-container"
+                  : "border-outline-variant bg-surface-container-low text-on-surface-variant hover:text-on-surface",
               )}
             >
               {label}

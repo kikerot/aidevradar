@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { BrandLogo } from "@/components/radar/brand-logo";
 import { LanguageSwitcher } from "@/components/radar/language-switcher";
 import { LocaleLink } from "@/components/radar/locale-link";
@@ -47,8 +47,10 @@ function isGroupActive(path: string, hrefs: readonly string[]) {
 
 function navLinkClass(active: boolean) {
   return cn(
-    "rounded-sm transition hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70",
-    active ? "text-zinc-50" : "text-zinc-400",
+    "inline-flex items-center gap-1 border-b py-[21px] font-sans text-label-lg transition-colors duration-state-change",
+    active
+      ? "border-primary text-primary"
+      : "border-transparent text-on-surface-variant hover:text-on-surface",
   );
 }
 
@@ -66,15 +68,19 @@ function SearchField({
   className?: string;
 }) {
   return (
-    <form action={withLocalePath("/trending", locale)} className={className}>
+    <form action={withLocalePath("/trending", locale)} className={cn("relative", className)}>
       <label className="sr-only" htmlFor={id}>
         {label}
       </label>
+      <Search
+        className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-on-surface-variant"
+        aria-hidden
+      />
       <input
         id={id}
         name="q"
         placeholder={placeholder}
-        className="w-full rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-sm text-zinc-100 placeholder:text-zinc-500 outline-none focus:border-signal/60 md:w-56"
+        className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-8 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none md:w-60"
       />
     </form>
   );
@@ -93,22 +99,20 @@ function NavDropdown({
 }) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className={cn(
-          "inline-flex items-center gap-1 outline-none",
-          navLinkClass(active),
-          "data-[state=open]:text-zinc-50",
-        )}
-      >
+      <DropdownMenuTrigger className={cn("outline-none", navLinkClass(active))}>
         {label}
         <ChevronDown className="size-3.5 opacity-70" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
-        className="min-w-[11rem] border-white/10 bg-zinc-950 text-zinc-200"
+        className="min-w-48 rounded border border-outline-variant bg-surface-container p-1.5 text-on-surface"
       >
         {items.map((item) => (
-          <DropdownMenuItem key={item.href} asChild className="focus:bg-white/10 focus:text-zinc-50">
+          <DropdownMenuItem
+            key={item.href}
+            asChild
+            className="rounded-sm px-3.5 py-2 font-sans text-body-sm text-on-surface-variant focus:bg-surface-container-high focus:text-on-surface"
+          >
             <LocaleLink href={item.href}>{t(item.key)}</LocaleLink>
           </DropdownMenuItem>
         ))}
@@ -146,81 +150,86 @@ export function SiteHeader() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/10 bg-ink/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-        <LocaleLink href="/" className="shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70">
-          <BrandLogo priority />
-        </LocaleLink>
-        <nav className="hidden items-center gap-5 text-sm md:flex" aria-label={t("home.kicker")}>
-          <LocaleLink href="/" className={navLinkClass(radarActive)} aria-current={radarActive ? "page" : undefined}>
-            {t("nav.radar")}
+    <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-gutter-lg px-4 md:px-page-margin">
+        <div className="flex min-w-0 items-center gap-gutter-xl">
+          <LocaleLink href="/" className="shrink-0">
+            <BrandLogo priority />
           </LocaleLink>
-          <NavDropdown label={t("nav.trendingGroup")} active={trendingActive} items={TRENDING} t={t} />
-          <NavDropdown label={t("nav.ecosystem")} active={ecosystemActive} items={ECOSYSTEM} t={t} />
-          <LocaleLink href="/tools" className={navLinkClass(toolsActive)} aria-current={toolsActive ? "page" : undefined}>
-            {t("nav.tools")}
-          </LocaleLink>
-          <LocaleLink href="/models" className={navLinkClass(modelsActive)} aria-current={modelsActive ? "page" : undefined}>
-            {t("nav.models")}
-          </LocaleLink>
-          <LocaleLink href="/videos" className={navLinkClass(videosActive)} aria-current={videosActive ? "page" : undefined}>
-            {t("nav.videos")}
-          </LocaleLink>
-        </nav>
-        <div className="flex items-center gap-3">
+          <nav className="hidden items-center gap-gutter-lg lg:flex" aria-label={t("home.kicker")}>
+            <LocaleLink href="/" className={navLinkClass(radarActive)} aria-current={radarActive ? "page" : undefined}>
+              {t("nav.radar")}
+            </LocaleLink>
+            <LocaleLink href="/trending" className={navLinkClass(trendingActive)}>
+              {t("nav.trending")}
+            </LocaleLink>
+            <NavDropdown label={t("nav.ecosystem")} active={ecosystemActive} items={ECOSYSTEM} t={t} />
+            <LocaleLink href="/tools" className={navLinkClass(toolsActive)}>
+              {t("nav.tools")}
+            </LocaleLink>
+            <LocaleLink href="/models" className={navLinkClass(modelsActive)}>
+              {t("nav.models")}
+            </LocaleLink>
+            <LocaleLink href="/videos" className={navLinkClass(videosActive)}>
+              {t("nav.videos")}
+            </LocaleLink>
+          </nav>
+        </div>
+
+        <div className="hidden items-center gap-gutter-md lg:flex">
           <SearchField
             id={searchId}
             locale={locale}
             label={t("header.search")}
-            placeholder={t("header.searchPlaceholder")}
-            className="hidden md:block"
+            placeholder={locale === "en" ? "Search models, repos, MCP..." : "Buscar modelos, repos, MCP..."}
           />
-          <div className="hidden md:block">
-            <LanguageSwitcher />
-          </div>
-          <button
-            type="button"
-            className="inline-flex size-10 items-center justify-center rounded-full border border-white/10 text-zinc-200 md:hidden"
-            aria-expanded={open}
-            aria-controls={drawerId}
-            aria-label={t("header.openMenu")}
-            onClick={() => setOpen(true)}
-          >
-            <Menu className="size-5" aria-hidden />
-          </button>
+          <LanguageSwitcher />
         </div>
+
+        <button
+          type="button"
+          className="inline-flex size-10 items-center justify-center rounded border border-outline-variant text-on-surface lg:hidden"
+          aria-expanded={open}
+          aria-controls={drawerId}
+          aria-label={t("header.openMenu")}
+          onClick={() => setOpen(true)}
+        >
+          <Menu className="size-5" aria-hidden />
+        </button>
       </div>
 
       <dialog
         ref={dialogRef}
         id={drawerId}
-        className="fixed inset-0 z-40 m-0 h-full max-h-none w-full max-w-none bg-ink p-0 text-zinc-100 backdrop:bg-black/70"
+        className="fixed inset-0 z-40 m-0 h-full max-h-none w-full max-w-none bg-surface p-0 text-on-surface backdrop:bg-black/70"
         onClose={() => setOpen(false)}
       >
-        <div className="flex h-full flex-col overflow-y-auto px-5 py-4">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-medium text-zinc-200">{t("header.openMenu")}</p>
+        <div className="flex h-full flex-col overflow-y-auto px-4 py-4">
+          <div className="flex items-center justify-between gap-3 border-b border-outline-variant pb-4">
+            <BrandLogo />
             <button
               type="button"
-              className="inline-flex size-10 items-center justify-center rounded-full border border-white/10"
+              className="inline-flex size-10 items-center justify-center rounded border border-outline-variant"
               aria-label={t("header.closeMenu")}
               onClick={() => setOpen(false)}
             >
               <X className="size-5" aria-hidden />
             </button>
           </div>
-          <nav className="mt-6 space-y-6 text-base" aria-label={t("home.kicker")}>
-            <LocaleLink href="/" className={cn("block", navLinkClass(radarActive))} aria-current={radarActive ? "page" : undefined} onClick={() => setOpen(false)}>
+          <nav className="mt-6 space-y-5 text-base" aria-label={t("home.kicker")}>
+            <LocaleLink href="/" className={cn("block", navLinkClass(radarActive))} onClick={() => setOpen(false)}>
               {t("nav.radar")}
             </LocaleLink>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
-                {t("nav.trendingGroup")}
-              </p>
-              <ul className="mt-2 space-y-2">
+              <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.trendingGroup")}</p>
+              <ul className="mt-2 space-y-2 border-l border-outline-variant pl-4">
                 {TRENDING.map((item) => (
                   <li key={item.href}>
-                    <LocaleLink href={item.href} className={navLinkClass(isPrefixActive(path, item.href))} onClick={() => setOpen(false)}>
+                    <LocaleLink
+                      href={item.href}
+                      className={navLinkClass(isPrefixActive(path, item.href))}
+                      onClick={() => setOpen(false)}
+                    >
                       {t(item.key)}
                     </LocaleLink>
                   </li>
@@ -228,35 +237,38 @@ export function SiteHeader() {
               </ul>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">
-                {t("nav.ecosystem")}
-              </p>
-              <ul className="mt-2 space-y-2">
+              <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.ecosystem")}</p>
+              <ul className="mt-2 space-y-2 border-l border-outline-variant pl-4">
                 {ECOSYSTEM.map((item) => (
                   <li key={item.href}>
-                    <LocaleLink href={item.href} className={navLinkClass(isPrefixActive(path, item.href))} onClick={() => setOpen(false)}>
+                    <LocaleLink
+                      href={item.href}
+                      className={navLinkClass(isPrefixActive(path, item.href))}
+                      onClick={() => setOpen(false)}
+                    >
                       {t(item.key)}
                     </LocaleLink>
                   </li>
                 ))}
               </ul>
             </div>
-            <LocaleLink href="/tools" className={cn("block", navLinkClass(toolsActive))} aria-current={toolsActive ? "page" : undefined} onClick={() => setOpen(false)}>
+            <LocaleLink href="/tools" className={cn("block", navLinkClass(toolsActive))} onClick={() => setOpen(false)}>
               {t("nav.tools")}
             </LocaleLink>
-            <LocaleLink href="/models" className={cn("block", navLinkClass(modelsActive))} aria-current={modelsActive ? "page" : undefined} onClick={() => setOpen(false)}>
+            <LocaleLink href="/models" className={cn("block", navLinkClass(modelsActive))} onClick={() => setOpen(false)}>
               {t("nav.models")}
             </LocaleLink>
-            <LocaleLink href="/videos" className={cn("block", navLinkClass(videosActive))} aria-current={videosActive ? "page" : undefined} onClick={() => setOpen(false)}>
+            <LocaleLink href="/videos" className={cn("block", navLinkClass(videosActive))} onClick={() => setOpen(false)}>
               {t("nav.videos")}
             </LocaleLink>
           </nav>
-          <div className="mt-8 space-y-4">
+          <div className="mt-8 space-y-4 border-t border-outline-variant pt-5">
             <SearchField
               id={mobileSearchId}
               locale={locale}
               label={t("header.search")}
               placeholder={t("header.searchPlaceholder")}
+              className="w-full"
             />
             <LanguageSwitcher />
           </div>

@@ -53,19 +53,19 @@ export function ToolsView({
       <SectionHeader kicker={t("tools.kicker")} title={t("tools.title")} description={t("tools.lead")} as="h1" />
       <ToolsFilters query={query} categories={categories} filtered={filtered} />
       {!filtered && featured.length ? <FeaturedSignals items={featured} /> : null}
-      <p className="mb-3 text-xs text-zinc-500">{t("tools.results", { n: total })}</p>
+      <p className="mb-3 text-xs text-on-surface-variant">{t("tools.results", { n: total })}</p>
       <ToolDirectoryList items={items} startRank={(query.page - 1) * DIRECTORY_PAGE_SIZE + 1} />
       {pages > 1 ? (
         <nav className="mt-6 flex items-center justify-between text-sm" aria-label={t("tools.results", { n: total })}>
           {query.page > 1 ? (
-            <LocaleLink href={directoryHref(query, { page: query.page - 1 })} className="text-zinc-400 hover:text-zinc-100">
+            <LocaleLink href={directoryHref(query, { page: query.page - 1 })} className="text-on-surface-variant hover:text-on-surface">
               {t("tools.prevPage")}
             </LocaleLink>
           ) : (
             <span />
           )}
           {query.page < pages ? (
-            <LocaleLink href={directoryHref(query, { page: query.page + 1 })} className="text-zinc-400 hover:text-zinc-100">
+            <LocaleLink href={directoryHref(query, { page: query.page + 1 })} className="text-on-surface-variant hover:text-on-surface">
               {t("tools.nextPage")}
             </LocaleLink>
           ) : (

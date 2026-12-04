@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bitter, Geist, Geist_Mono } from "next/font/google";
 import { ConsentProvider } from "@/components/radar/consent/consent-provider";
 import { SiteFooter } from "@/components/radar/site-footer";
 import { SiteHeader } from "@/components/radar/site-header";
@@ -15,14 +15,21 @@ import "./globals.css";
 // Stay close to the Supabase project (eu-west-3) to avoid cross-region query timeouts.
 export const preferredRegion = "cdg1";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const display = Bitter({
+  variable: "--font-display",
+  display: "swap",
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+});
+
+const sans = Geist({
+  variable: "--font-sans",
   display: "swap",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const mono = Geist_Mono({
+  variable: "--font-mono",
   display: "swap",
   subsets: ["latin"],
 });
@@ -88,7 +95,7 @@ export default async function RootLayout({
   const locale = await getRequestLocale();
   return (
     <html lang={htmlLang(locale)} className="dark" suppressHydrationWarning>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${geistSans.className} min-h-screen font-sans text-zinc-100`}>
+      <body className={`${display.variable} ${sans.variable} ${mono.variable} ${sans.className} min-h-screen font-sans text-on-surface`}>
         <JsonLd data={siteJsonLd(locale)} />
         <LanguageProvider initialLocale={locale}>
           <ConsentProvider>

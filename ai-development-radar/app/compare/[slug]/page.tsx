@@ -41,11 +41,11 @@ function score(value: number | null | undefined) {
 function Row({ label, left, right }: { label: string; left: string; right: string }) {
   return (
     <tr className="border-b border-white/5">
-      <th scope="row" className="py-3 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-zinc-500">
+      <th scope="row" className="py-3 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
         {label}
       </th>
-      <td className="py-3 pr-4 font-mono text-sm text-zinc-100">{left}</td>
-      <td className="py-3 font-mono text-sm text-zinc-100">{right}</td>
+      <td className="py-3 pr-4 font-mono text-sm text-on-surface">{left}</td>
+      <td className="py-3 font-mono text-sm text-on-surface">{right}</td>
     </tr>
   );
 }
@@ -60,11 +60,11 @@ function ModelColumn({
   return (
     <a
       href={withLocalePath(itemPath("llm", item.slug!), locale)}
-      className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-signal/40"
+      className="rounded border border-outline-variant bg-surface-container-low p-gutter-md transition hover:border-signal/40"
     >
-      <p className="text-sm font-semibold text-zinc-50">{item.name.replace(" (batch)", "")}</p>
-      <p className="mt-1 text-xs uppercase tracking-wider text-zinc-500">{item.provider}</p>
-      <p className="mt-2 text-sm text-zinc-400">
+      <p className="text-sm font-semibold text-on-surface">{item.name.replace(" (batch)", "")}</p>
+      <p className="mt-1 text-xs uppercase tracking-wider text-on-surface-variant">{item.provider}</p>
+      <p className="mt-2 text-sm text-on-surface-variant">
         {locale === "en" ? "Radar score" : "Radar Score"}: {score(item.radar_score)}
       </p>
     </a>
@@ -74,11 +74,11 @@ function ModelColumn({
 function PickList({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">{title}</p>
-      <ul className="mt-2 space-y-1.5 text-sm text-zinc-300">
+      <p className="text-xs font-semibold uppercase tracking-wider text-on-surface-variant">{title}</p>
+      <ul className="mt-2 space-y-1.5 text-sm text-on-surface-variant">
         {items.map((item) => (
           <li key={item} className="flex gap-2">
-            <span className="text-signal">+</span>
+            <span className="text-primary">+</span>
             <span>{item}</span>
           </li>
         ))}
@@ -140,11 +140,11 @@ export default async function ComparePage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
 
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
         {es ? "Comparativa" : "Comparison"}
       </p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-zinc-50">{title}</h1>
-      <p className="mt-5 text-lg leading-relaxed text-zinc-300">{intro}</p>
+      <h1 className="mt-3 font-display text-headline-lg text-on-surface">{title}</h1>
+      <p className="mt-5 text-lg leading-relaxed text-on-surface-variant">{intro}</p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         <ModelColumn item={left} locale={locale} />
@@ -152,16 +152,16 @@ export default async function ComparePage({ params }: Props) {
       </div>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-zinc-50">{es ? "Datos frente a frente" : "Side by side"}</h2>
+        <h2 className="text-xl font-semibold text-on-surface">{es ? "Datos frente a frente" : "Side by side"}</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-white/15">
-                <th className="py-2 pr-4 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <th className="py-2 pr-4 text-xs font-semibold uppercase tracking-wider text-on-surface-variant">
                   {es ? "Dato" : "Data"}
                 </th>
-                <th className="py-2 pr-4 text-sm font-semibold text-zinc-100">{left.name.replace(" (batch)", "")}</th>
-                <th className="py-2 text-sm font-semibold text-zinc-100">{right.name.replace(" (batch)", "")}</th>
+                <th className="py-2 pr-4 text-sm font-semibold text-on-surface">{left.name.replace(" (batch)", "")}</th>
+                <th className="py-2 text-sm font-semibold text-on-surface">{right.name.replace(" (batch)", "")}</th>
               </tr>
             </thead>
             <tbody>
@@ -186,9 +186,9 @@ export default async function ComparePage({ params }: Props) {
         </div>
       </section>
 
-      <section className="mt-10 rounded-3xl border border-signal/20 bg-signal/[0.06] p-6">
-        <h2 className="text-xl font-semibold text-zinc-50">{es ? "Veredicto" : "Verdict"}</h2>
-        <p className="mt-3 text-zinc-300 leading-relaxed">{verdict}</p>
+      <section className="mt-10 rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
+        <h2 className="text-xl font-semibold text-on-surface">{es ? "Veredicto" : "Verdict"}</h2>
+        <p className="mt-3 text-on-surface-variant leading-relaxed">{verdict}</p>
       </section>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2">
@@ -205,19 +205,19 @@ export default async function ComparePage({ params }: Props) {
       <nav className="mt-10 flex flex-wrap gap-3 text-sm">
         <a
           href={withLocalePath(itemPath("llm", left.slug!), locale)}
-          className="rounded-full border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5"
+          className="rounded border border-outline-variant px-4 py-2 font-sans text-label-lg text-on-surface-variant hover:text-on-surface"
         >
           {es ? "Ficha de" : "Page for"} {left.name.replace(" (batch)", "")}
         </a>
         <a
           href={withLocalePath(itemPath("llm", right.slug!), locale)}
-          className="rounded-full border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5"
+          className="rounded border border-outline-variant px-4 py-2 font-sans text-label-lg text-on-surface-variant hover:text-on-surface"
         >
           {es ? "Ficha de" : "Page for"} {right.name.replace(" (batch)", "")}
         </a>
         <a
           href={withLocalePath("/how-we-test", locale)}
-          className="rounded-full border border-signal/30 px-4 py-2 text-signal hover:bg-signal/10"
+          className="rounded bg-primary px-4 py-2 font-sans text-label-lg text-on-primary hover:bg-on-primary-container"
         >
           {es ? "Cómo probamos" : "How we test"}
         </a>

@@ -3,12 +3,12 @@ export const BRAND_DOMAIN = "aidevradar.com";
 export const BRAND_EMAIL = "radar@aidevradar.com";
 export const PRODUCTION_SITE_URL = "https://aidevradar.com";
 
-/** Colors sampled from icons/logo.png (cyan → indigo) and icons/favicon.png. */
+/** Palette from the Stitch editorial design system. */
 export const BRAND_COLORS = {
-  ink: "#05060f",
-  signal: "#00A8FF",
-  beam: "#6D4AFF",
-  beamGlow: "#C4B5FD",
+  ink: "#111211",
+  signal: "#F0BA63",
+  beam: "#432C00",
+  beamGlow: "#FFDEAE",
 } as const;
 
 export const BRAND = {

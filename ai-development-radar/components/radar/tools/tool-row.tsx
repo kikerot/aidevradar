@@ -23,7 +23,7 @@ function Logo({ item }: { item: RadarCatalogItem }) {
   return (
     // Official-domain host only; next/image remotePatterns stay closed.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={28} height={28} className="size-7 rounded-md border border-white/10 object-contain" />
+    <img src={src} alt="" width={28} height={28} className="size-7 rounded-md border border-outline-variant object-contain" />
   );
 }
 
@@ -40,17 +40,17 @@ export function ToolMobileCard({
   return (
     <article
       className={cn(
-        "rounded-2xl border p-4",
-        level === "breakout" && "border-beam/40 bg-beam/[0.12]",
-        level === "must_try" && "border-signal/25 bg-white/[0.03]",
-        level !== "breakout" && level !== "must_try" && "border-white/10",
+        "rounded border p-4",
+        level === "breakout" && "border-primary/30 bg-primary/10",
+        level === "must_try" && "border-primary/50 bg-surface-container-low",
+        level !== "breakout" && level !== "must_try" && "border-outline-variant",
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <Logo item={item} />
           <div className="min-w-0">
-            <p className="font-mono text-xs text-zinc-500">#{rank}</p>
+            <p className="font-mono text-xs text-on-surface-variant">#{rank}</p>
             <h3 className="mt-1 text-lg">
               <ItemLink name={item.name} type="tool" slug={item.slug} />
             </h3>
@@ -58,14 +58,14 @@ export function ToolMobileCard({
         </div>
         <ToolRadarBadge item={item} />
       </div>
-      {blurb ? <p className="mt-2 text-sm leading-relaxed text-zinc-400">{blurb}</p> : null}
+      {blurb ? <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">{blurb}</p> : null}
       <div className="mt-3 space-y-2">
         <PricingBadges labels={item.pricing_labels} />
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <CheapestPaidText item={item} />
           <VerificationBadge verifiedAt={item.pricing_verified_at} />
         </div>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-on-surface-variant">
           {t("tools.tableFree")}: <FreeLimitText item={item} />
         </p>
         <CategoryBadge category={item.category} />
@@ -85,13 +85,13 @@ export function ToolHomeRow({
   return (
     <article
       className={cn(
-        "flex items-center gap-3 rounded-xl border p-3",
-        level === "breakout" && "border-beam/40 bg-beam/[0.12]",
-        level === "must_try" && "border-signal/25 bg-white/[0.03]",
-        level !== "breakout" && level !== "must_try" && "border-white/10 bg-white/[0.02]",
+        "flex items-center gap-3 rounded border p-3",
+        level === "breakout" && "border-primary/30 bg-primary/10",
+        level === "must_try" && "border-primary/50 bg-surface-container-low",
+        level !== "breakout" && level !== "must_try" && "border-outline-variant bg-surface-container-low",
       )}
     >
-      <span className="w-5 shrink-0 font-mono text-xs text-zinc-500">{rank}</span>
+      <span className="w-5 shrink-0 font-mono text-xs text-on-surface-variant">{rank}</span>
       <Logo item={item} />
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium">
@@ -118,8 +118,8 @@ export function ToolDirectoryList({
   if (!items.length) {
     return (
       <div>
-        <p className="text-sm text-zinc-500">{t("tools.empty")}</p>
-        <p className="mt-1 text-xs text-zinc-600">{t("tools.emptyHint")}</p>
+        <p className="text-sm text-on-surface-variant">{t("tools.empty")}</p>
+        <p className="mt-1 text-xs text-on-surface-variant">{t("tools.emptyHint")}</p>
       </div>
     );
   }
@@ -133,9 +133,9 @@ export function ToolDirectoryList({
           </li>
         ))}
       </ul>
-      <div className="hidden overflow-x-auto rounded-2xl border border-white/10 md:block">
+      <div className="hidden overflow-x-auto rounded border border-outline-variant md:block">
         <table className="w-full text-left text-sm">
-          <thead className="bg-white/[0.03] text-[11px] uppercase tracking-wider text-zinc-500">
+          <thead className="bg-surface-container-low text-[11px] uppercase tracking-wider text-on-surface-variant">
             <tr>
               <th className="px-4 py-3 font-medium">#</th>
               <th className="px-4 py-3 font-medium">{t("table.name")}</th>
@@ -153,24 +153,24 @@ export function ToolDirectoryList({
                 <tr
                   key={item.id}
                   className={cn(
-                    "border-t border-white/5 hover:bg-white/[0.03]",
-                    level === "breakout" && "bg-beam/[0.12] hover:bg-beam/[0.16]",
-                    level === "must_try" && "bg-signal/[0.06]",
+                    "border-t border-white/5 hover:bg-surface-container-low",
+                    level === "breakout" && "bg-primary/10 hover:bg-primary/15",
+                    level === "must_try" && "bg-primary/5",
                   )}
                 >
-                  <td className="px-4 py-3 font-mono text-zinc-500">{startRank + index}</td>
+                  <td className="px-4 py-3 font-mono text-on-surface-variant">{startRank + index}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <Logo item={item} />
                       {item.slug ? (
                         <LocaleLink
                           href={itemPath("tool", item.slug)}
-                          className="font-medium text-zinc-100 hover:text-signal"
+                          className="font-medium text-on-surface hover:text-primary"
                         >
                           {item.name}
                         </LocaleLink>
                       ) : (
-                        <span className="text-zinc-100">{item.name}</span>
+                        <span className="text-on-surface">{item.name}</span>
                       )}
                     </div>
                   </td>

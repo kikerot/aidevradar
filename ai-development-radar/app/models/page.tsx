@@ -17,19 +17,19 @@ export default async function ModelsPage() {
   const es = locale !== "en";
   return (
     <>
-      <div className="mx-auto max-w-6xl px-5 pt-6">
-        <nav className="flex flex-wrap gap-3 text-sm">
+      <div className="mx-auto max-w-[1440px] px-4 pt-gutter-lg md:px-page-margin">
+        <nav className="flex flex-wrap gap-gutter-lg border-b border-outline-variant pb-gutter-md font-sans text-label-md">
           <a
             href={withLocalePath("/compare", locale)}
-            className="rounded-full border border-signal/30 px-4 py-2 text-signal hover:bg-signal/10"
+            className="text-primary hover:text-on-primary-container"
           >
-            {es ? "Comparativas cara a cara" : "Head-to-head comparisons"}
+            {es ? "Comparativas cara a cara →" : "Head-to-head comparisons →"}
           </a>
           <a
             href={withLocalePath("/how-we-test", locale)}
-            className="rounded-full border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5"
+            className="text-on-surface-variant hover:text-on-surface"
           >
-            {es ? "Cómo probamos los modelos" : "How we test models"}
+            {es ? "Cómo probamos los modelos →" : "How we test models →"}
           </a>
         </nav>
       </div>

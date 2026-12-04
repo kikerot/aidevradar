@@ -14,7 +14,7 @@ export function LanguageSwitcher() {
     <div
       role="group"
       aria-label={t("language.label")}
-      className="flex shrink-0 overflow-hidden rounded-full border border-white/10 text-[11px] font-semibold tracking-wide"
+      className="flex shrink-0 overflow-hidden rounded border border-outline-variant"
     >
       {LOCALES.map((code) => {
         const active = locale === code;
@@ -36,10 +36,10 @@ export function LanguageSwitcher() {
               event.preventDefault();
               window.location.assign(href);
             }}
-            className={`px-2.5 py-1 uppercase transition ${
+            className={`px-2.5 py-1 font-mono text-mono-sm uppercase transition-colors duration-state-change ${
               active
-                ? "bg-signal text-ink"
-                : "bg-transparent text-zinc-400 hover:text-zinc-100"
+                ? "bg-surface-container-high text-primary"
+                : "bg-surface text-on-surface-variant hover:text-on-surface"
             }`}
           >
             {code}

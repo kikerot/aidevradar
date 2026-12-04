@@ -1,5 +1,4 @@
-import Image from "next/image";
-import { BRAND, BRAND_NAME } from "@/lib/brand";
+import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 export function BrandLogo({
@@ -10,13 +9,20 @@ export function BrandLogo({
   priority?: boolean;
 }) {
   return (
-    <Image
-      src={BRAND.logoHeader}
-      alt={BRAND_NAME}
-      width={397}
-      height={80}
-      priority={priority}
-      className={cn("h-8 w-auto md:h-9", className)}
-    />
+    <span
+      className={cn(
+        "inline-flex items-center gap-2.5 whitespace-nowrap font-sans text-title-sm tracking-tight text-on-surface",
+        className,
+      )}
+      aria-label={BRAND_NAME}
+      data-priority={priority ? "true" : undefined}
+    >
+      <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden />
+      <span>
+        AI <span className="hidden md:inline">Development </span>
+        <span className="md:hidden">Dev </span>
+        Radar
+      </span>
+    </span>
   );
 }

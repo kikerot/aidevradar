@@ -124,39 +124,39 @@ export default async function HowWeTestPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">{copy.eyebrow}</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-tight text-zinc-50">{copy.title}</h1>
-      <p className="mt-6 text-lg leading-relaxed text-zinc-300">{copy.intro}</p>
+      <p className="font-mono text-mono-sm uppercase text-primary">{copy.eyebrow}</p>
+      <h1 className="mt-3 font-display text-headline-lg text-on-surface">{copy.title}</h1>
+      <p className="mt-6 text-lg leading-relaxed text-on-surface-variant">{copy.intro}</p>
 
       <div className="mt-10 space-y-6">
         {copy.steps.map((step) => (
-          <section key={step.title} className="rounded-3xl border border-white/10 bg-white/[0.03] p-6">
-            <h2 className="text-xl font-semibold text-zinc-50">{step.title}</h2>
-            <p className="mt-3 text-zinc-300 leading-relaxed">{step.body}</p>
+          <section key={step.title} className="rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
+            <h2 className="font-sans text-title-lg text-on-surface">{step.title}</h2>
+            <p className="mt-3 text-on-surface-variant leading-relaxed">{step.body}</p>
           </section>
         ))}
       </div>
 
       <section className="mt-10">
-        <h2 className="text-xl font-semibold text-zinc-50">{copy.caveatsTitle}</h2>
-        <ul className="mt-4 space-y-2 text-zinc-300">
+        <h2 className="font-sans text-title-lg text-on-surface">{copy.caveatsTitle}</h2>
+        <ul className="mt-4 space-y-2 text-on-surface-variant">
           {copy.caveats.map((caveat) => (
             <li key={caveat} className="flex gap-2">
-              <span className="text-signal">–</span>
+              <span className="text-primary">–</span>
               <span>{caveat}</span>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="mt-10 rounded-3xl border border-signal/20 bg-signal/[0.06] p-6">
-        <h2 className="text-xl font-semibold text-zinc-50">{copy.repoTitle}</h2>
-        <p className="mt-3 text-zinc-300 leading-relaxed">{copy.repoBody}</p>
+      <section className="mt-10 rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
+        <h2 className="font-sans text-title-lg text-on-surface">{copy.repoTitle}</h2>
+        <p className="mt-3 text-on-surface-variant leading-relaxed">{copy.repoBody}</p>
         <a
           href={REPO_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-4 inline-block rounded-full border border-signal/30 px-4 py-2 text-sm text-signal hover:bg-signal/10"
+          className="mt-4 inline-block rounded bg-primary px-4 py-2 font-sans text-label-lg text-on-primary hover:bg-on-primary-container"
         >
           {copy.repoCta}
         </a>
@@ -165,13 +165,13 @@ export default async function HowWeTestPage() {
       <nav className="mt-10 flex flex-wrap gap-3 text-sm">
         <a
           href={withLocalePath("/models", locale)}
-          className="rounded-full border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5"
+          className="rounded border border-outline-variant px-4 py-2 font-sans text-label-lg text-on-surface-variant hover:text-on-surface"
         >
           {copy.modelsCta}
         </a>
         <a
           href={withLocalePath("/methodology", locale)}
-          className="rounded-full border border-white/15 px-4 py-2 text-zinc-200 hover:bg-white/5"
+          className="rounded border border-outline-variant px-4 py-2 font-sans text-label-lg text-on-surface-variant hover:text-on-surface"
         >
           {copy.methodologyCta}
         </a>
