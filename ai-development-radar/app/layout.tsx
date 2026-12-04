@@ -4,6 +4,7 @@ import { ConsentProvider } from "@/components/radar/consent/consent-provider";
 import { SiteFooter } from "@/components/radar/site-footer";
 import { SiteHeader } from "@/components/radar/site-header";
 import { LanguageProvider } from "@/components/radar/language-provider";
+import { ThemeProvider } from "@/components/radar/theme-provider";
 import { JsonLd } from "@/components/radar/json-ld";
 import { BRAND_COLORS, BRAND_NAME } from "@/lib/brand";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
@@ -37,7 +38,10 @@ const mono = Geist_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: BRAND_COLORS.ink,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F7F5F0" },
+    { media: "(prefers-color-scheme: dark)", color: BRAND_COLORS.ink },
+  ],
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -94,16 +98,18 @@ export default async function RootLayout({
 }>) {
   const locale = await getRequestLocale();
   return (
-    <html lang={htmlLang(locale)} className="dark" suppressHydrationWarning>
+    <html lang={htmlLang(locale)} suppressHydrationWarning>
       <body className={`${display.variable} ${sans.variable} ${mono.variable} ${sans.className} min-h-screen font-sans text-on-surface`}>
-        <JsonLd data={siteJsonLd(locale)} />
-        <LanguageProvider initialLocale={locale}>
-          <ConsentProvider>
-            <SiteHeader />
-            {children}
-            <SiteFooter />
-          </ConsentProvider>
-        </LanguageProvider>
+        <ThemeProvider>
+          <JsonLd data={siteJsonLd(locale)} />
+          <LanguageProvider initialLocale={locale}>
+            <ConsentProvider>
+              <SiteHeader />
+              {children}
+              <SiteFooter />
+            </ConsentProvider>
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

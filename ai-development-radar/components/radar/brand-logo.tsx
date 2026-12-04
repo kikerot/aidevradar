@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/radar/brand-mark";
 import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,7 @@ export function BrandLogo({
       aria-label={BRAND_NAME}
       data-priority={priority ? "true" : undefined}
     >
-      <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden />
+      <BrandMark className="size-6" />
       <span>
         AI <span className="hidden md:inline">Development </span>
         <span className="md:hidden">Dev </span>

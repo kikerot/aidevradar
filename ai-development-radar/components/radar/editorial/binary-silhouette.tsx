@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
 import { Pause, Play } from "lucide-react";
 import { useI18n } from "@/components/radar/language-provider";
 
@@ -181,6 +182,7 @@ function buildMasks(): Mask[] {
 
 export function BinarySilhouette() {
   const { locale } = useI18n();
+  const { resolvedTheme } = useTheme();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pausedRef = useRef(false);
   const [paused, setPaused] = useState(false);
@@ -199,6 +201,9 @@ export function BinarySilhouette() {
 
     const masks = buildMasks();
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const dark = resolvedTheme !== "light";
+    const litColor = dark ? "rgba(241, 238, 230, 0.72)" : "rgba(28, 27, 25, 0.78)";
+    const dimColor = dark ? "rgba(172, 171, 169, 0.07)" : "rgba(28, 27, 25, 0.10)";
     if (reduced) {
       pausedRef.current = true;
       setPaused(true);
@@ -246,7 +251,7 @@ export function BinarySilhouette() {
             else if (ms < 5000) lit = true;
             else if (ms < 7000) lit = mask.dist[r][c] > ((ms - 5000) / 2000) * 4.5;
           }
-          ctx.fillStyle = lit ? "rgba(241, 238, 230, 0.72)" : "rgba(172, 171, 169, 0.07)";
+          ctx.fillStyle = lit ? litColor : dimColor;
           ctx.fillText(digit, c * cw + cw / 2, r * ch + ch / 2);
         }
       }
@@ -270,7 +275,7 @@ export function BinarySilhouette() {
     if (!reduced) frame = requestAnimationFrame(tick);
 
     return () => cancelAnimationFrame(frame);
-  }, [locale]);
+  }, [locale, resolvedTheme]);
 
   return (
     <div className="relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded border border-outline-variant bg-surface-container-low p-gutter-md">

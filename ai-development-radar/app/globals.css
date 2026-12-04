@@ -4,14 +4,74 @@
 
 @layer base {
   :root {
+    color-scheme: light;
+
+    --surface: #f7f5f0;
+    --surface-container-low: #ffffff;
+    --surface-container: #f1eee8;
+    --surface-container-high: #e7e2d8;
+    --on-surface: #1c1b19;
+    --on-surface-variant: #5f5b53;
+    --outline: #c9c3b8;
+    --outline-variant: #ddd8ce;
+    --primary: #8a4f0a;
+    --on-primary: #fff8ec;
+    --primary-container: #f6e3c2;
+    --on-primary-container: #3a2508;
+    --success: #1f7a48;
+    --error: #b3261e;
+
+    --background: 40 20% 96%;
+    --foreground: 40 6% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 40 6% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 40 6% 10%;
+    --primary-foreground: #fff8ec;
+    --secondary: 40 12% 90%;
+    --secondary-foreground: 40 6% 10%;
+    --muted: 40 12% 90%;
+    --muted-foreground: 40 4% 38%;
+    --accent: 33 82% 30%;
+    --accent-foreground: 40 40% 96%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 40 10% 80%;
+    --input: 40 10% 80%;
+    --ring: 33 82% 30%;
+    --chart-1: 33 82% 30%;
+    --chart-2: 145 42% 32%;
+    --chart-3: 40 4% 38%;
+    --chart-4: 40 10% 80%;
+    --chart-5: 33 50% 45%;
+    --radius: 4px;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --surface: #111211;
+    --surface-container-low: #171817;
+    --surface-container: #1b1c1b;
+    --surface-container-high: #232422;
+    --on-surface: #f1eee6;
+    --on-surface-variant: #acaba9;
+    --outline: #464745;
+    --outline-variant: #272826;
+    --primary: #f0ba63;
+    --on-primary: #281800;
+    --primary-container: #432c00;
+    --on-primary-container: #ffdeae;
+    --success: #6cc08a;
+    --error: #ff897d;
+
     --background: 120 3% 7%;
     --foreground: 40 23% 92%;
     --card: 120 4% 9%;
     --card-foreground: 40 23% 92%;
     --popover: 120 4% 9%;
     --popover-foreground: 40 23% 92%;
-    --primary: 37 82% 66%;
-    --primary-foreground: 30 100% 8%;
+    --primary-foreground: #281800;
     --secondary: 120 4% 13%;
     --secondary-foreground: 40 23% 92%;
     --muted: 120 4% 13%;
@@ -28,28 +88,6 @@
     --chart-3: 40 3% 67%;
     --chart-4: 120 3% 22%;
     --chart-5: 37 50% 40%;
-    --radius: 4px;
-  }
-  .dark {
-    --background: 120 3% 7%;
-    --foreground: 40 23% 92%;
-    --card: 120 4% 9%;
-    --card-foreground: 40 23% 92%;
-    --popover: 120 4% 9%;
-    --popover-foreground: 40 23% 92%;
-    --primary: 37 82% 66%;
-    --primary-foreground: 30 100% 8%;
-    --secondary: 120 4% 13%;
-    --secondary-foreground: 40 23% 92%;
-    --muted: 120 4% 13%;
-    --muted-foreground: 40 3% 67%;
-    --accent: 37 82% 66%;
-    --accent-foreground: 30 100% 8%;
-    --destructive: 5 100% 75%;
-    --destructive-foreground: 0 100% 13%;
-    --border: 120 3% 15%;
-    --input: 120 3% 15%;
-    --ring: 37 82% 66%;
   }
 }
 
@@ -57,25 +95,25 @@
   * {
     @apply border-border;
   }
-  html {
-    color-scheme: dark;
-  }
   body {
     @apply bg-surface text-on-surface antialiased;
+    transition:
+      background-color 180ms ease-out,
+      color 180ms ease-out;
   }
   ::selection {
-    background: rgb(240 186 99 / 0.3);
-    color: #f1eee6;
+    background: color-mix(in srgb, var(--primary) 30%, transparent);
+    color: var(--on-surface);
   }
   :focus-visible {
-    outline: 2px solid rgb(240 186 99 / 0.8);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
 }
 
 @layer utilities {
   .text-brand-gradient {
-    color: #f1eee6;
+    color: var(--on-surface);
   }
   .font-mono {
     font-variant-numeric: tabular-nums;

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { BrandLogo } from "@/components/radar/brand-logo";
 import { LanguageSwitcher } from "@/components/radar/language-switcher";
+import { ThemeToggle } from "@/components/radar/theme-toggle";
 import { LocaleLink } from "@/components/radar/locale-link";
 import { useI18n } from "@/components/radar/language-provider";
 import {
@@ -183,19 +184,23 @@ export function SiteHeader() {
             label={t("header.search")}
             placeholder={locale === "en" ? "Search models, repos, MCP..." : "Buscar modelos, repos, MCP..."}
           />
+          <ThemeToggle />
           <LanguageSwitcher />
         </div>
 
-        <button
-          type="button"
-          className="inline-flex size-10 items-center justify-center rounded border border-outline-variant text-on-surface lg:hidden"
-          aria-expanded={open}
-          aria-controls={drawerId}
-          aria-label={t("header.openMenu")}
-          onClick={() => setOpen(true)}
-        >
-          <Menu className="size-5" aria-hidden />
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="inline-flex size-10 items-center justify-center rounded border border-outline-variant text-on-surface"
+            aria-expanded={open}
+            aria-controls={drawerId}
+            aria-label={t("header.openMenu")}
+            onClick={() => setOpen(true)}
+          >
+            <Menu className="size-5" aria-hidden />
+          </button>
+        </div>
       </div>
 
       <dialog
@@ -270,7 +275,10 @@ export function SiteHeader() {
               placeholder={t("header.searchPlaceholder")}
               className="w-full"
             />
-            <LanguageSwitcher />
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <LanguageSwitcher />
+            </div>
           </div>
         </div>
       </dialog>
