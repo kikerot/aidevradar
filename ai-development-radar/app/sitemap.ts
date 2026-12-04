@@ -6,6 +6,11 @@ import { getSiteUrl, TYPE_SECTION, type RadarType } from "@/lib/site";
 import { withLocalePath } from "@/lib/i18n/routing";
 import type { Locale } from "@/lib/i18n/config";
 
+// Keep the sitemap static and revalidate hourly. Googlebot should never wait
+// for the database pooler when fetching it.
+export const revalidate = 3600;
+export const dynamic = "force-static";
+
 function entry(
   path: string,
   extras: Partial<MetadataRoute.Sitemap[number]> = {},
