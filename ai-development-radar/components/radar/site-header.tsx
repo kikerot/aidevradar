@@ -81,7 +81,7 @@ function SearchField({
         id={id}
         name="q"
         placeholder={placeholder}
-        className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-8 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none xl:w-52"
+        className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-8 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none xl:w-48"
       />
     </form>
   );
@@ -158,7 +158,7 @@ export function SiteHeader() {
           <LocaleLink href="/" className="shrink-0">
             <BrandLogo priority />
           </LocaleLink>
-          <nav className="hidden items-center gap-5 xl:flex" aria-label={t("home.kicker")}>
+          <nav className="hidden items-center gap-4 xl:flex" aria-label={t("home.kicker")}>
             <LocaleLink href="/" className={navLinkClass(radarActive)} aria-current={radarActive ? "page" : undefined}>
               {t("nav.radar")}
             </LocaleLink>
@@ -186,7 +186,7 @@ export function SiteHeader() {
             id={searchId}
             locale={locale}
             label={t("header.search")}
-            placeholder={locale === "en" ? "Search models, repos, MCP..." : "Buscar modelos, repos, MCP..."}
+            placeholder={locale === "en" ? "Search the radar" : "Buscar en el radar"}
           />
           <ThemeToggle />
           <LanguageSwitcher />
