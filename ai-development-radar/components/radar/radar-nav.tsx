@@ -17,35 +17,35 @@ export function RadarNav({
   formatDate: (date: string) => string;
 }) {
   return (
-    <nav className="mt-16 border-t border-white/10 pt-8" aria-label="Radar editions">
+    <nav className="mt-16 border-t border-outline-variant pt-8" aria-label="Radar editions">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         {previous ? (
           <LocaleLink
             href={`/radar/${previous.radar_date}`}
-            className="text-sm text-zinc-400 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+            className="text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
           >
             ← {previousLabel}
-            <span className="mt-1 block font-medium text-zinc-200">{formatDate(previous.radar_date)}</span>
+            <span className="mt-1 block font-medium text-on-surface">{formatDate(previous.radar_date)}</span>
           </LocaleLink>
         ) : (
-          <span className="text-sm text-zinc-600">{previousLabel}</span>
+          <span className="text-sm text-on-surface-variant">{previousLabel}</span>
         )}
         <LocaleLink
           href="/radar"
-          className="text-sm text-zinc-400 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+          className="text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
         >
           {archiveLabel}
         </LocaleLink>
         {next ? (
           <LocaleLink
             href={`/radar/${next.radar_date}`}
-            className="text-right text-sm text-zinc-400 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+            className="text-right text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
           >
             {nextLabel} →
-            <span className="mt-1 block font-medium text-zinc-200">{formatDate(next.radar_date)}</span>
+            <span className="mt-1 block font-medium text-on-surface">{formatDate(next.radar_date)}</span>
           </LocaleLink>
         ) : (
-          <span className="text-right text-sm text-zinc-600">{nextLabel}</span>
+          <span className="text-right text-sm text-on-surface-variant">{nextLabel}</span>
         )}
       </div>
     </nav>

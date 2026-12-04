@@ -95,11 +95,11 @@ export function ToolDetailView({
         {logo ? (
           // Official-domain host only; next/image remotePatterns stay closed.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo} alt="" width={48} height={48} className="size-12 rounded-xl border border-white/10 object-contain" />
+          <img src={logo} alt="" width={48} height={48} className="size-12 rounded-xl border border-outline-variant object-contain" />
         ) : null}
         <div>
-          <h1 className="text-4xl font-semibold tracking-tight text-zinc-50">{item.name}</h1>
-          {item.provider ? <p className="mt-2 text-zinc-400">{t("entity.provider", { name: item.provider })}</p> : null}
+          <h1 className="text-4xl font-semibold tracking-tight text-on-surface">{item.name}</h1>
+          {item.provider ? <p className="mt-2 text-on-surface-variant">{t("entity.provider", { name: item.provider })}</p> : null}
         </div>
       </div>
       <div className="mt-4 flex flex-wrap gap-4 text-sm">
@@ -144,19 +144,19 @@ export function ToolDetailView({
 
       <section className="mt-10 space-y-6">
         <div>
-          <h2 className="text-lg font-semibold text-zinc-50">{t("entity.whatIs", { name: item.name })}</h2>
-          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">{summary}</p>
+          <h2 className="text-lg font-semibold text-on-surface">{t("entity.whatIs", { name: item.name })}</h2>
+          <p className="mt-3 max-w-3xl text-on-surface-variant leading-relaxed">{summary}</p>
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-zinc-50">{t("entity.why")}</h2>
-          <p className="mt-3 max-w-3xl text-zinc-300 leading-relaxed">{why}</p>
+          <h2 className="text-lg font-semibold text-on-surface">{t("entity.why")}</h2>
+          <p className="mt-3 max-w-3xl text-on-surface-variant leading-relaxed">{why}</p>
         </div>
         {useCases.length ? (
           <div>
-            <h2 className="text-lg font-semibold text-zinc-50">{t("entity.useCases")}</h2>
+            <h2 className="text-lg font-semibold text-on-surface">{t("entity.useCases")}</h2>
             <ul className="mt-3 flex flex-wrap gap-2">
               {useCases.map((useCase) => (
-                <li key={useCase} className="rounded-full border border-white/10 px-3 py-1 text-sm text-zinc-300">
+                <li key={useCase} className="rounded-full border border-outline-variant px-3 py-1 text-sm text-on-surface-variant">
                   {useCase}
                 </li>
               ))}
@@ -166,18 +166,18 @@ export function ToolDetailView({
       </section>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold text-zinc-50">{t("tools.history")}</h2>
+        <h2 className="text-lg font-semibold text-on-surface">{t("tools.history")}</h2>
         {snapshots.length ? (
-          <ul className="mt-4 space-y-2 text-sm text-zinc-400">
+          <ul className="mt-4 space-y-2 text-sm text-on-surface-variant">
             {snapshots.map((row) => {
               const money = formatToolMoney(row.price, row.currency, locale);
               const when = formatToolDate(row.captured_at, locale);
               return (
-                <li key={row.id} className="flex flex-wrap justify-between gap-2 border-b border-white/5 py-2">
+                <li key={row.id} className="flex flex-wrap justify-between gap-2 border-b border-outline-variant/60 py-2">
                   <span>
                     {when ?? t("tools.snapshotAt")} · {row.plan_slug}
                   </span>
-                  <span className="font-mono text-zinc-200">
+                  <span className="font-mono text-on-surface">
                     {money ?? "—"}
                     {formatBillingPeriod(row.billing_period, locale)
                       ? ` ${formatBillingPeriod(row.billing_period, locale)}`
@@ -189,28 +189,28 @@ export function ToolDetailView({
             })}
           </ul>
         ) : (
-          <p className="mt-3 text-sm text-zinc-500">{t("tools.noHistory")}</p>
+          <p className="mt-3 text-sm text-on-surface-variant">{t("tools.noHistory")}</p>
         )}
       </section>
 
       <section className="mt-10">
-        <h2 className="text-lg font-semibold text-zinc-50">{t("tools.events")}</h2>
+        <h2 className="text-lg font-semibold text-on-surface">{t("tools.events")}</h2>
         {events.length ? (
           <ul className="mt-4 space-y-3">
             {events.map((event) => (
-              <li key={event.id} className="rounded-2xl border border-white/10 p-4">
+              <li key={event.id} className="rounded-2xl border border-outline-variant p-4">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-signal">
                   {t(eventTypeMessageKey(event.event_type))}
                 </p>
-                <p className="mt-1 font-medium text-zinc-100">{event.title ?? t(eventTypeMessageKey(event.event_type))}</p>
-                {event.summary ? <p className="mt-2 text-sm text-zinc-400">{event.summary}</p> : null}
+                <p className="mt-1 font-medium text-on-surface">{event.title ?? t(eventTypeMessageKey(event.event_type))}</p>
+                {event.summary ? <p className="mt-2 text-sm text-on-surface-variant">{event.summary}</p> : null}
                 {event.previous_value || event.new_value ? (
-                  <p className="mt-2 font-mono text-sm text-zinc-300">
+                  <p className="mt-2 font-mono text-sm text-on-surface-variant">
                     {event.previous_value ?? "—"} → {event.new_value ?? "—"}
                     {event.percentage_change != null ? ` (${Number(event.percentage_change)}%)` : ""}
                   </p>
                 ) : null}
-                <p className="mt-2 text-xs text-zinc-500">{formatToolDate(event.detected_at, locale)}</p>
+                <p className="mt-2 text-xs text-on-surface-variant">{formatToolDate(event.detected_at, locale)}</p>
                 {event.source_url ? (
                   <a
                     href={event.source_url}
@@ -225,13 +225,13 @@ export function ToolDetailView({
             ))}
           </ul>
         ) : (
-          <p className="mt-3 text-sm text-zinc-500">{t("tools.noEvents")}</p>
+          <p className="mt-3 text-sm text-on-surface-variant">{t("tools.noEvents")}</p>
         )}
       </section>
 
       {item.github_url ? (
         <section className="mt-10">
-          <h2 className="text-lg font-semibold text-zinc-50">{t("tools.adoption")}</h2>
+          <h2 className="text-lg font-semibold text-on-surface">{t("tools.adoption")}</h2>
           <a
             href={item.github_url}
             target="_blank"
@@ -246,7 +246,7 @@ export function ToolDetailView({
       <ToolRelations relations={relations} />
 
       <p className="mt-10 text-sm">
-        <LocaleLink href="/tools" className="text-zinc-400 hover:text-zinc-100">
+        <LocaleLink href="/tools" className="text-on-surface-variant hover:text-on-surface">
           {t("types.tool")}
         </LocaleLink>
       </p>

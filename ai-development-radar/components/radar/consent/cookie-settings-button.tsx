@@ -16,7 +16,7 @@ export function CookieSettingsButton() {
       onClick={openPreferences}
       aria-label={t("consent.openSettings")}
       title={t("consent.openSettings")}
-      className="fixed bottom-4 left-4 z-[70] inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-zinc-950/90 text-zinc-300 shadow-lg shadow-black/40 backdrop-blur transition hover:border-signal/50 hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 sm:bottom-5 sm:left-5"
+      className="fixed bottom-4 left-4 z-[70] inline-flex h-11 w-11 items-center justify-center rounded-full border border-outline-variant bg-surface/90 text-on-surface-variant shadow-lg shadow-black/40 backdrop-blur transition hover:border-signal/50 hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70 sm:bottom-5 sm:left-5"
     >
       <Cookie className="h-4 w-4" aria-hidden />
     </button>

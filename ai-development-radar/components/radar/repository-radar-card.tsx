@@ -38,52 +38,52 @@ export function RepositoryRadarCard({
       className={cn(
         "rounded-2xl border p-4",
         level === "breakout" && "border-beam/40 bg-beam/[0.12]",
-        level === "must_try" && "border-signal/25 bg-white/[0.03]",
-        level !== "breakout" && level !== "must_try" && "border-white/10",
+        level === "must_try" && "border-signal/25 bg-surface-container-low",
+        level !== "breakout" && level !== "must_try" && "border-outline-variant",
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono text-xs text-zinc-500">#{rank}</p>
+          <p className="font-mono text-xs text-on-surface-variant">#{rank}</p>
           <h3 className="mt-1 text-lg">
             <ItemLink name={item.name} type="repo" slug={item.slug} />
           </h3>
         </div>
         <RadarLevelPopover level={level} label={labels.badge} size="sm" />
       </div>
-      {blurb ? <p className="mt-2 text-sm leading-relaxed text-zinc-400">{blurb}</p> : null}
+      {blurb ? <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">{blurb}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <TrendBadge status={item.trend_status} label={labels.trendStatus ?? ""} />
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
         <div>
-          <dt className="text-zinc-500">{labels.stars}</dt>
-          <dd className="font-mono text-zinc-100">{labels.starsValue}</dd>
+          <dt className="text-on-surface-variant">{labels.stars}</dt>
+          <dd className="font-mono text-on-surface">{labels.starsValue}</dd>
         </div>
         <div>
-          <dt className="text-zinc-500">{labels.plus24h}</dt>
-          <dd className="font-mono text-zinc-100">{labels.plus24hValue}</dd>
+          <dt className="text-on-surface-variant">{labels.plus24h}</dt>
+          <dd className="font-mono text-on-surface">{labels.plus24hValue}</dd>
         </div>
         <div>
-          <dt className="text-zinc-500">{labels.plus7d}</dt>
-          <dd className="font-mono text-zinc-100">{labels.plus7dValue}</dd>
+          <dt className="text-on-surface-variant">{labels.plus7d}</dt>
+          <dd className="font-mono text-on-surface">{labels.plus7dValue}</dd>
         </div>
         <div>
-          <dt className="text-zinc-500">{labels.growth}</dt>
-          <dd className="font-mono text-zinc-100">{labels.growthValue}</dd>
+          <dt className="text-on-surface-variant">{labels.growth}</dt>
+          <dd className="font-mono text-on-surface">{labels.growthValue}</dd>
         </div>
         <div>
-          <dt className="text-zinc-500">{labels.trend}</dt>
-          <dd className="font-mono text-zinc-100">{labels.trendValue}</dd>
+          <dt className="text-on-surface-variant">{labels.trend}</dt>
+          <dd className="font-mono text-on-surface">{labels.trendValue}</dd>
         </div>
         <div>
-          <dt className="text-zinc-500">{labels.value}</dt>
-          <dd className="font-mono text-zinc-100">{labels.valueScore}</dd>
+          <dt className="text-on-surface-variant">{labels.value}</dt>
+          <dd className="font-mono text-on-surface">{labels.valueScore}</dd>
         </div>
       </dl>
       {item.why_it_matters ? (
-        <p className="mt-4 text-sm text-zinc-400">
-          <span className="text-zinc-500">{labels.why} </span>
+        <p className="mt-4 text-sm text-on-surface-variant">
+          <span className="text-on-surface-variant">{labels.why} </span>
           {item.why_it_matters}
         </p>
       ) : null}

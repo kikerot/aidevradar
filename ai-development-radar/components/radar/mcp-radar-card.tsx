@@ -37,7 +37,7 @@ export function McpRadarCard({
   ].filter((chip): chip is string => Boolean(chip));
 
   return (
-    <article className="rounded-2xl border border-white/10 p-5">
+    <article className="rounded-2xl border border-outline-variant p-5">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-lg">
           <ItemLink name={item.name} type="mcp" slug={item.slug} />
@@ -48,13 +48,13 @@ export function McpRadarCard({
           label={labels.badge}
         />
       </div>
-      {blurb ? <p className="mt-3 text-sm leading-relaxed text-zinc-400">{blurb}</p> : null}
+      {blurb ? <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">{blurb}</p> : null}
       {chips.length ? (
         <ul className="mt-3 flex flex-wrap gap-2">
           {chips.map((chip) => (
             <li
               key={chip}
-              className="rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-zinc-400"
+              className="rounded-full border border-outline-variant px-2.5 py-0.5 text-[11px] uppercase tracking-[0.12em] text-on-surface-variant"
             >
               {chip}
             </li>
@@ -68,8 +68,8 @@ export function McpRadarCard({
         <RadarScore score={item.radar_score} size="sm" label={labels.radarCaption} />
       </div>
       {item.why_it_matters ? (
-        <p className="mt-4 text-sm text-zinc-400">
-          <span className="text-zinc-500">{labels.why} </span>
+        <p className="mt-4 text-sm text-on-surface-variant">
+          <span className="text-on-surface-variant">{labels.why} </span>
           {item.why_it_matters}
         </p>
       ) : null}

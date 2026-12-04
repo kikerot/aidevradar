@@ -20,7 +20,6 @@ import { cn } from "@/lib/utils";
 const TRENDING = [
   { href: "/trending", key: "nav.trending" },
   { href: "/new", key: "nav.nuevo" },
-  { href: "/news", key: "nav.news" },
   { href: "/price-drops", key: "nav.drops" },
 ] as const;
 
@@ -158,7 +157,7 @@ export function SiteHeader() {
           <LocaleLink href="/" className="shrink-0">
             <BrandLogo priority />
           </LocaleLink>
-          <nav className="hidden items-center gap-4 xl:flex" aria-label={t("home.kicker")}>
+          <nav className="hidden items-center gap-3 lg:flex xl:gap-4" aria-label={t("home.kicker")}>
             <LocaleLink href="/" className={navLinkClass(radarActive)} aria-current={radarActive ? "page" : undefined}>
               {t("nav.radar")}
             </LocaleLink>
@@ -181,18 +180,19 @@ export function SiteHeader() {
           </nav>
         </div>
 
-        <div className="hidden items-center gap-gutter-md xl:flex">
+        <div className="hidden items-center gap-gutter-md lg:flex">
           <SearchField
             id={searchId}
             locale={locale}
             label={t("header.search")}
             placeholder={locale === "en" ? "Search the radar" : "Buscar en el radar"}
+            className="hidden xl:block"
           />
           <ThemeToggle />
           <LanguageSwitcher />
         </div>
 
-        <div className="flex items-center gap-2 xl:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button
             type="button"

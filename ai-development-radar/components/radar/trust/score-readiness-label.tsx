@@ -18,9 +18,9 @@ export function ScoreReadinessLabel({
     <span
       className={cn(
         "text-[10px] font-semibold uppercase tracking-[0.12em]",
-        readiness === "ready" && "text-emerald-300",
-        readiness === "preliminary" && "text-amber-300",
-        readiness === "unavailable" && "text-zinc-500",
+        readiness === "ready" && "text-success",
+        readiness === "preliminary" && "text-primary",
+        readiness === "unavailable" && "text-on-surface-variant",
         className,
       )}
       aria-label={label}

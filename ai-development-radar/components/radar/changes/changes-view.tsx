@@ -25,28 +25,28 @@ function SignalEventRow({ event }: { event: SignalEvent }) {
         : null;
 
   const row = (
-    <article className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-4">
+    <article className="rounded-xl border border-outline-variant bg-surface-container-low px-4 py-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <p
             className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${
-              polarity === "positive" ? "text-emerald-400" : "text-amber-400"
+              polarity === "positive" ? "text-success" : "text-primary"
             }`}
           >
             {t(typeKey)}
           </p>
-          <p className="mt-0.5 text-xs text-zinc-500">{t(typeMessageKey(event.entityType))}</p>
-          <h3 className="mt-1 font-medium text-zinc-100">{event.title}</h3>
+          <p className="mt-0.5 text-xs text-on-surface-variant">{t(typeMessageKey(event.entityType))}</p>
+          <h3 className="mt-1 font-medium text-on-surface">{event.title}</h3>
           {event.summary ? (
-            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{event.summary}</p>
+            <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">{event.summary}</p>
           ) : null}
-          <p className="mt-2 text-[10px] uppercase tracking-wider text-zinc-600">
+          <p className="mt-2 text-[10px] uppercase tracking-wider text-on-surface-variant">
             {t("changes.detected")}: {event.detectedAt.slice(0, 16).replace("T", " ")}
             {event.verified ? ` · ${t("changes.verified")}` : ""}
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-2">
-          {metric ? <p className="font-mono text-sm text-zinc-200">{metric}</p> : null}
+          {metric ? <p className="font-mono text-sm text-on-surface">{metric}</p> : null}
           <DataConfidenceBadge level={event.verified ? "high" : "medium"} />
         </div>
       </div>
@@ -99,22 +99,22 @@ export function ChangesView({
   return (
     <article className="mx-auto max-w-4xl px-5 py-10">
       <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-signal">{t("changes.kicker")}</p>
-      <h1 className="mt-2 text-3xl font-semibold text-zinc-50">{t("changes.title")}</h1>
-      <p className="mt-4 text-sm leading-relaxed text-zinc-400">{t("changes.lead")}</p>
+      <h1 className="mt-2 text-3xl font-semibold text-on-surface">{t("changes.title")}</h1>
+      <p className="mt-4 text-sm leading-relaxed text-on-surface-variant">{t("changes.lead")}</p>
 
       {result.stale ? (
-        <p className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-200">
+        <p className="mt-4 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary">
           {t("changes.staleWarning")}
         </p>
       ) : null}
 
       <form className="mt-8 grid gap-4 sm:grid-cols-2" method="get">
-        <label className="block text-xs text-zinc-500">
+        <label className="block text-xs text-on-surface-variant">
           {t("changes.filterType")}
           <select
             name="type"
             defaultValue={query.type ?? "all"}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"
+            className="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
           >
             <option value="all">{t("changes.allTypes")}</option>
             {ALL_SIGNAL_TYPES.map((type) => (
@@ -124,12 +124,12 @@ export function ChangesView({
             ))}
           </select>
         </label>
-        <label className="block text-xs text-zinc-500">
+        <label className="block text-xs text-on-surface-variant">
           {t("changes.filterEntity")}
           <select
             name="entity"
             defaultValue={query.entity ?? "all"}
-            className="mt-1 w-full rounded-lg border border-white/10 bg-zinc-900 px-3 py-2 text-sm text-zinc-100"
+            className="mt-1 w-full rounded-lg border border-outline-variant bg-surface-container-low px-3 py-2 text-sm text-on-surface"
           >
             <option value="all">{t("changes.allEntities")}</option>
             {ENTITY_TYPES.map((entity) => (
@@ -148,7 +148,7 @@ export function ChangesView({
       </form>
 
       {result.events.length === 0 ? (
-        <p className="mt-10 text-sm text-zinc-500">{t("changes.empty")}</p>
+        <p className="mt-10 text-sm text-on-surface-variant">{t("changes.empty")}</p>
       ) : (
         <ol className="mt-8 space-y-3">
           {result.events.map((event) => (
@@ -160,7 +160,7 @@ export function ChangesView({
       )}
 
       {totalPages > 1 ? (
-        <nav className="mt-8 flex items-center justify-between text-sm text-zinc-400" aria-label="Pagination">
+        <nav className="mt-8 flex items-center justify-between text-sm text-on-surface-variant" aria-label="Pagination">
           {query.page > 1 ? (
             <LocaleLink href={buildHref({ page: query.page - 1 })} className="text-signal hover:underline">
               ← {t("changes.prev")}
@@ -181,7 +181,7 @@ export function ChangesView({
         </nav>
       ) : null}
 
-      <p className="mt-10 text-sm text-zinc-500">
+      <p className="mt-10 text-sm text-on-surface-variant">
         <LocaleLink href="/methodology" className="text-signal hover:underline">
           {t("changes.methodologyLink")}
         </LocaleLink>

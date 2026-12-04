@@ -53,7 +53,7 @@ export function VideosView({
         as="h1"
       />
       {!unique.length ? (
-        <p className="mt-8 text-sm text-zinc-500">{empty}</p>
+        <p className="mt-8 text-sm text-on-surface-variant">{empty}</p>
       ) : (
         <>
           {breakout.length ? (

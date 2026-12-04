@@ -28,11 +28,11 @@ const PROVIDER_SLUGS: Record<string, string> = {
 
 const FALLBACK_COLORS = [
   "bg-signal/15 text-signal",
-  "bg-beam/15 text-beamGlow",
-  "bg-emerald-500/15 text-emerald-300",
-  "bg-amber-500/15 text-amber-300",
-  "bg-rose-500/15 text-rose-300",
-  "bg-cyan-500/15 text-cyan-300",
+  "bg-beam/15 text-beam-glow",
+  "bg-emerald-500/15 text-success",
+  "bg-amber-500/15 text-primary",
+  "bg-rose-500/15 text-rose-700 dark:text-rose-300",
+  "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
 ];
 
 function normalize(provider: string | null | undefined): string {
@@ -63,7 +63,7 @@ export function ProviderMark({
   if (slug && !failed) {
     return (
       <img
-        src={`https://cdn.simpleicons.org/${encodeURIComponent(slug)}/white`}
+        src={`https://cdn.simpleicons.org/${encodeURIComponent(slug)}`}
         alt=""
         title={provider || name}
         width={16}

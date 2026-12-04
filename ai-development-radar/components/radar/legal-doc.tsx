@@ -15,7 +15,7 @@ function withMailto(text: string) {
     <Fragment key={index}>
       {part}
       {index < parts.length - 1 ? (
-        <a href={`mailto:${BRAND_EMAIL}`} className="text-zinc-200 underline-offset-2 transition hover:text-zinc-50 hover:underline">
+        <a href={`mailto:${BRAND_EMAIL}`} className="text-on-surface underline-offset-2 transition hover:text-on-surface hover:underline">
           {BRAND_EMAIL}
         </a>
       ) : null}
@@ -40,20 +40,20 @@ export async function LegalDoc({ doc }: { doc: "legal" | "privacy" }) {
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">{t(`${doc}.kicker`)}</p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-zinc-50">{t(`${doc}.title`)}</h1>
-      <p className="mt-3 text-sm text-zinc-500">{t(`${doc}.updated`)}</p>
+      <h1 className="mt-3 text-3xl font-semibold tracking-tight text-on-surface">{t(`${doc}.title`)}</h1>
+      <p className="mt-3 text-sm text-on-surface-variant">{t(`${doc}.updated`)}</p>
       <p className="mt-4 text-sm">
-        <Link href={withLocalePath(otherHref, locale)} className="text-zinc-300 transition hover:text-zinc-50">
+        <Link href={withLocalePath(otherHref, locale)} className="text-on-surface-variant transition hover:text-on-surface">
           {t(`${doc}.other`)}
         </Link>
       </p>
       {sections.map((id) => (
         <section key={id} className="mt-10">
-          <h2 className="text-lg font-semibold text-zinc-50">{t(`${doc}.${id}Title`)}</h2>
+          <h2 className="text-lg font-semibold text-on-surface">{t(`${doc}.${id}Title`)}</h2>
           {t(`${doc}.${id}Body`)
             .split("\n\n")
             .map((paragraph) => (
-              <p key={paragraph} className="mt-3 leading-relaxed text-zinc-400">
+              <p key={paragraph} className="mt-3 leading-relaxed text-on-surface-variant">
                 {withMailto(paragraph)}
               </p>
             ))}

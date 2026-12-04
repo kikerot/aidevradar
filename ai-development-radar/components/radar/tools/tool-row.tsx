@@ -153,7 +153,7 @@ export function ToolDirectoryList({
                 <tr
                   key={item.id}
                   className={cn(
-                    "border-t border-white/5 hover:bg-surface-container-low",
+                    "border-t border-outline-variant/60 hover:bg-surface-container-low",
                     level === "breakout" && "bg-primary/10 hover:bg-primary/15",
                     level === "must_try" && "bg-primary/5",
                   )}

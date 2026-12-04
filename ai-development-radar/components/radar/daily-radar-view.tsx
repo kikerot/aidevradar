@@ -79,7 +79,7 @@ export function DailyRadarView({
         empty={t("daily.signalEmpty")}
       />
       {(edition.price_changes.length > 0 || edition.tools.some((tool) => tool.latest_change)) && (
-        <p className="mt-4 text-sm text-zinc-400">
+        <p className="mt-4 text-sm text-on-surface-variant">
           <LocaleLink href="/changes" className="font-medium text-signal hover:underline">
             {t("daily.changesFeedLink")} →
           </LocaleLink>

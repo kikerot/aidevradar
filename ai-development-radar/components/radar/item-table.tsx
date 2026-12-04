@@ -37,10 +37,10 @@ export function SectionTitle({
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
           {kicker}
         </p>
-        <Heading className="text-xl font-semibold text-zinc-50">{title}</Heading>
+        <Heading className="text-xl font-semibold text-on-surface">{title}</Heading>
       </div>
       {href ? (
-        <LocaleLink href={href} className="text-sm text-zinc-400 hover:text-zinc-100">
+        <LocaleLink href={href} className="text-sm text-on-surface-variant hover:text-on-surface">
           {t("common.viewAll")}
         </LocaleLink>
       ) : null}
@@ -60,7 +60,7 @@ export function RankingTable({
   const { t, locale } = useI18n();
 
   if (!items.length) {
-    return <p className="text-sm text-zinc-500">{t("common.empty")}</p>;
+    return <p className="text-sm text-on-surface-variant">{t("common.empty")}</p>;
   }
 
   if (columns === "homeTop5") {
@@ -72,23 +72,23 @@ export function RankingTable({
           return (
             <li
               key={item.id}
-              className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2.5"
+              className="flex items-center gap-3 rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2.5"
             >
-              <span className="w-5 shrink-0 font-mono text-xs text-zinc-500">{index + 1}</span>
+              <span className="w-5 shrink-0 font-mono text-xs text-on-surface-variant">{index + 1}</span>
               <div className="min-w-0 flex-1">
                 {item.slug ? (
                   <LocaleLink
                     href={itemPath(item.type, item.slug)}
-                    className="block truncate font-medium text-zinc-100 hover:text-signal"
+                    className="block truncate font-medium text-on-surface hover:text-signal"
                   >
                     {item.name}
                   </LocaleLink>
                 ) : (
-                  <p className="truncate text-zinc-100">{item.name}</p>
+                  <p className="truncate text-on-surface">{item.name}</p>
                 )}
-                <p className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                <p className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-on-surface-variant">
                   {t(typeMessageKey(item.type))}
-                  <span className="ml-2 font-mono normal-case tracking-normal text-emerald-400">
+                  <span className="ml-2 font-mono normal-case tracking-normal text-success">
                     {formatPct(change)}
                   </span>
                 </p>
@@ -106,9 +106,9 @@ export function RankingTable({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-2xl border border-white/10">
+      <div className="overflow-x-auto rounded-2xl border border-outline-variant">
         <table className="w-full min-w-[720px] text-left text-sm">
-          <thead className="bg-white/[0.03] text-[11px] uppercase tracking-wider text-zinc-500">
+          <thead className="bg-surface-container-low text-[11px] uppercase tracking-wider text-on-surface-variant">
             <tr>
               <th className="px-4 py-3 font-medium">#</th>
               <th className="px-4 py-3 font-medium">{t("table.name")}</th>
@@ -143,45 +143,45 @@ export function RankingTable({
                 <tr
                   key={item.id}
                   className={cn(
-                    "border-t border-white/5 hover:bg-white/[0.03]",
+                    "border-t border-outline-variant/60 hover:bg-surface-container-low",
                     level === "breakout" && "bg-beam/[0.12] hover:bg-beam/[0.16]",
                     level === "must_try" && "bg-signal/[0.06]",
                   )}
                 >
-                  <td className="px-4 py-3 font-mono text-zinc-500">{index + 1}</td>
+                  <td className="px-4 py-3 font-mono text-on-surface-variant">{index + 1}</td>
                   <td className="px-4 py-3">
                     <div className={columns === "models" ? "flex items-center gap-2" : undefined}>
                       {columns === "models" ? (
                         <ProviderMark provider={item.provider} name={item.name} />
                       ) : null}
                       {item.slug ? (
-                        <LocaleLink href={itemPath(item.type, item.slug)} className="font-medium text-zinc-100 hover:text-signal">
+                        <LocaleLink href={itemPath(item.type, item.slug)} className="font-medium text-on-surface hover:text-signal">
                           {item.name}
                         </LocaleLink>
                       ) : (
-                        <span className="text-zinc-100">{item.name}</span>
+                        <span className="text-on-surface">{item.name}</span>
                       )}
                     </div>
                   </td>
                   {columns === "home" ? (
-                    <td className="px-4 py-3 text-zinc-400">{t(typeMessageKey(item.type))}</td>
+                    <td className="px-4 py-3 text-on-surface-variant">{t(typeMessageKey(item.type))}</td>
                   ) : null}
                   {columns === "repos" || columns === "home" ? (
-                    <td className="px-4 py-3 font-mono text-zinc-300">{formatCompact(item.stars, locale)}</td>
+                    <td className="px-4 py-3 font-mono text-on-surface-variant">{formatCompact(item.stars, locale)}</td>
                   ) : null}
                   {columns === "skills" ? (
-                    <td className="px-4 py-3 font-mono text-zinc-300">{formatCompact(item.installs, locale)}</td>
+                    <td className="px-4 py-3 font-mono text-on-surface-variant">{formatCompact(item.installs, locale)}</td>
                   ) : null}
                   {columns === "models" ? (
                     <>
-                      <td className="px-4 py-3 text-zinc-300">{item.provider ?? "—"}</td>
-                      <td className="px-4 py-3 font-mono text-zinc-300">
+                      <td className="px-4 py-3 text-on-surface-variant">{item.provider ?? "—"}</td>
+                      <td className="px-4 py-3 font-mono text-on-surface-variant">
                         {item.price_input == null ? "—" : `$${Number(item.price_input).toFixed(2)}`}
                       </td>
-                      <td className="px-4 py-3 font-mono text-zinc-300">
+                      <td className="px-4 py-3 font-mono text-on-surface-variant">
                         {item.price_output == null ? "—" : `$${Number(item.price_output).toFixed(2)}`}
                       </td>
-                      <td className="px-4 py-3 font-mono text-zinc-300">
+                      <td className="px-4 py-3 font-mono text-on-surface-variant">
                         {item.context_length
                           ? item.context_length >= 1_000_000
                             ? `${item.context_length / 1_000_000}M`
@@ -190,7 +190,7 @@ export function RankingTable({
                       </td>
                     </>
                   ) : null}
-                  <td className="px-4 py-3 font-mono text-emerald-400">
+                  <td className="px-4 py-3 font-mono text-success">
                     {formatPct(
                       item.type === "skill"
                         ? item.installs_growth_percentage
@@ -198,18 +198,18 @@ export function RankingTable({
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    {trend && trendKey ? <TrendBadge status={trend} label={t(trendKey)} /> : <span className="text-zinc-600">—</span>}
+                    {trend && trendKey ? <TrendBadge status={trend} label={t(trendKey)} /> : <span className="text-on-surface-variant">—</span>}
                   </td>
                   <td className="px-4 py-3">
                     {!showBand && displayScore == null && !item.radar_priority ? (
-                      <span className="text-zinc-600">—</span>
+                      <span className="text-on-surface-variant">—</span>
                     ) : showBand ? (
                       <RadarLevelPopover
                         level={level}
                         label={t(radarMessageKey(item.radar_priority, displayScore))}
                       />
                     ) : (
-                      <span className="text-xs text-zinc-500">{t("trust.analysisPending")}</span>
+                      <span className="text-xs text-on-surface-variant">{t("trust.analysisPending")}</span>
                     )}
                   </td>
                 </tr>

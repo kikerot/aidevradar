@@ -20,21 +20,21 @@ export function RadarArchiveView({
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
       <SectionHeader kicker={t("daily.archiveKicker")} title={t("daily.archiveTitle")} />
-      <p className="max-w-2xl text-lg text-zinc-400">{t("daily.archiveLead")}</p>
+      <p className="max-w-2xl text-lg text-on-surface-variant">{t("daily.archiveLead")}</p>
       {editions.length ? (
         <ol className="mt-10 space-y-3">
           {editions.map((edition) => (
             <li key={edition.radar_date}>
               <LocaleLink
                 href={`/radar/${edition.radar_date}`}
-                className="block rounded-2xl border border-white/10 p-5 transition hover:border-signal/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+                className="block rounded-2xl border border-outline-variant p-5 transition hover:border-signal/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
               >
-                <p className="font-mono text-xs text-zinc-500">{formatRadarDate(edition.radar_date, locale)}</p>
-                <h2 className="mt-1 text-lg font-medium text-zinc-50">
+                <p className="font-mono text-xs text-on-surface-variant">{formatRadarDate(edition.radar_date, locale)}</p>
+                <h2 className="mt-1 text-lg font-medium text-on-surface">
                   {edition.title || t("daily.brand")}
                 </h2>
                 {edition.daily_summary ? (
-                  <p className="mt-2 line-clamp-2 text-sm text-zinc-400">{edition.daily_summary}</p>
+                  <p className="mt-2 line-clamp-2 text-sm text-on-surface-variant">{edition.daily_summary}</p>
                 ) : null}
               </LocaleLink>
             </li>

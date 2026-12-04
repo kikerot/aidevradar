@@ -18,7 +18,7 @@ export function ItemLink({
 }) {
   const radarType = normalizeRadarType(type) as RadarType | null;
   const linkClass = cn(
-    "font-medium text-zinc-50 underline-offset-4 hover:text-signal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70",
+    "font-medium text-on-surface underline-offset-4 hover:text-signal hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70",
     className,
   );
   if (radarType === "video" && href) {
@@ -42,5 +42,5 @@ export function ItemLink({
       </a>
     );
   }
-  return <span className={cn("font-medium text-zinc-50", className)}>{name}</span>;
+  return <span className={cn("font-medium text-on-surface", className)}>{name}</span>;
 }
