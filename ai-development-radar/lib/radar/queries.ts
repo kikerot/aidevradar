@@ -1,6 +1,6 @@
 import { cache } from "react";
 import "server-only";
-import { getSql, withDbTimeout } from "@/lib/db";
+import { getSql, withDbTimeout, withDbTimeoutStrict } from "@/lib/db";
 import type { RadarType } from "@/lib/site";
 import type {
   DailyRadarEdition,
@@ -153,7 +153,7 @@ export async function getCatalog(
 }
 
 export async function getItemBySlug(type: RadarType, slug: string) {
-  return withDbTimeout(async () => {
+  return withDbTimeoutStrict(async () => {
     const sql = getSql();
     const rows = await sql`
       select * from public.radar_catalog
@@ -163,7 +163,7 @@ export async function getItemBySlug(type: RadarType, slug: string) {
       limit 1
     `;
     return (rows[0] as RadarCatalogItem | undefined) ?? null;
-  }, null);
+  });
 }
 
 export async function getItemsBySlugs(type: RadarType, slugs: string[]) {
@@ -391,7 +391,7 @@ export async function getLatestDaily() {
 
 export const getDailyByDate = cache(async (date: string) => {
   if (!isValidRadarDate(date)) return null;
-  return withDbTimeout(async () => {
+  return withDbTimeoutStrict(async () => {
     const sql = getSql();
     type DailyRow = RadarDaily & { status?: string | null; created_at?: string | null };
     const withDate = (row: DailyRow): DailyRow => ({ ...row, radar_date: asDateKey(row.radar_date) });
@@ -435,7 +435,7 @@ export const getDailyByDate = cache(async (date: string) => {
       if (!rows[0]) return null;
       return withDate({ ...(rows[0] as DailyRow), videos: [], tools: [] });
     }
-  }, null);
+  });
 });
 
 async function getCatalogByIds(ids: string[]) {
