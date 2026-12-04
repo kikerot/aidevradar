@@ -234,11 +234,14 @@ cd ai-development-radar
 npm run skills:refresh
 ```
 
-`skills:refresh` ejecuta tres pasos idempotentes:
+`skills:refresh` ejecuta cuatro pasos idempotentes:
 
 1. `skills:enrich:missing`: lee la página pública de cada skill, extrae el `SKILL.md` y pide a Groq (`openai/gpt-oss-120b`) un resumen, un "por qué importa" y tres casos de uso.
-2. `skills:clean`: normaliza el texto y convierte `main_use_cases` en un array JSON.
-3. `skills:classify`: asigna una categoría estable (Diseño y UI, Testing, Cloud, Vídeo, Anti-slop, etc.).
+2. `skills:translate:missing`: traduce resumen, rationale y casos de uso al español (`openai/gpt-oss-20b`).
+3. `skills:clean`: normaliza el texto en ambos idiomas y convierte los casos de uso en arrays JSON.
+4. `skills:classify`: asigna una categoría estable (Diseño y UI, Testing, Cloud, Vídeo, Anti-slop, etc.).
+
+La web sirve el contenido en español o inglés según el selector de idioma: `ai_summary_es`, `why_it_matters_es` y `main_use_cases_es` para `es`, y los campos base para `en`.
 
 La clasificación también detecta los agentes compatibles documentados (`claude`, `gemini`, `grok`, `opencode`, `codex`, `cursor`) y los guarda en `radar_items.skill_systems`.
 

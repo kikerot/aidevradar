@@ -9,6 +9,7 @@ import type {
   RadarDaily,
   RadarMetric,
   RadarNeighbor,
+  SkillProfile,
 } from "@/lib/radar/types";
 import { buildEdition, collectIds, collectNames, isValidRadarDate } from "@/lib/radar/utils";
 
@@ -198,25 +199,81 @@ export async function getItemMetrics(itemId: string, limit = 14) {
   }, [] as RadarMetric[]);
 }
 
-export type SkillProfile = {
-  skill_topic: string | null;
-  skill_systems: string[];
-};
+export async function attachSkillTranslations(items: RadarCatalogItem[]) {
+  const ids = items.filter((item) => item.type === "skill").map((item) => item.id);
+  if (!ids.length) return items;
+  return withDbTimeout(async () => {
+    const sql = getSql();
+    const rows = (await sql`
+      select id, ai_summary_es, why_it_matters_es, main_use_cases_es
+      from public.radar_items
+      where id in ${sql(ids)}
+    `) as Array<{
+      id: string;
+      ai_summary_es: string | null;
+      why_it_matters_es: string | null;
+      main_use_cases_es: string[] | string | null;
+    }>;
+    const byId = new Map(
+      rows.map((row) => {
+        let useCases = row.main_use_cases_es;
+        if (typeof useCases === "string") {
+          try {
+            useCases = JSON.parse(useCases);
+          } catch {
+            useCases = null;
+          }
+        }
+        return [
+          row.id,
+          {
+            ai_summary_es: row.ai_summary_es,
+            why_it_matters_es: row.why_it_matters_es,
+            main_use_cases_es: Array.isArray(useCases) ? useCases : null,
+          },
+        ] as const;
+      }),
+    );
+    return items.map((item) => {
+      const translation = byId.get(item.id);
+      return translation ? { ...item, ...translation } : item;
+    });
+  }, items);
+}
 
 export async function getSkillProfile(itemId: string) {
   return withDbTimeout(async () => {
     const sql = getSql();
     const rows = await sql`
-      select skill_topic, skill_systems
+      select skill_topic, skill_systems, ai_summary_es, why_it_matters_es, main_use_cases_es
       from public.radar_items
       where id = ${itemId} and type = 'skill'
       limit 1
     `;
-    const row = rows[0] as { skill_topic?: string | null; skill_systems?: string[] | null } | undefined;
+    const row = rows[0] as
+      | {
+          skill_topic?: string | null;
+          skill_systems?: string[] | null;
+          ai_summary_es?: string | null;
+          why_it_matters_es?: string | null;
+          main_use_cases_es?: string[] | string | null;
+        }
+      | undefined;
     if (!row) return null;
+    let useCasesEs = row.main_use_cases_es ?? null;
+    if (typeof useCasesEs === "string") {
+      try {
+        useCasesEs = JSON.parse(useCasesEs);
+      } catch {
+        useCasesEs = null;
+      }
+    }
     return {
       skill_topic: row.skill_topic ?? null,
       skill_systems: Array.isArray(row.skill_systems) ? row.skill_systems : [],
+      ai_summary_es: row.ai_summary_es ?? null,
+      why_it_matters_es: row.why_it_matters_es ?? null,
+      main_use_cases_es: Array.isArray(useCasesEs) ? useCasesEs : null,
     } satisfies SkillProfile;
   }, null as SkillProfile | null);
 }

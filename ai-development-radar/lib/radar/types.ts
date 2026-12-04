@@ -13,6 +13,14 @@ export type RadarRecommendationType =
 
 export type RadarLevel = RadarRecommendationType;
 
+export type SkillProfile = {
+  skill_topic: string | null;
+  skill_systems: string[];
+  ai_summary_es: string | null;
+  why_it_matters_es: string | null;
+  main_use_cases_es: string[] | null;
+};
+
 export type TrendStatus = "exploding" | "trending" | "rising" | "stable";
 
 export type InstallDifficulty = "easy" | "medium" | "advanced";
@@ -34,8 +42,11 @@ export type RadarCatalogItem = {
   content_updated_at: string | null;
   description: string | null;
   ai_summary: string | null;
+  ai_summary_es?: string | null;
   why_it_matters: string | null;
+  why_it_matters_es?: string | null;
   main_use_cases: string[] | null;
+  main_use_cases_es?: string[] | null;
   category: string | null;
   skill_topic?: string | null;
   skill_systems?: string[] | null;

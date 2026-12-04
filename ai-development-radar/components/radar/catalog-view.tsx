@@ -5,6 +5,7 @@ import { LocaleLink } from "@/components/radar/locale-link";
 import { JsonLd } from "@/components/radar/item-table";
 import { useI18n } from "@/components/radar/language-provider";
 import { displayRadarScore } from "@/lib/radar/trust/display-score";
+import { skillCategoryLabel } from "@/lib/radar/skills";
 import type { RadarCatalogItem } from "@/lib/radar/types";
 import { typeMessageKey } from "@/lib/i18n";
 import { formatCompact, formatContext, formatPct, formatUsd, getSiteUrl, itemPath, itemUrl } from "@/lib/site";
@@ -77,10 +78,14 @@ export function CatalogView({
     const term = query.trim().toLowerCase();
     if (!term) return items;
     return items.filter((item) => {
-      const signal = item.ai_summary || item.why_it_matters || item.description || "";
-      return `${item.name} ${item.category ?? ""} ${signal}`.toLowerCase().includes(term);
+      const signal =
+        item.type === "skill" && locale === "es"
+          ? item.ai_summary_es || item.why_it_matters_es || item.ai_summary || item.description || ""
+          : item.ai_summary || item.why_it_matters || item.description || "";
+      const category = item.type === "skill" ? skillCategoryLabel(item.category, locale) : item.category;
+      return `${item.name} ${item.category ?? ""} ${category ?? ""} ${signal}`.toLowerCase().includes(term);
     });
-  }, [items, query]);
+  }, [items, query, locale]);
 
   return (
     <main className="mx-auto flex max-w-[1440px] flex-col gap-gutter-xl px-4 py-gutter-xl md:px-page-margin">
@@ -157,7 +162,11 @@ export function CatalogView({
             </thead>
             <tbody className="divide-y divide-outline-variant">
               {filtered.map((item) => {
-                const signal = item.ai_summary || item.why_it_matters || item.description || "—";
+                const signal =
+                  item.type === "skill" && locale === "es"
+                    ? item.ai_summary_es || item.why_it_matters_es || item.ai_summary || item.description || "—"
+                    : item.ai_summary || item.why_it_matters || item.description || "—";
+                const category = item.type === "skill" ? skillCategoryLabel(item.category, locale) : item.category;
                 const value = scoreFor(item);
                 return (
                   <tr key={item.id} className="transition-colors duration-state-change hover:bg-surface-container-low">
@@ -169,9 +178,9 @@ export function CatalogView({
                       ) : (
                         item.name
                       )}
-                      {item.type === "skill" && item.category ? (
+                      {item.type === "skill" && category ? (
                         <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-primary">
-                          {item.category}
+                          {category}
                         </span>
                       ) : null}
                     </td>

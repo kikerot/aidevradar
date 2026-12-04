@@ -3,6 +3,7 @@ import "server-only";
 export { getHomeExecutive, getBiggestPriceDrop } from "@/lib/radar/home";
 
 export {
+  attachSkillTranslations,
   getAlternatives,
   getCatalog,
   getDailyByDate,

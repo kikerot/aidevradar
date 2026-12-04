@@ -13,7 +13,9 @@
     "skills:enrich:missing": "node --env-file=.env.local scripts/enrich-skills.mjs --missing",
     "skills:clean": "node --env-file=.env.local scripts/clean-skill-content.mjs",
     "skills:classify": "node --env-file=.env.local scripts/classify-skills.mjs",
-    "skills:refresh": "npm run skills:enrich:missing && npm run skills:clean && npm run skills:classify",
+    "skills:translate": "node --env-file=.env.local scripts/translate-skills.mjs",
+    "skills:translate:missing": "node --env-file=.env.local scripts/translate-skills.mjs --missing",
+    "skills:refresh": "npm run skills:enrich:missing && npm run skills:translate:missing && npm run skills:clean && npm run skills:classify",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -5,9 +5,10 @@ import { LocaleLink } from "@/components/radar/locale-link";
 import { JsonLd } from "@/components/radar/item-table";
 import { MetricTrendChart } from "@/components/radar/metric-trend-chart";
 import { SystemBadges } from "@/components/radar/system-badges";
+import { skillCategoryLabel } from "@/lib/radar/skills";
 import { TryModelCta } from "@/components/radar/try-model-cta";
 import { useI18n } from "@/components/radar/language-provider";
-import type { RadarCatalogItem, RadarMetric } from "@/lib/radar/types";
+import type { RadarCatalogItem, RadarMetric, SkillProfile } from "@/lib/radar/types";
 import type { FrontierModelNote } from "@/lib/radar/frontier-models";
 import { recommendationMessageKey, typeMessageKey } from "@/lib/i18n";
 import {
@@ -48,22 +49,30 @@ export function EntityView({
   frontierNote?: FrontierModelNote | null;
   comparisons?: RadarCatalogItem[];
   comparisonSlug?: string | null;
-  skillProfile?: { skill_topic: string | null; skill_systems: string[] } | null;
+  skillProfile?: SkillProfile | null;
 }) {
   const { t, locale } = useI18n();
-  const useCases = (Array.isArray(item.main_use_cases) ? item.main_use_cases : []).flatMap((useCase) =>
+  const isSkill = type === "skill";
+  const localizedSummaryEs = skillProfile?.ai_summary_es || item.ai_summary_es;
+  const localizedWhyEs = skillProfile?.why_it_matters_es || item.why_it_matters_es;
+  const localizedUseCasesEs = skillProfile?.main_use_cases_es || item.main_use_cases_es;
+  const useCases = ((isSkill && locale === "es" && localizedUseCasesEs?.length
+    ? localizedUseCasesEs
+    : item.main_use_cases) ?? []).flatMap((useCase) =>
     typeof useCase === "string" && useCase.trim() ? [useCase] : [],
   );
-  const isSkill = type === "skill";
   const repoUrl = isSkill && item.install_url && /^https?:\/\//.test(item.install_url) ? item.install_url : null;
   const summary =
+    (isSkill && locale === "es" && localizedSummaryEs?.trim() && localizedSummaryEs) ||
     (typeof item.ai_summary === "string" && item.ai_summary.trim() && item.ai_summary) ||
     (typeof item.description === "string" && item.description.trim() && item.description) ||
     t("entity.noAnalysis");
   const why =
-    typeof item.why_it_matters === "string" && item.why_it_matters.trim()
+    (isSkill && locale === "es" && localizedWhyEs?.trim() && localizedWhyEs) ||
+    (typeof item.why_it_matters === "string" && item.why_it_matters.trim()
       ? item.why_it_matters
-      : null;
+      : null);
+  const categoryLabel = isSkill ? skillCategoryLabel(item.category, locale) : item.category;
   const displayName = item.name.replace(/^[^:]+:\s*/, "").replace(/\s*\(batch\)$/i, "");
   const site = getSiteUrl();
   const recKey = recommendationMessageKey(item.recommendation);
@@ -145,13 +154,13 @@ export function EntityView({
                   <span>{item.provider}</span>
                 </>
               ) : null}
-              {isSkill && item.category ? (
+              {isSkill && categoryLabel ? (
                 <>
                   <span aria-hidden className="text-outline">
                     ·
                   </span>
                   <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-primary">
-                    {item.category}
+                    {categoryLabel}
                   </span>
                 </>
               ) : null}
@@ -353,7 +362,7 @@ export function EntityView({
                   </p>
                   <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
                     <Tag className="size-3.5" aria-hidden />
-                    {item.category ?? (locale === "en" ? "Agent skill" : "Skill para agentes")}
+                    {categoryLabel ?? (locale === "en" ? "Agent skill" : "Skill para agentes")}
                   </span>
                 </div>
                 <div>
