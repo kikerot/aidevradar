@@ -250,7 +250,8 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
 
 export function localizedUrl(path: string, locale: Locale) {
   const base = getSiteUrl();
-  return `${base}${withLocalePath(path, locale)}`;
+  const localized = withLocalePath(path, locale);
+  return localized === "/" ? base : `${base}${localized}`;
 }
 
 export function languageAlternates(path: string): Record<string, string> {

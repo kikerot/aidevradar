@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getIndexableSitemapRows, getRadarHistory, getIndexableNewsSitemapRows } from "@/lib/radar/server";
 import { COMPARISONS } from "@/lib/radar/comparisons";
-import { languageAlternates } from "@/lib/seo";
-import { getSiteUrl, TYPE_SECTION, type RadarType } from "@/lib/site";
-import { withLocalePath } from "@/lib/i18n/routing";
+import { languageAlternates, localizedUrl } from "@/lib/seo";
+import { TYPE_SECTION, type RadarType } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 
 // Keep the sitemap static and revalidate hourly. Googlebot should never wait
@@ -15,10 +14,9 @@ function entry(
   path: string,
   extras: Partial<MetadataRoute.Sitemap[number]> = {},
 ): MetadataRoute.Sitemap {
-  const base = getSiteUrl();
   const locales: Locale[] = ["es", "en"];
   return locales.map((locale) => ({
-    url: `${base}${withLocalePath(path, locale)}`,
+    url: localizedUrl(path, locale),
     alternates: { languages: languageAlternates(path) },
     changeFrequency: "daily",
     priority: 0.7,
