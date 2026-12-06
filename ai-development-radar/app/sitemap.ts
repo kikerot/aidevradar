@@ -5,10 +5,8 @@ import { languageAlternates, localizedUrl } from "@/lib/seo";
 import { TYPE_SECTION, type RadarType } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 
-// Keep the sitemap static and revalidate hourly. Googlebot should never wait
-// for the database pooler when fetching it.
+// Revalidate hourly so new daily editions enter the sitemap without a deploy.
 export const revalidate = 3600;
-export const dynamic = "force-static";
 
 function entry(
   path: string,
