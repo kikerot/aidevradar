@@ -206,13 +206,49 @@ async function askModel({ name, description, headline, bullets, skillText }) {
 }
 
 const rows = await sql`
-  select slug, name, url, install_url, installs
+  select id, slug, name, url, install_url, installs
   from public.radar_items
   where type = 'skill'
   ${ONLY_MISSING ? sql`and (ai_summary is null or category is null)` : sql``}
   order by installs desc nulls last
   ${LIMIT > 0 ? sql`limit ${LIMIT}` : sql``}
 `;
+
+function slugify(value) {
+  return String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+// Newly collected skills arrive without a slug. Give them one before writing
+// editorial content so that /skills/[slug] is reachable.
+const existingSlugs = new Set(
+  (await sql`select slug from public.radar_items where type = 'skill' and slug is not null`).map(
+    (row) => row.slug,
+  ),
+);
+function uniqueSlug(name) {
+  const base = slugify(name) || "skill";
+  let candidate = base;
+  let suffix = 2;
+  while (existingSlugs.has(candidate)) {
+    candidate = `${base}-${suffix++}`;
+  }
+  existingSlugs.add(candidate);
+  return candidate;
+}
+for (const row of rows) {
+  if (!row.slug) {
+    row.slug = uniqueSlug(row.name);
+    if (!DRY_RUN) {
+      await sql`update public.radar_items set slug = ${row.slug} where id = ${row.id}`;
+    }
+  }
+}
 
 const failures = [];
 const results = [];
@@ -264,7 +300,7 @@ async function worker() {
               analyzed_at = now(),
               content_updated_at = now(),
               analysis_status = 'complete'
-          where slug = ${row.slug} and type = 'skill'
+          where id = ${row.id} and type = 'skill'
         `;
       }
       process.stdout.write(".");
