@@ -34,9 +34,12 @@ export function ToolMobileCard({
   item: RadarCatalogItem;
   rank: number;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const level = radarLevelFrom(item.radar_score, item.radar_priority);
-  const blurb = item.short_description || item.description;
+  const localizedSummary = locale === "es"
+    ? item.ai_summary_es?.trim() || item.ai_summary?.trim()
+    : item.ai_summary?.trim() || item.ai_summary_es?.trim();
+  const blurb = localizedSummary || item.short_description || item.description;
   return (
     <article
       className={cn(

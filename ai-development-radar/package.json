@@ -16,6 +16,7 @@
     "skills:translate": "node --env-file=.env.local scripts/translate-skills.mjs",
     "skills:translate:missing": "node --env-file=.env.local scripts/translate-skills.mjs --missing",
     "skills:refresh": "npm run skills:enrich:missing && npm run skills:translate:missing && npm run skills:clean && npm run skills:classify",
+    "tools:analyze": "node --env-file=../.env --env-file=.env.local scripts/analyze-tools.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

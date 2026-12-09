@@ -63,6 +63,7 @@ export type RadarCatalogItem = {
   supports_reasoning: boolean | null;
   supports_structured_outputs: boolean | null;
   recommendation: string | null;
+  recommendation_reason?: string | null;
   first_seen: string | null;
   external_id: string | null;
   canonical_slug: string | null;

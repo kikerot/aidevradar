@@ -3,6 +3,7 @@
 import { JsonLd } from "@/components/radar/json-ld";
 import { LocaleLink } from "@/components/radar/locale-link";
 import { ScorePills } from "@/components/radar/score-pills";
+import { CheapestPaidText, PricingBadges, VerificationBadge } from "@/components/radar/tools/badges";
 import { ToolPricingSections } from "@/components/radar/tools/tool-pricing-sections";
 import { ToolRelations } from "@/components/radar/tools/tool-relations";
 import { useI18n } from "@/components/radar/language-provider";
@@ -42,16 +43,19 @@ export function ToolDetailView({
   const { t, locale } = useI18n();
   const site = getSiteUrl();
   const logo = toolLogoUrl(item.logo_url, item.official_domain);
+  const pickLocalized = (en?: string | null, es?: string | null) =>
+    (locale === "es" ? es?.trim() || en?.trim() : en?.trim() || es?.trim()) || "";
   const summary =
-    (typeof item.ai_summary === "string" && item.ai_summary.trim() && item.ai_summary) ||
+    pickLocalized(item.ai_summary, item.ai_summary_es) ||
     (typeof item.short_description === "string" && item.short_description.trim() && item.short_description) ||
     (typeof item.description === "string" && item.description.trim() && item.description) ||
     t("entity.noAnalysis");
   const why =
-    typeof item.why_it_matters === "string" && item.why_it_matters.trim()
-      ? item.why_it_matters
-      : t("entity.whyFallback");
-  const useCases = (Array.isArray(item.main_use_cases) ? item.main_use_cases : []).flatMap((useCase) =>
+    pickLocalized(item.why_it_matters, item.why_it_matters_es) || t("entity.whyFallback");
+  const useCaseSource = locale === "es"
+    ? (item.main_use_cases_es?.length ? item.main_use_cases_es : item.main_use_cases)
+    : (item.main_use_cases?.length ? item.main_use_cases : item.main_use_cases_es);
+  const useCases = (Array.isArray(useCaseSource) ? useCaseSource : []).flatMap((useCase) =>
     typeof useCase === "string" && useCase.trim() ? [useCase] : [],
   );
   const pageUrl = itemUrl("tool", item.slug!, locale);
@@ -130,7 +134,13 @@ export function ToolDetailView({
         ) : null}
       </div>
 
-      <div className="mt-8">
+      <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+        <PricingBadges labels={item.pricing_labels} />
+        <CheapestPaidText item={item} />
+        <VerificationBadge verifiedAt={item.pricing_verified_at} />
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center gap-4">
         <ScorePills
           trend={item.trend_score}
           value={item.developer_value_score}

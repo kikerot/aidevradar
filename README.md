@@ -245,7 +245,22 @@ La web sirve el contenido en español o inglés según el selector de idioma: `a
 
 La clasificación también detecta los agentes compatibles documentados (`claude`, `gemini`, `grok`, `opencode`, `codex`, `cursor`) y los guarda en `radar_items.skill_systems`.
 
-### 6. Tests
+### 6. Revisión de herramientas
+
+La ficha editorial y los precios de Tools se generan con:
+
+```powershell
+cd ai-development-radar
+npm run tools:analyze            # solo pendientes
+npm run tools:analyze -- --force # recalcular todo
+npm run tools:analyze -- --slug=claude-code --debug
+```
+
+El script `scripts/analyze-tools.mjs` lee la home, la página de precios y la documentación oficial de cada herramienta (solo acepta la fuente si el dominio o el título siguen siendo de la marca), pide a Gemini (`gemini-2.5-flash`) un resumen bilingüe, "por qué importa", casos de uso, categoría, veredicto y señales de utilidad, y extrae los planes con precios literales. Después guarda `tool_plans`, actualiza `radar_items` y deja que la vista `radar_scores` calcule el Radar Score con los pesos de Tools (utilidad 30, adopción 20, actualizaciones 15, precio/valor 15, madurez 10, comunidad 5, documentación 5).
+
+Las herramientas de código abierto sin precio público se marcan como `OPEN_SOURCE`, `BYOK` o `SELF_HOSTED_FREE`, y las de precio a medida como `ENTERPRISE`.
+
+### 7. Tests
 
 ```powershell
 cd ai-development-radar
