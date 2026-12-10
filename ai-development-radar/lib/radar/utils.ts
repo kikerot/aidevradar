@@ -239,6 +239,10 @@ function baseFromRow(
   summary?: string | null;
   why_it_matters?: string | null;
   selection_reason?: string | null;
+  description_en?: string | null;
+  summary_en?: string | null;
+  why_it_matters_en?: string | null;
+  selection_reason_en?: string | null;
   trend_score?: number | null;
   developer_value?: number | null;
   hype_risk?: number | null;
@@ -264,6 +268,12 @@ function baseFromRow(
     summary: firstString(row.summary, row.ai_summary, catalog?.ai_summary),
     why_it_matters: firstString(row.why_it_matters, catalog?.why_it_matters),
     selection_reason: firstString(row.selection_reason, row.reason),
+    // English editorial variants. The daily JSONB stores Spanish; the catalog base
+    // fields are already English, so they act as the natural fallback.
+    description_en: firstString(row.description_en, catalog?.description, extras?.description),
+    summary_en: firstString(row.summary_en, row.ai_summary_en, catalog?.ai_summary),
+    why_it_matters_en: firstString(row.why_it_matters_en, catalog?.why_it_matters),
+    selection_reason_en: firstString(row.selection_reason_en, row.reason_en),
     trend_score: firstNumber(row.trend_score, catalog?.trend_score),
     developer_value: firstNumber(row.developer_value, row.developer_value_score, catalog?.developer_value_score),
     hype_risk: firstNumber(row.hype_risk, catalog?.hype_risk),
@@ -468,6 +478,7 @@ export function parsePriceChanges(
         current_output: firstNumber(row.current_output, row.price_output, row.price_output_per_million),
         output_change_percentage: firstNumber(row.output_change_percentage),
         why_it_matters: firstString(row.why_it_matters),
+        why_it_matters_en: firstString(row.why_it_matters_en),
       };
     })
     .filter(isSignificantPriceChange)
@@ -495,6 +506,9 @@ export function parseRecommendations(
       why_picked: firstString(row.why_picked, row.reason, row.why_it_matters),
       audience: firstString(row.audience),
       recommended_action: firstString(row.recommended_action, row.action),
+      reason_en: firstString(row.reason_en, row.why_it_matters_en, row.selection_reason_en),
+      summary_en: firstString(row.summary_en, row.reason_en, row.why_it_matters_en),
+      recommended_action_en: firstString(row.recommended_action_en, row.action_en),
       recommendation: normalizePriority(row.recommendation ?? row.radar_priority, score),
       radar_score: score,
       radar_priority: normalizePriority(row.radar_priority ?? row.recommendation, score),
@@ -527,6 +541,8 @@ export function fallbackWorthTrying(edition: Omit<DailyRadarEdition, "try_this_w
       type,
       reason: item.why_it_matters || item.selection_reason || item.summary,
       summary: item.summary,
+      reason_en: item.why_it_matters_en || item.selection_reason_en || item.summary_en,
+      summary_en: item.summary_en,
       recommendation: item.radar_priority ?? item.recommendation,
       radar_score: item.radar_score,
       radar_priority: item.radar_priority,

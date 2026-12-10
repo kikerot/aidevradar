@@ -22,6 +22,7 @@ import { radarMessageKey } from "@/lib/i18n";
 import type { DailyRadarEdition, RadarNeighbor, TrendStatus } from "@/lib/radar/types";
 import { formatRadarDate, formatDelta } from "@/lib/radar/utils";
 import { resolveDailySummary } from "@/lib/radar/compose-signal";
+import { localizeEdition } from "@/lib/radar/localize";
 import { formatCompact, formatContext, formatPct, formatUsd } from "@/lib/site";
 
 function scoreText(value: number | null | undefined): string {
@@ -29,7 +30,7 @@ function scoreText(value: number | null | undefined): string {
 }
 
 export function DailyRadarView({
-  edition,
+  edition: rawEdition,
   previous,
   next,
   canonicalUrl,
@@ -40,6 +41,8 @@ export function DailyRadarView({
   canonicalUrl: string;
 }) {
   const { t, locale } = useI18n();
+  // Surface the English editorial variants on /en, falling back to Spanish.
+  const edition = localizeEdition(rawEdition, locale);
   const dateLabel = formatRadarDate(edition.radar_date, locale);
   const badgeFor = (priority?: string | null, score?: number | null) =>
     t(radarMessageKey(priority, score));

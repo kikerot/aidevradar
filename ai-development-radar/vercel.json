@@ -3,6 +3,10 @@
     {
       "path": "/api/indexnow",
       "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/translate-radar",
+      "schedule": "0 7 * * *"
     }
   ]
 }

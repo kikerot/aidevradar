@@ -266,6 +266,11 @@ export type RadarItemBase = {
   summary?: string | null;
   why_it_matters?: string | null;
   selection_reason?: string | null;
+  // English editorial variants (backfilled by the translate step for the daily edition).
+  description_en?: string | null;
+  summary_en?: string | null;
+  why_it_matters_en?: string | null;
+  selection_reason_en?: string | null;
   trend_score?: number | null;
   developer_value?: number | null;
   hype_risk?: number | null;
@@ -362,6 +367,7 @@ export type PriceChange = {
   current_output?: number | null;
   output_change_percentage?: number | null;
   why_it_matters?: string | null;
+  why_it_matters_en?: string | null;
 };
 
 export type RadarRecommendation = {
@@ -370,7 +376,9 @@ export type RadarRecommendation = {
   name: string;
   type?: RadarType | string | null;
   reason?: string | null;
+  reason_en?: string | null;
   summary?: string | null;
+  summary_en?: string | null;
   recommendation?: RadarRecommendationType | string | null;
   radar_score?: number | null;
   radar_priority?: RadarRecommendationType | string | null;
@@ -390,6 +398,7 @@ export type RadarRecommendation = {
   why_picked?: string | null;
   audience?: string | null;
   recommended_action?: string | null;
+  recommended_action_en?: string | null;
 };
 
 export type RadarNeighbor = {
