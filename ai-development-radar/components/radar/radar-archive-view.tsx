@@ -21,6 +21,12 @@ export function RadarArchiveView({
     <main className="mx-auto max-w-3xl px-5 py-12">
       <SectionHeader kicker={t("daily.archiveKicker")} title={t("daily.archiveTitle")} />
       <p className="max-w-2xl text-lg text-on-surface-variant">{t("daily.archiveLead")}</p>
+      <LocaleLink
+        href="/hemeroteca"
+        className="mt-5 inline-flex items-center gap-2 rounded-full border border-signal/40 bg-signal/10 px-4 py-2 text-sm font-semibold text-signal transition hover:bg-signal/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+      >
+        {t("hemeroteca.title")} →
+      </LocaleLink>
       {editions.length ? (
         <ol className="mt-10 space-y-3">
           {editions.map((edition) => (

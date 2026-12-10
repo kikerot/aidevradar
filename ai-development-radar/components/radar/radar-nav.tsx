@@ -31,7 +31,7 @@ export function RadarNav({
           <span className="text-sm text-on-surface-variant">{previousLabel}</span>
         )}
         <LocaleLink
-          href="/radar"
+          href="/hemeroteca"
           className="text-sm text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
         >
           {archiveLabel}
