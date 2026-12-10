@@ -1,12 +1,12 @@
 {
   "crons": [
     {
-      "path": "/api/indexnow",
-      "schedule": "0 8 * * *"
+      "path": "/api/translate-radar",
+      "schedule": "0 7,13,21 * * *"
     },
     {
-      "path": "/api/translate-radar",
-      "schedule": "0 7 * * *"
+      "path": "/api/indexnow",
+      "schedule": "15 7,13,21 * * *"
     }
   ]
 }
