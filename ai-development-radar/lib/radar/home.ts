@@ -234,6 +234,14 @@ const loadHomeExecutive = cache(async (): Promise<HomeExecutive> => {
         getBiggestPriceDrop(radarDate),
       ]);
 
+    // Database unavailable: the daily edition and the whole catalog came back
+    // empty (getCatalog/getLatestDaily swallow soft DB errors). Throw instead of
+    // returning an empty result so unstable_cache never caches a blank homepage
+    // and the caller can render the static fallback.
+    if (!daily && broadCatalog.length === 0) {
+      throw new Error("home executive empty: database unavailable");
+    }
+
     const topRadarIndexed = broadCatalog.filter((item) => item.seo_indexable);
     const topRadar = (topRadarIndexed.length ? topRadarIndexed : broadCatalog).slice(0, HOME_CAPS.topRadar);
     const topModelsIndexed = broadCatalog.filter(
@@ -304,7 +312,9 @@ const loadHomeExecutive = cache(async (): Promise<HomeExecutive> => {
     };
   } catch (error) {
     console.warn("Home executive data unavailable:", error instanceof Error ? error.message : error);
-    return emptyHomeExecutive();
+    // Never cache an empty/error result: rethrow so unstable_cache propagates it
+    // and the page can fall back without poisoning the cache.
+    throw error;
   }
 });
 export const getHomeExecutive = unstable_cache(loadHomeExecutive, ["home-executive-v3"], { revalidate: 30 });

@@ -262,6 +262,15 @@ export function languageAlternates(path: string): Record<string, string> {
   };
 }
 
+// Coerces a value that may be a JS Date (Postgres `timestamptz`) or an ISO string
+// into a valid ISO-8601 string. Prevents `[object Object]` leaking into og:* tags.
+export function toIsoDateString(value: string | Date | null | undefined): string | undefined {
+  if (!value) return undefined;
+  if (value instanceof Date) return value.toISOString();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? value : parsed.toISOString();
+}
+
 export function pageMetadata({
   locale,
   path,
@@ -280,8 +289,8 @@ export function pageMetadata({
   absoluteTitle?: boolean;
   index?: boolean;
   ogType?: "website" | "article";
-  publishedTime?: string;
-  modifiedTime?: string;
+  publishedTime?: string | Date;
+  modifiedTime?: string | Date;
 }): Metadata {
   const url = localizedUrl(path, locale);
   const fullTitle = `${title} | ${BRAND_NAME}`;
@@ -312,7 +321,12 @@ export function pageMetadata({
       locale: ogLocale(locale),
       alternateLocale: locale === "en" ? ["es_ES"] : ["en_US"],
       type: ogType,
-      ...(ogType === "article" && publishedTime ? { publishedTime, modifiedTime } : {}),
+      ...(ogType === "article" && publishedTime
+        ? {
+            publishedTime: toIsoDateString(publishedTime),
+            modifiedTime: toIsoDateString(modifiedTime),
+          }
+        : {}),
     },
     twitter: {
       card: "summary_large_image",

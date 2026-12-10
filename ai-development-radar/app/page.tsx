@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { HomeView } from "@/components/radar/home-view";
-import { getHomeExecutive } from "@/lib/radar/server";
+import { emptyHomeExecutive, getHomeExecutive } from "@/lib/radar/server";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { PAGE_COPY, pageMetadata } from "@/lib/seo";
 
@@ -17,6 +17,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const data = await getHomeExecutive();
+  let data;
+  try {
+    data = await getHomeExecutive();
+  } catch (error) {
+    console.warn(
+      "Home fallback rendered:",
+      error instanceof Error ? error.message : String(error),
+    );
+    data = emptyHomeExecutive();
+  }
   return <HomeView data={data} />;
 }

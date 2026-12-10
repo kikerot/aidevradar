@@ -1,6 +1,6 @@
 import "server-only";
 
-export { getHomeExecutive, getBiggestPriceDrop } from "@/lib/radar/home";
+export { emptyHomeExecutive, getHomeExecutive, getBiggestPriceDrop } from "@/lib/radar/home";
 
 export {
   attachSkillTranslations,
