@@ -304,6 +304,7 @@ El acceso usa credenciales propias y cookies `httpOnly`. No hay login público d
 
 ## Decisiones de producto
 
+- Cada edición diaria se guarda completa en `radar_daily` (fecha, portada y arrays de repos, skills, MCP, modelos, vídeos, tools y precios). `/hemeroteca` permite elegir una fecha y recuperar esa portada con enlaces a su contenido; `/radar` mantiene la vista en lista.
 - Solo se indexan páginas con contenido propio y evidencia: noticias verificadas, modelos frontier y fichas con análisis.
 - Las comparativas y los tests se publican con el mismo prompt y el mismo skill en distintos modelos.
 - El Impact Score de noticias no se muestra públicamente; el estado se comunica con una etiqueta.
