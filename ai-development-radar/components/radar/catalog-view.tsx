@@ -6,7 +6,12 @@ import { JsonLd } from "@/components/radar/item-table";
 import { useI18n } from "@/components/radar/language-provider";
 import { displayRadarScore } from "@/lib/radar/trust/display-score";
 import { skillCategoryLabel } from "@/lib/radar/skills";
-import { resourcePricingLabel, resourceTagLabel } from "@/lib/radar/resource-labels";
+import { ResourceLogo } from "@/components/radar/resources/resource-logo";
+import {
+  resourcePricingBadgeClass,
+  resourcePricingLabel,
+  resourceTagLabel,
+} from "@/lib/radar/resource-labels";
 import type { DesignResource, RadarCatalogItem } from "@/lib/radar/types";
 import { typeMessageKey } from "@/lib/i18n";
 import { formatCompact, formatContext, formatPct, formatUsd, getSiteUrl, itemPath, itemUrl } from "@/lib/site";
@@ -174,15 +179,14 @@ export function CatalogView({
                   className="group flex h-full flex-col gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-md transition-colors duration-state-change hover:border-outline"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-sans text-title-sm text-on-surface group-hover:text-primary">
-                      {resource.name}
-                    </h3>
+                    <div className="flex items-center gap-2">
+                      <ResourceLogo name={resource.name} logoUrl={resource.logo_url} />
+                      <h3 className="font-sans text-title-sm text-on-surface group-hover:text-primary">
+                        {resource.name}
+                      </h3>
+                    </div>
                     <span
-                      className={`shrink-0 rounded border px-2 py-0.5 font-mono text-mono-sm ${
-                        resource.pricing === "gratis"
-                          ? "border-success/40 text-success"
-                          : "border-outline text-on-surface-variant"
-                      }`}
+                      className={`shrink-0 rounded border px-2 py-0.5 font-mono text-mono-sm ${resourcePricingBadgeClass(resource.pricing)}`}
                     >
                       {resourcePricingLabel(resource.pricing, locale)}
                     </span>

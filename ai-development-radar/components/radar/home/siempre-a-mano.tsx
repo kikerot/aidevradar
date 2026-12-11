@@ -1,16 +1,12 @@
 import { LocaleLink } from "@/components/radar/locale-link";
 import { useI18n } from "@/components/radar/language-provider";
+import { ResourceLogo } from "@/components/radar/resources/resource-logo";
 import {
+  resourcePricingBadgeClass,
   resourcePricingLabel,
   resourceTagLabel,
 } from "@/lib/radar/resource-labels";
 import type { DesignResource } from "@/lib/radar/types";
-
-function pricingBadgeClass(pricing: DesignResource["pricing"]) {
-  if (pricing === "gratis") return "border-success/40 text-success";
-  if (pricing === "de_pago") return "border-outline text-on-surface-variant";
-  return "border-outline text-on-surface-variant";
-}
 
 export function SiempreAMano({ resources }: { resources: DesignResource[] }) {
   const { t, locale } = useI18n();
@@ -48,11 +44,14 @@ export function SiempreAMano({ resources }: { resources: DesignResource[] }) {
                 className="group flex h-full flex-col gap-gutter-sm rounded border border-outline-variant bg-surface-container-low p-gutter-lg transition-colors duration-state-change hover:border-outline"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="font-sans text-title-sm text-on-surface group-hover:text-primary">
-                    {resource.name}
-                  </h3>
+                  <div className="flex items-center gap-2">
+                    <ResourceLogo name={resource.name} logoUrl={resource.logo_url} />
+                    <h3 className="font-sans text-title-sm text-on-surface group-hover:text-primary">
+                      {resource.name}
+                    </h3>
+                  </div>
                   <span
-                    className={`shrink-0 rounded border px-2 py-0.5 font-mono text-mono-sm ${pricingBadgeClass(resource.pricing)}`}
+                    className={`shrink-0 rounded border px-2 py-0.5 font-mono text-mono-sm ${resourcePricingBadgeClass(resource.pricing)}`}
                   >
                     {resourcePricingLabel(resource.pricing, locale)}
                   </span>

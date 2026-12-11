@@ -651,10 +651,13 @@ export type DesignResource = {
   tagline_en: string | null;
   description_es: string | null;
   description_en: string | null;
+  seo_description_es: string | null;
+  seo_description_en: string | null;
   pricing: DesignResourcePricing;
   tags: string[];
   source_label: string | null;
   source_url: string | null;
+  logo_url: string | null;
   sort_order: number;
   active: boolean;
   created_at: string;

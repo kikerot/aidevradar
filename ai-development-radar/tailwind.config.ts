@@ -36,6 +36,7 @@ export default {
         "on-primary-container": "var(--on-primary-container)",
         success: "var(--success)",
         error: "var(--error)",
+        warning: "var(--warning)",
         signal: {
           DEFAULT: "var(--primary)",
           foreground: "var(--on-primary)",

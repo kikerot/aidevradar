@@ -3,9 +3,11 @@
 import { useMemo, useState } from "react";
 import { JsonLd } from "@/components/radar/json-ld";
 import { SectionHeader } from "@/components/radar/section-header";
+import { ResourceLogo } from "@/components/radar/resources/resource-logo";
 import { useI18n } from "@/components/radar/language-provider";
 import {
   RESOURCE_TAG_ORDER,
+  resourcePricingBadgeClass,
   resourcePricingLabel,
   resourceTagLabel,
 } from "@/lib/radar/resource-labels";
@@ -58,6 +60,10 @@ export function ResourcesView({ resources }: { resources: DesignResource[] }) {
       position: index + 1,
       name: resource.name,
       url: resource.url,
+      description:
+        (locale === "en"
+          ? resource.seo_description_en || resource.description_en
+          : resource.seo_description_es || resource.description_es) ?? undefined,
     })),
   };
 
@@ -142,22 +148,21 @@ export function ResourcesView({ resources }: { resources: DesignResource[] }) {
               <li key={resource.id}>
                 <article className="flex h-full flex-col gap-3 rounded border border-outline-variant bg-surface-container-low p-5">
                   <div className="flex items-start justify-between gap-3">
-                    <h2 className="font-sans text-title-sm text-on-surface">
-                      <a
-                        href={resource.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="hover:text-primary"
-                      >
-                        {resource.name}
-                      </a>
-                    </h2>
+                    <div className="flex items-center gap-3">
+                      <ResourceLogo name={resource.name} logoUrl={resource.logo_url} className="size-10" />
+                      <h2 className="font-sans text-title-sm text-on-surface">
+                        <a
+                          href={resource.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-primary"
+                        >
+                          {resource.name}
+                        </a>
+                      </h2>
+                    </div>
                     <span
-                      className={`shrink-0 rounded border px-2 py-0.5 font-mono text-mono-sm ${
-                        resource.pricing === "gratis"
-                          ? "border-success/40 text-success"
-                          : "border-outline text-on-surface-variant"
-                      }`}
+                      className={`shrink-0 rounded border px-2 py-0.5 font-mono text-mono-sm ${resourcePricingBadgeClass(resource.pricing)}`}
                     >
                       {resourcePricingLabel(resource.pricing, locale)}
                     </span>

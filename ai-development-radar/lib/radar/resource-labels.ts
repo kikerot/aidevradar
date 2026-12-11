@@ -26,3 +26,17 @@ export function resourceTagLabel(tag: string, locale: Locale = "es"): string {
 export function resourcePricingLabel(pricing: DesignResourcePricing, locale: Locale = "es"): string {
   return RESOURCE_PRICING_LABELS[pricing]?.[locale] ?? pricing;
 }
+
+/** Clases del badge de precio: gratis = verde, freemium = naranja, de_pago = rojo. */
+export function resourcePricingBadgeClass(pricing: DesignResourcePricing): string {
+  switch (pricing) {
+    case "gratis":
+      return "border-success/40 text-success";
+    case "freemium":
+      return "border-warning/40 text-warning";
+    case "de_pago":
+      return "border-error/40 text-error";
+    default:
+      return "border-outline text-on-surface-variant";
+  }
+}
