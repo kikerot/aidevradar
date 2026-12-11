@@ -6,6 +6,7 @@
  *   node --env-file=../.env --env-file=.env.local scripts/run-daily-pipeline.mjs
  *   node ... --dry-run        # fetch + build prompt, but do NOT write
  *   node ... --skip-translate # collectors + builder only
+ *   MCP_MAX_PAGES=1           # cap MCP registry pages per run (100 servers/page, default 3)
  */
 import { readFile } from "node:fs/promises";
 import postgres from "postgres";
@@ -134,9 +135,11 @@ async function mcpCollector() {
   const since = new Date(Date.now() - 2 * 86400000).toISOString();
   const url = `https://registry.modelcontextprotocol.io/v0.1/servers?version=latest&limit=100&updated_since=${encodeURIComponent(since)}`;
   // The registry paginates: one page only was missing most servers updated in the window.
+  // Capped to keep a single run from dumping the whole firehose (override with MCP_MAX_PAGES).
+  const maxPages = Math.max(1, Number(process.env.MCP_MAX_PAGES ?? 3) || 3);
   const servers = [];
   let cursor = null;
-  for (let page = 0; page < 20; page++) {
+  for (let page = 0; page < maxPages; page++) {
     const res = await fetch(cursor ? `${url}&cursor=${encodeURIComponent(cursor)}` : url);
     if (!res.ok) throw new Error(`MCP registry HTTP ${res.status}`);
     const data = await res.json();
