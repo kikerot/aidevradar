@@ -41,6 +41,7 @@ export const getToolBySlug = cache(async (slug: string): Promise<RadarCatalogIte
       select
         c.*,
         i.logo_url,
+        i.hero_image_url,
         i.requires_payment_method,
         i.free_limit_notes,
         i.last_changed_at,
