@@ -5,7 +5,15 @@ import { LocaleLink } from "@/components/radar/locale-link";
 import { JsonLd } from "@/components/radar/item-table";
 import { useI18n } from "@/components/radar/language-provider";
 import { displayRadarScore } from "@/lib/radar/trust/display-score";
-import type { RadarCatalogItem } from "@/lib/radar/types";
+import { skillCategoryLabel } from "@/lib/radar/skills";
+import { ResourceLogo } from "@/components/radar/resources/resource-logo";
+import { ResourceVoteButton } from "@/components/radar/resources/resource-vote-button";
+import {
+  resourcePricingBadgeClass,
+  resourcePricingLabel,
+  resourceTagLabel,
+} from "@/lib/radar/resource-labels";
+import type { DesignResource, RadarCatalogItem } from "@/lib/radar/types";
 import { typeMessageKey } from "@/lib/i18n";
 import { formatCompact, formatContext, formatPct, formatUsd, getSiteUrl, itemPath, itemUrl } from "@/lib/site";
 
@@ -48,6 +56,9 @@ export function CatalogView({
   titleKey,
   titleValues,
   jsonLdNameKey,
+  resources,
+  initialQuery,
+  searchTerm,
 }: {
   items: RadarCatalogItem[];
   columns: "home" | "repos" | "skills" | "models" | "generic";
@@ -55,10 +66,13 @@ export function CatalogView({
   titleKey: string;
   titleValues?: Record<string, string | number>;
   jsonLdNameKey?: string;
+  resources?: DesignResource[];
+  initialQuery?: string;
+  searchTerm?: string;
 }) {
   const { t, locale } = useI18n();
   const site = getSiteUrl();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
   const jsonLd = jsonLdNameKey
     ? {
         "@context": "https://schema.org",
@@ -77,10 +91,25 @@ export function CatalogView({
     const term = query.trim().toLowerCase();
     if (!term) return items;
     return items.filter((item) => {
-      const signal = item.why_it_matters || item.ai_summary || item.description || "";
-      return `${item.name} ${signal}`.toLowerCase().includes(term);
+      const signal =
+        item.type === "skill" && locale === "es"
+          ? item.ai_summary_es || item.why_it_matters_es || item.ai_summary || item.description || ""
+          : item.ai_summary || item.why_it_matters || item.description || "";
+      const category = item.type === "skill" ? skillCategoryLabel(item.category, locale) : item.category;
+      return `${item.name} ${item.category ?? ""} ${category ?? ""} ${item.description ?? ""} ${item.external_id ?? ""} ${signal}`.toLowerCase().includes(term);
     });
-  }, [items, query]);
+  }, [items, query, locale]);
+
+  const matchingResources = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term || !resources?.length) return [];
+    return resources.filter((resource) => {
+      const tagText = resource.tags.map((tag) => resourceTagLabel(tag, locale)).join(" ");
+      return `${resource.name} ${resource.tagline_es ?? ""} ${resource.tagline_en ?? ""} ${resource.description_es ?? ""} ${resource.description_en ?? ""} ${tagText} ${resourcePricingLabel(resource.pricing, locale)}`
+        .toLowerCase()
+        .includes(term);
+    });
+  }, [resources, query, locale]);
 
   return (
     <main className="mx-auto flex max-w-[1440px] flex-col gap-gutter-xl px-4 py-gutter-xl md:px-page-margin">
@@ -89,15 +118,29 @@ export function CatalogView({
       <section className="flex flex-col gap-gutter-lg border-b border-outline-variant pb-gutter-lg">
         <div className="flex flex-wrap items-end justify-between gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
-            <span className="font-mono text-mono-sm uppercase text-primary">{t(kickerKey)}</span>
+            <span className="font-mono text-mono-sm uppercase text-primary">
+              {searchTerm ? (locale === "en" ? "Search" : "Búsqueda") : t(kickerKey)}
+            </span>
             <h1 className="max-w-3xl text-balance font-display text-headline-lg-mobile text-on-surface md:text-headline-lg">
-              {t(titleKey, titleValues)}
+              {searchTerm
+                ? locale === "en"
+                  ? `Results for “${searchTerm}”`
+                  : `Resultados para «${searchTerm}»`
+                : t(titleKey, titleValues)}
             </h1>
           </div>
           <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">
             {locale === "en" ? `${filtered.length} results` : `${filtered.length} resultados`}
           </span>
         </div>
+
+        {columns === "skills" ? (
+          <p className="max-w-3xl font-sans text-body-md text-on-surface-variant">
+            {locale === "en"
+              ? "Daily review: we track installs, read each SKILL.md and summarize what it does, what it is for, and which agents it supports."
+              : "Revisión diaria: seguimos las instalaciones, leemos el SKILL.md y resumimos qué hace, para qué sirve y con qué agentes es compatible."}
+          </p>
+        ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-gutter-md">
           <div className="relative w-full md:w-80">
@@ -121,6 +164,69 @@ export function CatalogView({
           </span>
         </div>
       </section>
+
+      {matchingResources.length ? (
+        <section aria-labelledby="recursos-search-heading" className="rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
+          <div className="mb-gutter-md flex flex-wrap items-end justify-between gap-gutter-md">
+            <div>
+              <span className="font-mono text-mono-sm uppercase text-primary">
+                {locale === "en" ? "Always at hand" : "Siempre a mano"}
+              </span>
+              <h2 id="recursos-search-heading" className="mt-1 font-sans text-title-md text-on-surface">
+                {locale === "en" ? "Design resources matching your search" : "Recursos de diseño que coinciden con tu búsqueda"}
+              </h2>
+            </div>
+            <LocaleLink href="/recursos" className="font-sans text-label-md text-primary hover:text-on-primary-container">
+              {locale === "en" ? "View all resources →" : "Ver todos los recursos →"}
+            </LocaleLink>
+          </div>
+          <ul className="grid grid-cols-1 gap-gutter-md md:grid-cols-2 xl:grid-cols-3">
+            {matchingResources.map((resource) => (
+              <li key={resource.id}>
+                <div className="group flex h-full flex-col gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-md transition-colors duration-state-change hover:border-outline">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ResourceLogo name={resource.name} logoUrl={resource.logo_url} />
+                      <h3 className="font-sans text-title-sm text-on-surface">
+                        <a
+                          href={resource.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-colors duration-state-change hover:text-primary"
+                        >
+                          {resource.name}
+                        </a>
+                      </h3>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded border px-2 py-0.5 font-mono text-mono-sm ${resourcePricingBadgeClass(resource.pricing)}`}
+                    >
+                      {resourcePricingLabel(resource.pricing, locale)}
+                    </span>
+                  </div>
+                  <p className="line-clamp-2 text-pretty font-sans text-body-sm text-on-surface-variant">
+                    {locale === "en"
+                      ? resource.tagline_en || resource.tagline_es
+                      : resource.tagline_es || resource.tagline_en}
+                  </p>
+                  <div className="mt-auto flex items-center justify-between gap-2">
+                    <ResourceVoteButton slug={resource.slug} initialVotes={resource.votes} />
+                    {resource.tags.length ? (
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {resource.tags.map((tag) => (
+                          <span key={tag} className="rounded bg-surface-container-high px-2 py-0.5 font-mono text-mono-sm text-on-surface-variant">
+                            {resourceTagLabel(tag, locale)}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-label={locale === "en" ? "Dense signal list" : "Listado denso de señales"}>
         <div className="w-full overflow-x-auto">
@@ -149,7 +255,11 @@ export function CatalogView({
             </thead>
             <tbody className="divide-y divide-outline-variant">
               {filtered.map((item) => {
-                const signal = item.why_it_matters || item.ai_summary || item.description || "—";
+                const signal =
+                  item.type === "skill" && locale === "es"
+                    ? item.ai_summary_es || item.why_it_matters_es || item.ai_summary || item.description || "—"
+                    : item.ai_summary || item.why_it_matters || item.description || "—";
+                const category = item.type === "skill" ? skillCategoryLabel(item.category, locale) : item.category;
                 const value = scoreFor(item);
                 return (
                   <tr key={item.id} className="transition-colors duration-state-change hover:bg-surface-container-low">
@@ -161,6 +271,11 @@ export function CatalogView({
                       ) : (
                         item.name
                       )}
+                      {item.type === "skill" && category ? (
+                        <span className="mt-0.5 block font-mono text-[10px] uppercase tracking-[0.1em] text-primary">
+                          {category}
+                        </span>
+                      ) : null}
                     </td>
                     <td className="px-4 py-3 font-mono text-mono-sm text-on-surface-variant">
                       {t(typeMessageKey(item.type))}

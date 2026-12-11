@@ -85,23 +85,23 @@ export function CookieDialog() {
         aria-labelledby={titleId}
         aria-describedby={descId}
         className={cn(
-          "relative z-[81] w-full max-w-lg rounded-lg border border-white/12 bg-zinc-950 p-5 shadow-2xl shadow-black/50",
+          "relative z-[81] w-full max-w-lg rounded-lg border border-outline-variant bg-surface-container-low p-5 shadow-2xl shadow-black/50",
           "ring-1 ring-signal/20",
         )}
       >
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-signal">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-outline-variant/60 bg-surface-container text-signal">
             <Cookie className="h-4 w-4" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id={titleId} className="text-lg font-semibold tracking-tight text-zinc-50">
+            <h2 id={titleId} className="text-lg font-semibold tracking-tight text-on-surface">
               {t("consent.title")}
             </h2>
-            <p id={descId} className="mt-2 text-sm leading-relaxed text-zinc-400">
+            <p id={descId} className="mt-2 text-sm leading-relaxed text-on-surface-variant">
               {t("consent.description")}{" "}
               <LocaleLink
                 href="/privacy"
-                className="text-zinc-200 underline-offset-2 transition hover:text-signal hover:underline"
+                className="text-on-surface underline-offset-2 transition hover:text-signal hover:underline"
               >
                 {t("consent.privacyLink")}
               </LocaleLink>
@@ -111,24 +111,24 @@ export function CookieDialog() {
         </div>
 
         <ul className="mt-5 space-y-3">
-          <li className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-3">
+          <li className="rounded-md border border-outline-variant/60 bg-surface-container-low px-3 py-3">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-zinc-100">{t("consent.necessaryTitle")}</p>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                <p className="text-sm font-medium text-on-surface">{t("consent.necessaryTitle")}</p>
+                <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">
                   {t("consent.necessaryBody")}
                 </p>
               </div>
-              <span className="shrink-0 rounded-sm border border-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
+              <span className="shrink-0 rounded-sm border border-outline-variant/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-on-surface-variant">
                 {t("consent.alwaysOn")}
               </span>
             </div>
           </li>
-          <li className="rounded-md border border-white/10 bg-white/[0.03] px-3 py-3">
+          <li className="rounded-md border border-outline-variant/60 bg-surface-container-low px-3 py-3">
             <label className="flex cursor-pointer items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-medium text-zinc-100">{t("consent.analyticsTitle")}</p>
-                <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+                <p className="text-sm font-medium text-on-surface">{t("consent.analyticsTitle")}</p>
+                <p className="mt-1 text-xs leading-relaxed text-on-surface-variant">
                   {t("consent.analyticsBody")}
                 </p>
               </div>
@@ -146,14 +146,14 @@ export function CookieDialog() {
           <button
             type="button"
             onClick={rejectNonEssential}
-            className="inline-flex h-9 items-center justify-center rounded-md border border-white/15 bg-transparent px-3 text-sm text-zinc-300 transition hover:border-white/30 hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+            className="inline-flex h-9 items-center justify-center rounded-md border border-outline-variant bg-transparent px-3 text-sm text-on-surface-variant transition hover:border-outline hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
           >
             {t("consent.reject")}
           </button>
           <button
             type="button"
             onClick={() => saveSelection(analytics)}
-            className="inline-flex h-9 items-center justify-center rounded-md border border-white/15 bg-white/[0.06] px-3 text-sm text-zinc-200 transition hover:border-signal/40 hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
+            className="inline-flex h-9 items-center justify-center rounded-md border border-outline-variant bg-surface-container px-3 text-sm text-on-surface transition hover:border-signal/40 hover:text-signal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/70"
           >
             {t("consent.save")}
           </button>

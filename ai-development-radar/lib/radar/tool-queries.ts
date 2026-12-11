@@ -41,10 +41,16 @@ export const getToolBySlug = cache(async (slug: string): Promise<RadarCatalogIte
       select
         c.*,
         i.logo_url,
+        i.hero_image_url,
+        i.hero_color,
         i.requires_payment_method,
         i.free_limit_notes,
         i.last_changed_at,
-        i.pricing_source_url
+        i.pricing_source_url,
+        i.ai_summary_es,
+        i.why_it_matters_es,
+        i.main_use_cases_es,
+        i.recommendation_reason
       from public.radar_catalog as c
       join public.radar_items as i on i.id = c.id
       where c.type = 'tool'
@@ -157,7 +163,7 @@ export const getDirectoryTools = cache(async (query: DirectoryQuery): Promise<Di
     const listed =
       query.sort === "trending"
         ? await sql`
-            select c.*, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
+            select c.*, i.ai_summary_es, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
             from public.radar_catalog as c
             join public.radar_items as i on i.id = c.id
             where ${where}
@@ -167,7 +173,7 @@ export const getDirectoryTools = cache(async (query: DirectoryQuery): Promise<Di
           `
         : query.sort === "updated"
           ? await sql`
-              select c.*, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
+              select c.*, i.ai_summary_es, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
               from public.radar_catalog as c
               join public.radar_items as i on i.id = c.id
               where ${where}
@@ -177,7 +183,7 @@ export const getDirectoryTools = cache(async (query: DirectoryQuery): Promise<Di
             `
           : query.sort === "price"
             ? await sql`
-                select c.*, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
+                select c.*, i.ai_summary_es, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
                 from public.radar_catalog as c
                 join public.radar_items as i on i.id = c.id
                 where ${where}
@@ -187,7 +193,7 @@ export const getDirectoryTools = cache(async (query: DirectoryQuery): Promise<Di
               `
             : query.sort === "newest"
               ? await sql`
-                  select c.*, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
+                  select c.*, i.ai_summary_es, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
                   from public.radar_catalog as c
                   join public.radar_items as i on i.id = c.id
                   where ${where}
@@ -196,7 +202,7 @@ export const getDirectoryTools = cache(async (query: DirectoryQuery): Promise<Di
                   offset ${offset}
                 `
               : await sql`
-                  select c.*, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
+                  select c.*, i.ai_summary_es, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
                   from public.radar_catalog as c
                   join public.radar_items as i on i.id = c.id
                   where ${where}
@@ -206,7 +212,7 @@ export const getDirectoryTools = cache(async (query: DirectoryQuery): Promise<Di
                 `;
 
     const extras = await sql`
-      select c.*, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
+      select c.*, i.ai_summary_es, i.logo_url, i.requires_payment_method, i.free_limit_notes, i.last_changed_at, i.pricing_source_url
       from public.radar_catalog as c
       join public.radar_items as i on i.id = c.id
       where c.type = 'tool'

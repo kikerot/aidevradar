@@ -7,6 +7,8 @@ import { BRAND_DOMAIN, BRAND_NAME } from "@/lib/brand";
 
 const LINKS = [
   { href: "/radar", key: "nav.radar" },
+  { href: "/hemeroteca", key: "nav.hemeroteca" },
+  { href: "/news", key: "nav.news" },
   { href: "/trending", key: "nav.trending" },
   { href: "/models", key: "nav.models" },
   { href: "/tools", key: "nav.tools" },

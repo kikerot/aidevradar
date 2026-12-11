@@ -20,6 +20,7 @@
     --on-primary-container: #3a2508;
     --success: #1f7a48;
     --error: #b3261e;
+    --warning: #b25e00;
 
     --background: 40 20% 96%;
     --foreground: 40 6% 10%;
@@ -64,6 +65,7 @@
     --on-primary-container: #ffdeae;
     --success: #6cc08a;
     --error: #ff897d;
+    --warning: #ffb57a;
 
     --background: 120 3% 7%;
     --foreground: 40 23% 92%;

@@ -3,10 +3,12 @@
 import Image from "next/image";
 import { LocaleLink } from "@/components/radar/locale-link";
 import { BinarySilhouette } from "@/components/radar/editorial/binary-silhouette";
+import { NewsRadarCard } from "@/components/radar/news/news-radar-card";
+import { SiempreAMano } from "@/components/radar/home/siempre-a-mano";
 import { useI18n } from "@/components/radar/language-provider";
 import { newsEditorial } from "@/lib/radar/news-map";
 import { displayRadarScore } from "@/lib/radar/trust/display-score";
-import type { HomeExecutive } from "@/lib/radar/types";
+import type { DesignResource, HomeExecutive } from "@/lib/radar/types";
 import { typeMessageKey } from "@/lib/i18n";
 import { getSiteUrl, itemPath } from "@/lib/site";
 import { faqJsonLd, itemListJsonLd } from "@/lib/seo";
@@ -30,13 +32,19 @@ function score(item: { radar_score?: number | null }) {
   return displayRadarScore(item as never) ?? item.radar_score ?? null;
 }
 
-export function HomeView({ data }: { data: HomeExecutive }) {
+export function HomeView({
+  data,
+  handyResources,
+}: {
+  data: HomeExecutive;
+  handyResources: DesignResource[];
+}) {
   const { t, locale } = useI18n();
   const site = getSiteUrl();
   const story = data.topNews ?? data.bigStory;
   const editorial = story ? newsEditorial(story, locale) : null;
-  const headline = editorial?.headline ?? data.positioning.h1;
-  const summary = editorial?.whyItMatters || editorial?.summary || data.positioning.lead;
+  const headline = editorial?.headline || t("home.h1");
+  const summary = editorial?.whyItMatters || editorial?.summary || t("home.lead");
   const heroHref = story ? `/news/${story.slug}` : data.dailyHref;
   const edition = editionLabel(data.radarDate, locale);
   const video = data.video ?? data.videoOfDay;
@@ -293,6 +301,29 @@ export function HomeView({ data }: { data: HomeExecutive }) {
         </section>
       ) : null}
 
+      {data.news?.length ? (
+        <section aria-labelledby="home-news-heading" className="flex flex-col gap-gutter-md">
+          <div className="flex flex-wrap items-end justify-between gap-gutter-md border-b border-outline-variant pb-gutter-sm">
+            <div className="flex flex-wrap items-center gap-gutter-md">
+              <h2 id="home-news-heading" className="font-sans text-title-lg text-on-surface">
+                {locale === "en" ? "AI news" : "Noticias de IA"}
+              </h2>
+              <span className="font-mono text-mono-sm text-on-surface-variant">
+                {locale === "en" ? "Latest verified" : "Últimas verificadas"}
+              </span>
+            </div>
+            <LocaleLink href="/news" className="font-sans text-label-md text-primary hover:text-on-primary-container">
+              {locale === "en" ? "View all →" : "Ver todas →"}
+            </LocaleLink>
+          </div>
+          <div>
+            {data.news.map((story) => (
+              <NewsRadarCard key={story.id} story={story} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       <section aria-labelledby="ranking-heading" className="flex flex-col gap-gutter-md">
         <div className="flex flex-wrap items-center justify-between gap-gutter-md border-b border-outline-variant pb-gutter-sm">
           <div className="flex flex-wrap items-center gap-gutter-md">
@@ -357,6 +388,8 @@ export function HomeView({ data }: { data: HomeExecutive }) {
           </table>
         </div>
       </section>
+
+      <SiempreAMano resources={handyResources} />
 
       <section className="max-w-3xl border-t border-outline-variant pt-gutter-lg">
         <h2 className="text-balance font-sans text-title-lg text-on-surface">{t("home.faqTitle")}</h2>

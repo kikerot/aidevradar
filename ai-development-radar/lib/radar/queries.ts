@@ -1,6 +1,6 @@
 import { cache } from "react";
 import "server-only";
-import { getSql, withDbTimeout } from "@/lib/db";
+import { getSql, withDbTimeout, withDbTimeoutStrict } from "@/lib/db";
 import type { RadarType } from "@/lib/site";
 import type {
   DailyRadarEdition,
@@ -9,6 +9,7 @@ import type {
   RadarDaily,
   RadarMetric,
   RadarNeighbor,
+  SkillProfile,
 } from "@/lib/radar/types";
 import { buildEdition, collectIds, collectNames, isValidRadarDate } from "@/lib/radar/utils";
 
@@ -151,8 +152,42 @@ export async function getCatalog(
   }, [] as RadarCatalogItem[]);
 }
 
-export async function getItemBySlug(type: RadarType, slug: string) {
+/**
+ * Server-side search across the whole catalog (the list pages only load a page
+ * of items, so a client-side filter cannot find the rest of the archive).
+ */
+export async function searchCatalog(
+  options: { q: string; type?: RadarType; limit?: number },
+): Promise<RadarCatalogItem[]> {
+  const term = options.q.trim();
+  if (term.length < 2) return [];
+  const escaped = term.replace(/[%_\\]/g, (match) => `\\${match}`);
+  const like = `%${escaped}%`;
+  const prefix = `${escaped}%`;
+  const limit = options.limit ?? 60;
+
   return withDbTimeout(async () => {
+    const sql = getSql();
+    const publishedTools = sql`and (type <> 'tool' or coalesce(publish_status, 'published') = 'published')`;
+    return (await sql`
+      select * from public.radar_catalog
+      where slug is not null
+        ${options.type ? sql`and type = ${options.type}` : sql``}
+        ${publishedTools}
+        and (
+          name ilike ${like}
+          or coalesce(description, '') ilike ${like}
+          or coalesce(external_id, '') ilike ${like}
+          or coalesce(category, '') ilike ${like}
+        )
+      order by (name ilike ${prefix}) desc, radar_score desc nulls last
+      limit ${limit}
+    `) as RadarCatalogItem[];
+  }, [] as RadarCatalogItem[]);
+}
+
+export async function getItemBySlug(type: RadarType, slug: string) {
+  return withDbTimeoutStrict(async () => {
     const sql = getSql();
     const rows = await sql`
       select * from public.radar_catalog
@@ -162,7 +197,7 @@ export async function getItemBySlug(type: RadarType, slug: string) {
       limit 1
     `;
     return (rows[0] as RadarCatalogItem | undefined) ?? null;
-  }, null);
+  });
 }
 
 export async function getItemsBySlugs(type: RadarType, slugs: string[]) {
@@ -196,6 +231,85 @@ export async function getItemMetrics(itemId: string, limit = 14) {
       .slice()
       .reverse();
   }, [] as RadarMetric[]);
+}
+
+export async function attachSkillTranslations(items: RadarCatalogItem[]) {
+  const ids = items.filter((item) => item.type === "skill").map((item) => item.id);
+  if (!ids.length) return items;
+  return withDbTimeout(async () => {
+    const sql = getSql();
+    const rows = (await sql`
+      select id, ai_summary_es, why_it_matters_es, main_use_cases_es
+      from public.radar_items
+      where id in ${sql(ids)}
+    `) as Array<{
+      id: string;
+      ai_summary_es: string | null;
+      why_it_matters_es: string | null;
+      main_use_cases_es: string[] | string | null;
+    }>;
+    const byId = new Map(
+      rows.map((row) => {
+        let useCases = row.main_use_cases_es;
+        if (typeof useCases === "string") {
+          try {
+            useCases = JSON.parse(useCases);
+          } catch {
+            useCases = null;
+          }
+        }
+        return [
+          row.id,
+          {
+            ai_summary_es: row.ai_summary_es,
+            why_it_matters_es: row.why_it_matters_es,
+            main_use_cases_es: Array.isArray(useCases) ? useCases : null,
+          },
+        ] as const;
+      }),
+    );
+    return items.map((item) => {
+      const translation = byId.get(item.id);
+      return translation ? { ...item, ...translation } : item;
+    });
+  }, items);
+}
+
+export async function getSkillProfile(itemId: string) {
+  return withDbTimeout(async () => {
+    const sql = getSql();
+    const rows = await sql`
+      select skill_topic, skill_systems, ai_summary_es, why_it_matters_es, main_use_cases_es
+      from public.radar_items
+      where id = ${itemId} and type = 'skill'
+      limit 1
+    `;
+    const row = rows[0] as
+      | {
+          skill_topic?: string | null;
+          skill_systems?: string[] | null;
+          ai_summary_es?: string | null;
+          why_it_matters_es?: string | null;
+          main_use_cases_es?: string[] | string | null;
+        }
+      | undefined;
+    if (!row) return null;
+    let useCasesEs = row.main_use_cases_es ?? null;
+    if (typeof useCasesEs === "string") {
+      try {
+        useCasesEs = JSON.parse(useCasesEs);
+      } catch {
+        useCasesEs = null;
+      }
+    }
+    return {
+      skill_topic: row.skill_topic ?? null,
+      skill_systems: Array.isArray(row.skill_systems) ? row.skill_systems : [],
+      ai_summary_es: row.ai_summary_es ?? null,
+      why_it_matters_es: row.why_it_matters_es ?? null,
+      main_use_cases_es: Array.isArray(useCasesEs) ? useCasesEs : null,
+    } satisfies SkillProfile;
+  }, null as SkillProfile | null);
 }
 
 export async function getAlternatives(item: RadarCatalogItem, limit = 3) {
@@ -311,7 +425,7 @@ export async function getLatestDaily() {
 
 export const getDailyByDate = cache(async (date: string) => {
   if (!isValidRadarDate(date)) return null;
-  return withDbTimeout(async () => {
+  return withDbTimeoutStrict(async () => {
     const sql = getSql();
     type DailyRow = RadarDaily & { status?: string | null; created_at?: string | null };
     const withDate = (row: DailyRow): DailyRow => ({ ...row, radar_date: asDateKey(row.radar_date) });
@@ -355,7 +469,7 @@ export const getDailyByDate = cache(async (date: string) => {
       if (!rows[0]) return null;
       return withDate({ ...(rows[0] as DailyRow), videos: [], tools: [] });
     }
-  }, null);
+  });
 });
 
 async function getCatalogByIds(ids: string[]) {

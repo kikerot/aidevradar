@@ -25,14 +25,14 @@ function MetricPill({
   icon: typeof Star;
 }) {
   return (
-    <div className="min-w-[108px] rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-      <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-zinc-500">
+    <div className="min-w-[108px] rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2">
+      <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-on-surface-variant">
         <Icon className="size-3" aria-hidden />
         {label}
       </p>
-      <p className="font-mono text-xl text-zinc-50">
+      <p className="font-mono text-xl text-on-surface">
         {value == null ? "—" : Math.round(Number(value))}
-        <span className="text-sm text-zinc-500"> / 100</span>
+        <span className="text-sm text-on-surface-variant"> / 100</span>
       </p>
     </div>
   );
@@ -64,8 +64,8 @@ export function ScorePills({
       <MetricPill label={t("scores.trend")} value={trend} icon={TrendingUp} />
       <MetricPill label={t("scores.value")} value={value} icon={Star} />
       <MetricPill label={t("scores.hypeRisk")} value={hype} icon={AlertTriangle} />
-      <div className="min-w-[148px] rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-        <p className="text-[11px] uppercase tracking-wider text-zinc-500">{t("scores.radar")}</p>
+      <div className="min-w-[148px] rounded-xl border border-outline-variant bg-surface-container-low px-3 py-2">
+        <p className="text-[11px] uppercase tracking-wider text-on-surface-variant">{t("scores.radar")}</p>
         {showBand ? (
           <RadarMark
             score={displayScore}

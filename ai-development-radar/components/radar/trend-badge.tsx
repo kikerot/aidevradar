@@ -4,9 +4,9 @@ import type { TrendStatus } from "@/lib/radar/types";
 
 const STYLES: Record<TrendStatus, string> = {
   exploding: "border-signal/30 text-signal",
-  trending: "border-white/15 text-zinc-200",
-  rising: "border-white/10 text-zinc-300",
-  stable: "border-white/10 text-zinc-500",
+  trending: "border-outline-variant text-on-surface",
+  rising: "border-outline-variant text-on-surface-variant",
+  stable: "border-outline-variant text-on-surface-variant",
 };
 
 const ICONS: Record<TrendStatus, typeof Flame> = {

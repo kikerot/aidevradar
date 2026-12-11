@@ -7,6 +7,7 @@ import {
   getItemBySlug,
   getItemMetrics,
   getItemsBySlugs,
+  getSkillProfile,
 } from "@/lib/radar/server";
 import type { RadarCatalogItem } from "@/lib/radar/types";
 import { getFrontierModel } from "@/lib/radar/frontier-models";
@@ -54,12 +55,13 @@ export async function EntityPage({ type, slug }: { type: RadarType; slug: string
   if (!item) notFound();
 
   const frontierNote = getFrontierModel(slug);
-  const [metrics, alternatives, comparisons] = await Promise.all([
+  const [metrics, alternatives, comparisons, skillProfile] = await Promise.all([
     getItemMetrics(String(item.id)),
     getAlternatives(item),
     frontierNote && type === "llm"
       ? getItemsBySlugs("llm", frontierNote.compare)
       : Promise.resolve([]),
+    type === "skill" ? getSkillProfile(String(item.id)) : Promise.resolve(null),
   ]);
   const comparison =
     type === "llm"
@@ -75,6 +77,7 @@ export async function EntityPage({ type, slug }: { type: RadarType; slug: string
       frontierNote={toClientData(frontierNote)}
       comparisons={toClientData(comparisons)}
       comparisonSlug={comparison?.slug ?? null}
+      skillProfile={toClientData(skillProfile)}
     />
   );
 }

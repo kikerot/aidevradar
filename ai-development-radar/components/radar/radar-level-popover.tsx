@@ -36,7 +36,7 @@ export function RadarLevelPopover({
         <button
           type="button"
           className={cn(
-            "inline-flex rounded-md p-0.5 outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-signal/60",
+            "inline-flex rounded-md p-0.5 outline-none hover:bg-surface-container focus-visible:ring-2 focus-visible:ring-signal/60",
             className,
           )}
           aria-label={label}
@@ -49,12 +49,12 @@ export function RadarLevelPopover({
       <PopoverContent
         side="top"
         align="center"
-        className="w-auto border-white/10 bg-zinc-950 px-2.5 py-1.5"
+        className="w-auto border-outline-variant bg-surface-container-low px-2.5 py-1.5"
         onOpenAutoFocus={(event) => event.preventDefault()}
         onMouseEnter={openNow}
         onMouseLeave={closeSoon}
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-zinc-100">{label}</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-on-surface">{label}</p>
       </PopoverContent>
     </Popover>
   );

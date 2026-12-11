@@ -1,8 +1,9 @@
 import "server-only";
 
-export { getHomeExecutive, getBiggestPriceDrop } from "@/lib/radar/home";
+export { emptyHomeExecutive, getHomeExecutive, getBiggestPriceDrop } from "@/lib/radar/home";
 
 export {
+  attachSkillTranslations,
   getAlternatives,
   getCatalog,
   getDailyByDate,
@@ -19,6 +20,8 @@ export {
   getPreviousRadar,
   getPriceDrops,
   getRadarHistory,
+  getSkillProfile,
+  searchCatalog,
 } from "@/lib/radar/queries";
 
 export {
@@ -53,3 +56,8 @@ export {
   getRssNews,
   getTopNewsCandidates,
 } from "@/lib/radar/news-queries";
+
+export {
+  getActiveDesignResources,
+  getAllDesignResources,
+} from "@/lib/radar/resource-queries";

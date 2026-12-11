@@ -107,11 +107,19 @@ export function ToolRadarBadge({ item }: { item: RadarCatalogItem }) {
 export function CheapestPaidText({ item }: { item: RadarCatalogItem }) {
   const { t, locale } = useI18n();
   const labels = listingPricingLabels(item.pricing_labels);
-  if (labels.includes("ENTERPRISE") && item.cheapest_paid_price == null) {
-    return <span className="text-on-surface-variant">{t("tools.customPricing")}</span>;
-  }
   const money = formatToolMoney(item.cheapest_paid_price, item.cheapest_paid_currency, locale);
+  const hasFree = labels.some(
+    (label) =>
+      label === "FREE" ||
+      label === "FREE_WITH_LIMITS" ||
+      label === "FREE_TRIAL" ||
+      label === "SELF_HOSTED_FREE",
+  );
   if (!money) {
+    if (hasFree) return <span className="text-on-surface">{t("tools.planFree")}</span>;
+    if (labels.includes("ENTERPRISE")) {
+      return <span className="text-on-surface-variant">{t("tools.customPricing")}</span>;
+    }
     return <span className="text-on-surface-variant">{t("tools.unknownPricing")}</span>;
   }
   const period = formatBillingPeriod(item.cheapest_paid_period, locale);

@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="8" fill="#111211"/>
-  <g stroke="#f1eee6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <circle cx="32" cy="32" r="24" />
-    <circle cx="32" cy="32" r="19" stroke-width="1.1" stroke-dasharray="0.4 4" />
-    <path d="M34.6 18.4 A14 14 0 0 1 45.6 29.4" />
-    <path d="M45.6 34.6 A14 14 0 0 1 34.6 45.6" />
-    <path d="M29.4 45.6 A14 14 0 0 1 18.4 34.6" />
-    <path d="M18.4 29.4 A14 14 0 0 1 29.4 18.4" />
-    <circle cx="32" cy="32" r="8" />
-    <path d="M32 17v10" />
-    <path d="M32 37v10" />
-    <path d="M17 32h10" />
-    <path d="M37 32h10" />
-    <path d="M32 32 48 16" />
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .mark { stroke: #f1eee6; }
+      .dot { fill: #f0ba63; }
+    }
+  </style>
+  <g class="mark" stroke="#1c1b19" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="32" r="24"/>
+    <circle cx="32" cy="32" r="10"/>
+    <path d="M32 8v12"/>
+    <path d="M32 44v12"/>
+    <path d="M8 32h12"/>
+    <path d="M44 32h12"/>
+    <path d="M32 32 48 16"/>
   </g>
-  <circle cx="48" cy="16" r="4" fill="#f0ba63" />
+  <circle class="dot" cx="48" cy="16" r="5.5" fill="#8a4f0a"/>
 </svg>

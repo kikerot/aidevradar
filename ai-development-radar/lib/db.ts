@@ -85,3 +85,17 @@ export async function withDbTimeout<T>(work: () => Promise<T>, fallback: T): Pro
     return onDbError(error, fallback);
   }
 }
+
+/**
+ * Same timeout, but propagates database failures instead of returning a
+ * fallback. Use it when a null fallback would turn a transient DB error into a
+ * 404 (detail pages, daily editions).
+ */
+export async function withDbTimeoutStrict<T>(work: () => Promise<T>): Promise<T> {
+  return await Promise.race([
+    work(),
+    new Promise<T>((_, reject) => {
+      setTimeout(() => reject(new Error("query timeout")), QUERY_TIMEOUT_MS);
+    }),
+  ]);
+}

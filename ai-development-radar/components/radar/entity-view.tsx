@@ -1,10 +1,14 @@
 "use client";
 
+import { ExternalLink, Github, Tag } from "lucide-react";
 import { LocaleLink } from "@/components/radar/locale-link";
 import { JsonLd } from "@/components/radar/item-table";
+import { MetricTrendChart } from "@/components/radar/metric-trend-chart";
+import { SystemBadges } from "@/components/radar/system-badges";
+import { skillCategoryLabel } from "@/lib/radar/skills";
 import { TryModelCta } from "@/components/radar/try-model-cta";
 import { useI18n } from "@/components/radar/language-provider";
-import type { RadarCatalogItem, RadarMetric } from "@/lib/radar/types";
+import type { RadarCatalogItem, RadarMetric, SkillProfile } from "@/lib/radar/types";
 import type { FrontierModelNote } from "@/lib/radar/frontier-models";
 import { recommendationMessageKey, typeMessageKey } from "@/lib/i18n";
 import {
@@ -36,6 +40,7 @@ export function EntityView({
   frontierNote,
   comparisons = [],
   comparisonSlug = null,
+  skillProfile = null,
 }: {
   type: RadarType;
   item: RadarCatalogItem;
@@ -44,19 +49,30 @@ export function EntityView({
   frontierNote?: FrontierModelNote | null;
   comparisons?: RadarCatalogItem[];
   comparisonSlug?: string | null;
+  skillProfile?: SkillProfile | null;
 }) {
   const { t, locale } = useI18n();
-  const useCases = (Array.isArray(item.main_use_cases) ? item.main_use_cases : []).flatMap((useCase) =>
+  const isSkill = type === "skill";
+  const localizedSummaryEs = skillProfile?.ai_summary_es || item.ai_summary_es;
+  const localizedWhyEs = skillProfile?.why_it_matters_es || item.why_it_matters_es;
+  const localizedUseCasesEs = skillProfile?.main_use_cases_es || item.main_use_cases_es;
+  const useCases = ((isSkill && locale === "es" && localizedUseCasesEs?.length
+    ? localizedUseCasesEs
+    : item.main_use_cases) ?? []).flatMap((useCase) =>
     typeof useCase === "string" && useCase.trim() ? [useCase] : [],
   );
+  const repoUrl = isSkill && item.install_url && /^https?:\/\//.test(item.install_url) ? item.install_url : null;
   const summary =
+    (isSkill && locale === "es" && localizedSummaryEs?.trim() && localizedSummaryEs) ||
     (typeof item.ai_summary === "string" && item.ai_summary.trim() && item.ai_summary) ||
     (typeof item.description === "string" && item.description.trim() && item.description) ||
     t("entity.noAnalysis");
   const why =
-    typeof item.why_it_matters === "string" && item.why_it_matters.trim()
+    (isSkill && locale === "es" && localizedWhyEs?.trim() && localizedWhyEs) ||
+    (typeof item.why_it_matters === "string" && item.why_it_matters.trim()
       ? item.why_it_matters
-      : null;
+      : null);
+  const categoryLabel = isSkill ? skillCategoryLabel(item.category, locale) : item.category;
   const displayName = item.name.replace(/^[^:]+:\s*/, "").replace(/\s*\(batch\)$/i, "");
   const site = getSiteUrl();
   const recKey = recommendationMessageKey(item.recommendation);
@@ -102,10 +118,6 @@ export function EntityView({
     },
   };
 
-  const maxMetric = Math.max(
-    ...metrics.map((row) => Number(row.stars ?? row.installs ?? row.price_input_per_million ?? 0)),
-    1,
-  );
   const capabilities = [
     [t("entity.reasoning"), item.supports_reasoning],
     [t("entity.tools"), item.supports_tools],
@@ -142,6 +154,16 @@ export function EntityView({
                   <span>{item.provider}</span>
                 </>
               ) : null}
+              {isSkill && categoryLabel ? (
+                <>
+                  <span aria-hidden className="text-outline">
+                    ·
+                  </span>
+                  <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.12em] text-primary">
+                    {categoryLabel}
+                  </span>
+                </>
+              ) : null}
               {updated ? (
                 <>
                   <span aria-hidden className="text-outline">
@@ -157,11 +179,43 @@ export function EntityView({
               {displayName}
             </h1>
             {type === "llm" ? <TryModelCta url={item.url} /> : null}
+            {isSkill ? (
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                {repoUrl ? (
+                  <a
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded bg-primary px-3 py-1.5 font-sans text-label-md text-on-primary transition-colors hover:bg-on-primary-container"
+                  >
+                    <Github className="size-4" aria-hidden />
+                    {locale === "en" ? "View repository" : "Ver repositorio"}
+                  </a>
+                ) : null}
+                {item.url ? (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 font-mono text-mono-sm text-on-surface-variant transition-colors hover:text-primary"
+                  >
+                    {locale === "en" ? "Open on skills.sh" : "Abrir en skills.sh"}
+                    <ExternalLink className="size-3.5" aria-hidden />
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
           </header>
 
           <section className="flex flex-col gap-gutter-xs">
             <h2 className="font-mono text-mono-sm uppercase text-primary">
-              {locale === "en" ? "What changed" : "Qué cambió"}
+              {isSkill
+                ? locale === "en"
+                  ? "What it does"
+                  : "Qué hace"
+                : locale === "en"
+                  ? "What changed"
+                  : "Qué cambió"}
             </h2>
             <p className="max-w-prose text-pretty font-sans text-body-lg text-on-surface">{summary}</p>
           </section>
@@ -178,7 +232,13 @@ export function EntityView({
           {useCases.length ? (
             <section className="flex flex-col gap-gutter-xs">
               <h2 className="font-mono text-mono-sm uppercase text-primary">
-                {locale === "en" ? "When to test it" : "Cuándo probarlo"}
+                {isSkill
+                  ? locale === "en"
+                    ? "What it includes"
+                    : "Qué incluye"
+                  : locale === "en"
+                    ? "When to test it"
+                    : "Cuándo probarlo"}
               </h2>
               <ul className="flex flex-col gap-2">
                 {useCases.map((useCase) => (
@@ -290,6 +350,46 @@ export function EntityView({
             </div>
           </section>
 
+          {isSkill ? (
+            <section className="rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
+              <h2 className="font-mono text-mono-sm uppercase text-primary">
+                {locale === "en" ? "Skill card" : "Ficha del skill"}
+              </h2>
+              <div className="mt-gutter-md flex flex-col gap-gutter-md">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-on-surface-variant">
+                    {locale === "en" ? "What it is for" : "Para qué sirve"}
+                  </p>
+                  <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                    <Tag className="size-3.5" aria-hidden />
+                    {categoryLabel ?? (locale === "en" ? "Agent skill" : "Skill para agentes")}
+                  </span>
+                </div>
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-on-surface-variant">
+                    {locale === "en" ? "Compatible with" : "Compatible con"}
+                  </p>
+                  <SystemBadges
+                    systems={skillProfile?.skill_systems}
+                    className="mt-1.5"
+                  />
+                </div>
+                {repoUrl ? (
+                  <a
+                    href={repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 font-sans text-label-md text-primary hover:underline"
+                  >
+                    <Github className="size-4" aria-hidden />
+                    {locale === "en" ? "Repository on GitHub" : "Repositorio en GitHub"}
+                    <ExternalLink className="size-3.5" aria-hidden />
+                  </a>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+
           <section className="rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
             <h2 className="font-mono text-mono-sm uppercase text-primary">
               {locale === "en" ? "Radar reading" : "Lectura del radar"}
@@ -324,22 +424,44 @@ export function EntityView({
           {metrics.length ? (
             <section className="rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
               <h2 className="font-mono text-mono-sm uppercase text-primary">{t("entity.history")}</h2>
-              {metrics.length >= 3 ? (
-                <div className="mt-gutter-md flex h-24 items-end gap-1">
-                  {metrics.map((row) => {
-                    const value = Number(row.stars ?? row.installs ?? row.price_input_per_million ?? 0);
-                    const height = Math.max(6, Math.min(100, Math.round((value / maxMetric) * 100)));
-                    return (
-                      <div
-                        key={row.metric_date}
-                        title={`${row.metric_date}: ${value}`}
-                        className="flex-1 rounded-sm bg-primary/70"
-                        style={{ height: `${height}%` }}
-                      />
-                    );
-                  })}
-                </div>
-              ) : null}
+              {(() => {
+                const points = metrics
+                  .map((row) => ({
+                    date: row.metric_date,
+                    value: Number(
+                      type === "llm"
+                        ? row.price_input_per_million
+                        : type === "skill"
+                          ? row.installs
+                          : row.stars,
+                    ),
+                  }))
+                  .filter((point) => Number.isFinite(point.value) && point.value > 0);
+                if (points.length < 2) return null;
+                return (
+                  <MetricTrendChart
+                    points={points}
+                    label={
+                      type === "skill"
+                        ? locale === "en"
+                          ? "Installs"
+                          : "Instalaciones"
+                        : type === "llm"
+                          ? locale === "en"
+                            ? "Input price per 1M"
+                            : "Precio de entrada / 1M"
+                          : locale === "en"
+                            ? "Stars"
+                            : "Estrellas"
+                    }
+                    locale={locale}
+                    formatValue={(value) =>
+                      type === "llm" ? formatUsd(value) : formatCompact(value, locale)
+                    }
+                    className="mt-gutter-md"
+                  />
+                );
+              })()}
               <ul className="mt-gutter-md space-y-1.5 font-mono text-mono-sm text-on-surface-variant">
                 {metrics
                   .slice()

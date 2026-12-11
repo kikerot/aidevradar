@@ -31,13 +31,13 @@ export function RadarScore({
   return (
     <div className="min-w-[8rem]">
       {showLabel ? (
-        <p className={cn("font-semibold uppercase tracking-[0.16em] text-zinc-500", styles.label)}>
+        <p className={cn("font-semibold uppercase tracking-[0.16em] text-on-surface-variant", styles.label)}>
           {heading}
         </p>
       ) : null}
       <RadarMark score={score} label={label} size={size} showRange className="mt-1" />
       <div
-        className={cn("mt-2 overflow-hidden rounded-full bg-white/10", styles.bar)}
+        className={cn("mt-2 overflow-hidden rounded-full bg-surface-container-high", styles.bar)}
         role="meter"
         aria-label={heading}
         aria-valuemin={0}
@@ -51,8 +51,8 @@ export function RadarScore({
             level === "breakout" && "bg-beam",
             level === "must_try" && "bg-signal",
             level === "try" && "bg-signal/80",
-            level === "watch" && "bg-zinc-300",
-            (level === "low_priority" || level === "ignore") && "bg-zinc-600",
+            level === "watch" && "bg-outline",
+            (level === "low_priority" || level === "ignore") && "bg-outline",
           )}
           style={{ width: `${width}%` }}
         />

@@ -13,6 +13,14 @@ export type RadarRecommendationType =
 
 export type RadarLevel = RadarRecommendationType;
 
+export type SkillProfile = {
+  skill_topic: string | null;
+  skill_systems: string[];
+  ai_summary_es: string | null;
+  why_it_matters_es: string | null;
+  main_use_cases_es: string[] | null;
+};
+
 export type TrendStatus = "exploding" | "trending" | "rising" | "stable";
 
 export type InstallDifficulty = "easy" | "medium" | "advanced";
@@ -34,8 +42,14 @@ export type RadarCatalogItem = {
   content_updated_at: string | null;
   description: string | null;
   ai_summary: string | null;
+  ai_summary_es?: string | null;
   why_it_matters: string | null;
+  why_it_matters_es?: string | null;
   main_use_cases: string[] | null;
+  main_use_cases_es?: string[] | null;
+  category: string | null;
+  skill_topic?: string | null;
+  skill_systems?: string[] | null;
   stars: number | null;
   forks: number | null;
   installs: number | null;
@@ -49,7 +63,7 @@ export type RadarCatalogItem = {
   supports_reasoning: boolean | null;
   supports_structured_outputs: boolean | null;
   recommendation: string | null;
-  category: string | null;
+  recommendation_reason?: string | null;
   first_seen: string | null;
   external_id: string | null;
   canonical_slug: string | null;
@@ -114,6 +128,8 @@ export type RadarCatalogItem = {
   pricing_source_url?: string | null;
   last_changed_at?: string | null;
   logo_url?: string | null;
+  hero_image_url?: string | null;
+  hero_color?: string | null;
   requires_payment_method?: boolean | null;
   free_limit_notes?: string | null;
   publish_status?: "candidate" | "published" | "rejected" | string | null;
@@ -252,6 +268,11 @@ export type RadarItemBase = {
   summary?: string | null;
   why_it_matters?: string | null;
   selection_reason?: string | null;
+  // English editorial variants (backfilled by the translate step for the daily edition).
+  description_en?: string | null;
+  summary_en?: string | null;
+  why_it_matters_en?: string | null;
+  selection_reason_en?: string | null;
   trend_score?: number | null;
   developer_value?: number | null;
   hype_risk?: number | null;
@@ -348,6 +369,7 @@ export type PriceChange = {
   current_output?: number | null;
   output_change_percentage?: number | null;
   why_it_matters?: string | null;
+  why_it_matters_en?: string | null;
 };
 
 export type RadarRecommendation = {
@@ -356,7 +378,9 @@ export type RadarRecommendation = {
   name: string;
   type?: RadarType | string | null;
   reason?: string | null;
+  reason_en?: string | null;
   summary?: string | null;
+  summary_en?: string | null;
   recommendation?: RadarRecommendationType | string | null;
   radar_score?: number | null;
   radar_priority?: RadarRecommendationType | string | null;
@@ -376,6 +400,7 @@ export type RadarRecommendation = {
   why_picked?: string | null;
   audience?: string | null;
   recommended_action?: string | null;
+  recommended_action_en?: string | null;
 };
 
 export type RadarNeighbor = {
@@ -520,6 +545,7 @@ export type HomeExecutive = {
   priceDrop: BiggestPriceDrop | null;
   breakout: RadarCatalogItem | null;
   topNews: NewsStoryCard | null;
+  news: NewsStoryCard[];
   topRadar: RadarCatalogItem[];
   topTools: RadarCatalogItem[];
   topRepos: RadarCatalogItem[];
@@ -612,4 +638,29 @@ export type ItemExtras = {
   requires_credentials: boolean | null;
   installation_difficulty: number | null;
   is_remote: boolean | null;
+};
+
+export type DesignResourcePricing = "gratis" | "freemium" | "de_pago";
+
+export type DesignResource = {
+  id: string;
+  slug: string;
+  name: string;
+  url: string;
+  tagline_es: string | null;
+  tagline_en: string | null;
+  description_es: string | null;
+  description_en: string | null;
+  seo_description_es: string | null;
+  seo_description_en: string | null;
+  pricing: DesignResourcePricing;
+  tags: string[];
+  source_label: string | null;
+  source_url: string | null;
+  logo_url: string | null;
+  votes: number;
+  sort_order: number;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
 };

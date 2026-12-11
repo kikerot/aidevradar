@@ -68,16 +68,16 @@ export function WorthTrying({
                 className={cn(
                   "rounded-2xl border",
                   breakout && "border-beam/40 bg-beam/[0.12] p-6 md:p-8",
-                  level === "must_try" && "border-signal/30 bg-white/[0.03] p-5 md:p-6",
-                  level === "try" && "border-white/10 bg-white/[0.02] p-5 md:p-6",
-                  !elevated && level !== "try" && "border-white/10 bg-transparent p-4 md:p-5",
+                  level === "must_try" && "border-signal/30 bg-surface-container-low p-5 md:p-6",
+                  level === "try" && "border-outline-variant bg-surface-container-low p-5 md:p-6",
+                  !elevated && level !== "try" && "border-outline-variant bg-transparent p-4 md:p-5",
                 )}
               >
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="font-mono text-xs text-zinc-500">#{index + 1}</p>
-                      <p className="text-xs uppercase tracking-[0.14em] text-zinc-500">
+                      <p className="font-mono text-xs text-on-surface-variant">#{index + 1}</p>
+                      <p className="text-xs uppercase tracking-[0.14em] text-on-surface-variant">
                         {t(typeMessageKey(item.type ?? ""))}
                       </p>
                     </div>
@@ -91,29 +91,29 @@ export function WorthTrying({
                       <ItemLink name={item.name} type={item.type} slug={item.slug} href={item.url} />
                     </h3>
                     {item.summary ? (
-                      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400">{item.summary}</p>
+                      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-on-surface-variant">{item.summary}</p>
                     ) : null}
                     <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-3">
                       <div>
-                        <dt className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">{t("scores.trend")}</dt>
+                        <dt className="text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">{t("scores.trend")}</dt>
                         <dd className="mt-1">
                           {trend && trendKey ? (
                             <TrendBadge status={trend} label={t(trendKey)} />
                           ) : (
-                            <span className="font-mono text-zinc-300">{scoreText(item.trend_score)}</span>
+                            <span className="font-mono text-on-surface-variant">{scoreText(item.trend_score)}</span>
                           )}
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">{t("scores.value")}</dt>
-                        <dd className="mt-1 font-mono text-zinc-100">{scoreText(item.developer_value)}</dd>
+                        <dt className="text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">{t("scores.value")}</dt>
+                        <dd className="mt-1 font-mono text-on-surface">{scoreText(item.developer_value)}</dd>
                       </div>
                       <div>
-                        <dt className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">{t("scores.hypeRisk")}</dt>
-                        <dd className="mt-1 font-mono text-zinc-100">
+                        <dt className="text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">{t("scores.hypeRisk")}</dt>
+                        <dd className="mt-1 font-mono text-on-surface">
                           {scoreText(item.hype_risk)}
                           {band ? (
-                            <span className="ml-2 text-xs font-sans uppercase tracking-[0.12em] text-zinc-500">
+                            <span className="ml-2 text-xs font-sans uppercase tracking-[0.12em] text-on-surface-variant">
                               {t(`daily.hype${band === "low" ? "Low" : band === "medium" ? "Medium" : "High"}`)}
                             </span>
                           ) : null}
@@ -121,15 +121,15 @@ export function WorthTrying({
                       </div>
                     </dl>
                     {why ? (
-                      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-zinc-400">
-                        <span className="text-zinc-500">{t("daily.why")} </span>
+                      <p className="mt-4 max-w-2xl text-sm leading-relaxed text-on-surface-variant">
+                        <span className="text-on-surface-variant">{t("daily.why")} </span>
                         {why}
                       </p>
                     ) : null}
-                    {meta.length ? <p className="mt-3 font-mono text-xs text-zinc-500">{meta.join(" · ")}</p> : null}
+                    {meta.length ? <p className="mt-3 font-mono text-xs text-on-surface-variant">{meta.join(" · ")}</p> : null}
                   </div>
                   <div className="shrink-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-on-surface-variant">
                       {t("scores.radar")}
                     </p>
                     <RadarMark

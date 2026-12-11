@@ -14,7 +14,7 @@ import { radarMessageKey } from "@/lib/i18n";
 import { withLocalePath } from "@/lib/i18n/routing";
 
 const controlClass =
-  "w-full rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-sm text-zinc-100 outline-none focus:border-signal/60";
+  "w-full rounded-full border border-outline-variant bg-surface-container-low px-3 py-1.5 text-sm text-on-surface outline-none focus:border-signal/60";
 
 const PRICING_LABEL: Record<(typeof DIRECTORY_PRICING)[number], string> = {
   free: "tools.free",
@@ -49,18 +49,18 @@ export function ToolsFilters({
     <form
       method="get"
       action={withLocalePath("/tools", locale)}
-      className="mb-8 rounded-2xl border border-white/10 bg-white/[0.02] p-4"
+      className="mb-8 rounded-2xl border border-outline-variant bg-surface-container-low p-4"
       aria-label={t("tools.filters")}
     >
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500" htmlFor="tools-q">
+          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant" htmlFor="tools-q">
             {t("tools.search")}
           </label>
           <input id="tools-q" name="q" defaultValue={query.q ?? ""} className={controlClass} />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500" htmlFor="tools-category">
+          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant" htmlFor="tools-category">
             {t("tools.category")}
           </label>
           <select id="tools-category" name="category" defaultValue={query.category ?? ""} className={controlClass}>
@@ -73,7 +73,7 @@ export function ToolsFilters({
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500" htmlFor="tools-pricing">
+          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant" htmlFor="tools-pricing">
             {t("tools.pricingFilter")}
           </label>
           <select id="tools-pricing" name="pricing" defaultValue={query.pricing ?? ""} className={controlClass}>
@@ -86,7 +86,7 @@ export function ToolsFilters({
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500" htmlFor="tools-status">
+          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant" htmlFor="tools-status">
             {t("tools.status")}
           </label>
           <select id="tools-status" name="status" defaultValue={query.status ?? ""} className={controlClass}>
@@ -99,13 +99,13 @@ export function ToolsFilters({
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500" htmlFor="tools-provider">
+          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant" htmlFor="tools-provider">
             {t("tools.provider")}
           </label>
           <input id="tools-provider" name="provider" defaultValue={query.provider ?? ""} className={controlClass} />
         </div>
         <div>
-          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500" htmlFor="tools-sort">
+          <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant" htmlFor="tools-sort">
             {t("tools.sort")}
           </label>
           <select id="tools-sort" name="sort" defaultValue={query.sort} className={controlClass}>
@@ -118,11 +118,11 @@ export function ToolsFilters({
         </div>
         <fieldset className="flex items-end gap-4 pb-1">
           <legend className="sr-only">{t("tools.filters")}</legend>
-          <label className="inline-flex items-center gap-2 text-sm text-zinc-300">
+          <label className="inline-flex items-center gap-2 text-sm text-on-surface-variant">
             <input type="checkbox" name="open_source" value="1" defaultChecked={query.openSource} className="accent-signal" />
             {t("tools.openSource")}
           </label>
-          <label className="inline-flex items-center gap-2 text-sm text-zinc-300">
+          <label className="inline-flex items-center gap-2 text-sm text-on-surface-variant">
             <input type="checkbox" name="self_hosted" value="1" defaultChecked={query.selfHosted} className="accent-signal" />
             {t("tools.selfHosted")}
           </label>
@@ -137,7 +137,7 @@ export function ToolsFilters({
           {filtered ? (
             <LocaleLink
               href={directoryHref({ ...query, category: null, pricing: null, status: null, openSource: false, selfHosted: false, provider: null, q: null, sort: "radar", page: 1 })}
-              className="text-sm text-zinc-400 hover:text-zinc-100"
+              className="text-sm text-on-surface-variant hover:text-on-surface"
             >
               {t("tools.reset")}
             </LocaleLink>

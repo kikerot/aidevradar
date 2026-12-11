@@ -9,6 +9,8 @@ import {
   getRadarHistory,
 } from "@/lib/radar/server";
 import { formatRadarDate, isValidRadarDate } from "@/lib/radar/utils";
+import { localizeEdition } from "@/lib/radar/localize";
+import { resolveDailySummary } from "@/lib/radar/compose-signal";
 import { BRAND_NAME } from "@/lib/brand";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { breadcrumbJsonLd, localizedUrl, pageMetadata } from "@/lib/seo";
@@ -42,8 +44,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const display = formatRadarDate(date, locale);
   const title =
     locale === "en" ? `AI news for developers — ${display}` : `Novedades IA para developers — ${display}`;
+  // English edition: compose the summary from the localized item text instead of
+  // leaking the stored Spanish daily_summary into the meta/og description.
+  const composedEn = locale === "en"
+    ? resolveDailySummary(localizeEdition(edition, "en"), "en", edition.daily_summary)
+    : null;
   const description =
-    edition.daily_summary ||
+    (locale === "en" ? composedEn : edition.daily_summary) ||
     (locale === "en"
       ? edition.tools.length
         ? "Today's AI news for developers: repositories, agent skills, MCP servers, LLM releases, AI tools and model price changes."

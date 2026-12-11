@@ -150,6 +150,18 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
         "AI ecosystem changes developers actually need to know: official launches, infrastructure, agents, and high-signal events — not a generic news portal.",
     },
   },
+  recursos: {
+    es: {
+      title: "Recursos de diseño con IA",
+      description:
+        "Recursos de diseño con IA vistos en redes sociales, verificados y etiquetados a mano: inspiración, prompts, tipografías y herramientas. Buscables por etiqueta y precio.",
+    },
+    en: {
+      title: "AI design resources",
+      description:
+        "AI design resources spotted on social media, verified and tagged by hand: inspiration, prompts, typefaces and tools. Searchable by tag and pricing.",
+    },
+  },
   drops: {
     es: {
       title: "Bajadas de precio de modelos IA",
@@ -250,7 +262,8 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
 
 export function localizedUrl(path: string, locale: Locale) {
   const base = getSiteUrl();
-  return `${base}${withLocalePath(path, locale)}`;
+  const localized = withLocalePath(path, locale);
+  return localized === "/" ? base : `${base}${localized}`;
 }
 
 export function languageAlternates(path: string): Record<string, string> {
@@ -259,6 +272,15 @@ export function languageAlternates(path: string): Record<string, string> {
     en: localizedUrl(path, "en"),
     "x-default": localizedUrl(path, "es"),
   };
+}
+
+// Coerces a value that may be a JS Date (Postgres `timestamptz`) or an ISO string
+// into a valid ISO-8601 string. Prevents `[object Object]` leaking into og:* tags.
+export function toIsoDateString(value: string | Date | null | undefined): string | undefined {
+  if (!value) return undefined;
+  if (value instanceof Date) return value.toISOString();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? value : parsed.toISOString();
 }
 
 export function pageMetadata({
@@ -279,8 +301,8 @@ export function pageMetadata({
   absoluteTitle?: boolean;
   index?: boolean;
   ogType?: "website" | "article";
-  publishedTime?: string;
-  modifiedTime?: string;
+  publishedTime?: string | Date;
+  modifiedTime?: string | Date;
 }): Metadata {
   const url = localizedUrl(path, locale);
   const fullTitle = `${title} | ${BRAND_NAME}`;
@@ -311,7 +333,12 @@ export function pageMetadata({
       locale: ogLocale(locale),
       alternateLocale: locale === "en" ? ["es_ES"] : ["en_US"],
       type: ogType,
-      ...(ogType === "article" && publishedTime ? { publishedTime, modifiedTime } : {}),
+      ...(ogType === "article" && publishedTime
+        ? {
+            publishedTime: toIsoDateString(publishedTime),
+            modifiedTime: toIsoDateString(modifiedTime),
+          }
+        : {}),
     },
     twitter: {
       card: "summary_large_image",

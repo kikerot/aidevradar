@@ -25,7 +25,7 @@ export function VideoRadarCard({ item }: { item: RadarVideo }) {
   return (
     <article
       className={cn(
-        "overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02]",
+        "overflow-hidden rounded-2xl border border-outline-variant bg-surface-container-low",
         item.breakout && "border-beam/40 bg-beam/[0.08]",
       )}
     >
@@ -34,7 +34,7 @@ export function VideoRadarCard({ item }: { item: RadarVideo }) {
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="relative aspect-video w-full shrink-0 bg-zinc-950 md:w-80 lg:w-[22rem]"
+          className="relative aspect-video w-full shrink-0 overflow-hidden bg-surface-container-high md:w-80 md:self-center lg:w-[22rem]"
           aria-label={item.title}
         >
           <Image
@@ -42,7 +42,7 @@ export function VideoRadarCard({ item }: { item: RadarVideo }) {
             alt=""
             fill
             sizes="(max-width: 768px) 100vw, 352px"
-            className="object-contain"
+            className="object-cover"
           />
         </a>
         <div className="min-w-0 flex-1 p-5">
@@ -57,22 +57,22 @@ export function VideoRadarCard({ item }: { item: RadarVideo }) {
             bestExplanation={item.best_explanation}
             bestExplanationLabel={t("radar.bestExplanation")}
           />
-          <h3 className="mt-3 text-lg font-semibold tracking-tight text-zinc-50">
+          <h3 className="mt-3 text-lg font-semibold tracking-tight text-on-surface">
             <a href={item.url} target="_blank" rel="noopener noreferrer" className="hover:text-signal">
               {item.title}
             </a>
           </h3>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-on-surface-variant">
             {item.channel_name}
-            <span className="text-zinc-600"> · {when}</span>
+            <span className="text-on-surface-variant"> · {when}</span>
           </p>
           {item.why_it_matters ? (
-            <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-              <span className="text-zinc-500">{t("daily.why")} </span>
+            <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">
+              <span className="text-on-surface-variant">{t("daily.why")} </span>
               {item.why_it_matters}
             </p>
           ) : item.summary ? (
-            <p className="mt-3 text-sm leading-relaxed text-zinc-400">{item.summary}</p>
+            <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">{item.summary}</p>
           ) : null}
           <VideoMetrics
             views={item.views}
@@ -103,7 +103,7 @@ export function VideoRadarCard({ item }: { item: RadarVideo }) {
             href={item.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-zinc-200 hover:border-signal/50 hover:text-signal"
+            className="mt-4 inline-flex rounded-full border border-outline-variant px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-on-surface hover:border-signal/50 hover:text-signal"
           >
             {t("pages.videosWatch")}
           </a>

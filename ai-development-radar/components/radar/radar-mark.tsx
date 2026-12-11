@@ -29,7 +29,7 @@ export function RadarMark({
   const level = radarLevelFrom(score);
 
   if (value == null) {
-    return <span className={cn("font-mono text-zinc-500", className)}>—</span>;
+    return <span className={cn("font-mono text-on-surface-variant", className)}>—</span>;
   }
 
   return (
@@ -43,9 +43,9 @@ export function RadarMark({
     >
       <RadarLevelIcon score={score} size={styles.icon} alt={label} />
       <div className={layout === "stack" ? "" : "min-w-0"}>
-        <p className={cn("font-mono tracking-tight text-zinc-50", styles.value)}>
+        <p className={cn("font-mono tracking-tight text-on-surface", styles.value)}>
           {value == null ? "—" : value}
-          {showRange ? <span className="text-sm font-normal text-zinc-500"> / 100</span> : null}
+          {showRange ? <span className="text-sm font-normal text-on-surface-variant"> / 100</span> : null}
         </p>
         <p
           className={cn(
@@ -53,8 +53,8 @@ export function RadarMark({
             styles.label,
             level === "breakout" && "text-beam-glow",
             level === "must_try" && "text-signal",
-            level === "try" && "text-zinc-200",
-            (level === "watch" || level === "low_priority" || level === "ignore") && "text-zinc-400",
+            level === "try" && "text-on-surface",
+            (level === "watch" || level === "low_priority" || level === "ignore") && "text-on-surface-variant",
           )}
         >
           {label}

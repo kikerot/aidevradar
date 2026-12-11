@@ -13,13 +13,13 @@ export function RadarLevelLegend() {
 
   return (
     <section
-      className="mt-4 rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-4 md:px-5"
+      className="mt-4 rounded-2xl border border-outline-variant bg-surface-container-low px-4 py-4 md:px-5"
       aria-labelledby="radar-legend-title"
     >
-      <h3 id="radar-legend-title" className="text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
+      <h3 id="radar-legend-title" className="text-[11px] font-semibold uppercase tracking-[0.16em] text-on-surface-variant">
         {t("legend.title")}
       </h3>
-      <p className="mt-1 text-xs text-zinc-500">{t("legend.lead")}</p>
+      <p className="mt-1 text-xs text-on-surface-variant">{t("legend.lead")}</p>
       <ol className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {RADAR_LEVELS.map((level) => {
           const label = t(RADAR_LEVEL_MESSAGE_KEY[level]);
@@ -27,8 +27,8 @@ export function RadarLevelLegend() {
             <li key={level} className="flex items-start gap-3">
               <RadarLevelIcon priority={level} size="sm" alt={label} />
               <div className="min-w-0">
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-200">{label}</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-zinc-500">{t(RADAR_LEVEL_HINT_KEY[level])}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-on-surface">{label}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-on-surface-variant">{t(RADAR_LEVEL_HINT_KEY[level])}</p>
               </div>
             </li>
           );

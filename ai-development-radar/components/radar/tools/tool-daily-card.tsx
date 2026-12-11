@@ -28,7 +28,7 @@ export function ToolDailyCard({
   const hasPrices = item.previous_price != null || item.new_price != null;
 
   return (
-    <article className="rounded-2xl border border-white/10 p-5">
+    <article className="rounded-2xl border border-outline-variant p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
@@ -38,7 +38,7 @@ export function ToolDailyCard({
           <h3 className="mt-2 text-lg">
             <ItemLink name={item.name} type="tool" slug={item.slug} />
           </h3>
-          {item.category ? <p className="mt-1 text-sm text-zinc-500">{item.category}</p> : null}
+          {item.category ? <p className="mt-1 text-sm text-on-surface-variant">{item.category}</p> : null}
         </div>
         <RecommendationBadge
           value={item.radar_priority ?? item.recommendation}
@@ -49,20 +49,20 @@ export function ToolDailyCard({
 
       {priceMove && hasPrices ? (
         <div className="mt-4">
-          <p className="text-[11px] uppercase tracking-[0.14em] text-zinc-500">{labels.pricing}</p>
-          <p className="mt-1 font-mono text-zinc-200">
-            <span className="text-zinc-500 line-through">{formatUsd(item.previous_price)}</span>
-            <span className="mx-2 text-zinc-600">→</span>
-            <span className="text-zinc-50">{formatUsd(item.new_price)}</span>
+          <p className="text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">{labels.pricing}</p>
+          <p className="mt-1 font-mono text-on-surface">
+            <span className="text-on-surface-variant line-through">{formatUsd(item.previous_price)}</span>
+            <span className="mx-2 text-on-surface-variant">→</span>
+            <span className="text-on-surface">{formatUsd(item.new_price)}</span>
           </p>
         </div>
       ) : item.pricing_summary ? (
-        <p className="mt-4 text-sm text-zinc-300">{item.pricing_summary}</p>
+        <p className="mt-4 text-sm text-on-surface-variant">{item.pricing_summary}</p>
       ) : null}
 
       {item.latest_change ? (
-        <p className="mt-3 text-sm text-zinc-400">
-          <span className="text-zinc-500">{labels.latest} </span>
+        <p className="mt-3 text-sm text-on-surface-variant">
+          <span className="text-on-surface-variant">{labels.latest} </span>
           {item.latest_change}
         </p>
       ) : null}
@@ -72,8 +72,8 @@ export function ToolDailyCard({
       </div>
 
       {item.why_it_matters ? (
-        <p className="mt-4 text-sm text-zinc-400">
-          <span className="text-zinc-500">{labels.why} </span>
+        <p className="mt-4 text-sm text-on-surface-variant">
+          <span className="text-on-surface-variant">{labels.why} </span>
           {item.why_it_matters}
         </p>
       ) : null}

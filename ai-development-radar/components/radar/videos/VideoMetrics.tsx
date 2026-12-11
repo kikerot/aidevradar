@@ -36,10 +36,10 @@ export function VideoMetrics({
   if (!rows.length) return null;
 
   return (
-    <ul className="mt-3 space-y-1 font-mono text-sm text-zinc-300">
+    <ul className="mt-3 space-y-1 font-mono text-sm text-on-surface-variant">
       {rows.slice(0, 4).map((row) => (
-        <li key={row.label} className="text-zinc-400">
-          <span className="text-zinc-200">{row.value}</span> {row.label}
+        <li key={row.label} className="text-on-surface-variant">
+          <span className="text-on-surface">{row.value}</span> {row.label}
         </li>
       ))}
     </ul>

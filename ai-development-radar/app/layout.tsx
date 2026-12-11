@@ -59,10 +59,15 @@ export async function generateMetadata(): Promise<Metadata> {
     category: locale === "en" ? "AI news for developers" : "Novedades de IA para desarrolladores",
     icons: {
       icon: [
-        { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
-        { url: "/brand/favicon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/brand/favicon.svg?v=4", type: "image/svg+xml" },
+        { url: "/brand/favicon-16.png?v=4", sizes: "16x16", type: "image/png" },
+        { url: "/brand/favicon-32.png?v=4", sizes: "32x32", type: "image/png" },
+        { url: "/brand/favicon-48.png?v=4", sizes: "48x48", type: "image/png" },
+        { url: "/brand/favicon-192.png?v=4", sizes: "192x192", type: "image/png" },
+        { url: "/brand/favicon-512.png?v=4", sizes: "512x512", type: "image/png" },
       ],
-      apple: [{ url: "/brand/favicon-192.png", sizes: "192x192", type: "image/png" }],
+      shortcut: "/favicon.ico?v=4",
+      apple: [{ url: "/brand/apple-touch-icon.png?v=4", sizes: "180x180", type: "image/png" }],
     },
     openGraph: {
       siteName: BRAND_NAME,

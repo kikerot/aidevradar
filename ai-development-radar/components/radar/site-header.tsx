@@ -17,17 +17,28 @@ import {
 import { splitLocalePath, withLocalePath } from "@/lib/i18n/routing";
 import { cn } from "@/lib/utils";
 
+// Radar: lo diario + su archivo.
+const RADAR_GROUP = [
+  { href: "/", key: "nav.radarToday" },
+  { href: "/hemeroteca", key: "nav.hemeroteca" },
+] as const;
+
+// Señales de descubrimiento.
 const TRENDING = [
   { href: "/trending", key: "nav.trending" },
   { href: "/new", key: "nav.nuevo" },
-  { href: "/news", key: "nav.news" },
   { href: "/price-drops", key: "nav.drops" },
 ] as const;
 
+// Catálogo por tipo de entidad.
 const ECOSYSTEM = [
   { href: "/repositories", key: "nav.repos" },
   { href: "/skills", key: "nav.skills" },
   { href: "/mcp", key: "nav.mcp" },
+  { href: "/models", key: "nav.models" },
+  { href: "/tools", key: "nav.tools" },
+  { href: "/videos", key: "nav.videos" },
+  { href: "/recursos", key: "nav.recursos" },
 ] as const;
 
 function stripPath(pathname: string) {
@@ -46,12 +57,30 @@ function isGroupActive(path: string, hrefs: readonly string[]) {
   return hrefs.some((href) => isPrefixActive(path, href));
 }
 
+function isMobileItemActive(path: string, href: string) {
+  return href === "/" ? isExactHome(path) : isPrefixActive(path, href);
+}
+
 function navLinkClass(active: boolean) {
   return cn(
     "inline-flex items-center gap-1 border-b py-[21px] font-sans text-label-lg transition-colors duration-state-change",
     active
       ? "border-primary text-primary"
       : "border-transparent text-on-surface-variant hover:text-on-surface",
+  );
+}
+
+function mobileSubLinkClass(active: boolean) {
+  return cn(
+    "flex w-full items-center py-2 font-sans text-sm transition-colors",
+    active ? "text-primary" : "text-on-surface-variant hover:text-primary",
+  );
+}
+
+function mobileLinkClass(active: boolean) {
+  return cn(
+    "flex w-full items-center border-b border-outline-variant/60 py-3 font-sans text-base transition-colors",
+    active ? "text-primary" : "text-on-surface hover:text-primary",
   );
 }
 
@@ -81,7 +110,7 @@ function SearchField({
         id={id}
         name="q"
         placeholder={placeholder}
-        className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-8 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none md:w-60"
+        className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-8 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none xl:w-48"
       />
     </form>
   );
@@ -132,12 +161,10 @@ export function SiteHeader() {
   const mobileSearchId = useId();
   const drawerId = useId();
 
-  const radarActive = isExactHome(path);
+  const radarActive = isExactHome(path) || isPrefixActive(path, "/hemeroteca");
+  const newsActive = isPrefixActive(path, "/news");
   const trendingActive = isGroupActive(path, TRENDING.map((item) => item.href));
   const ecosystemActive = isGroupActive(path, ECOSYSTEM.map((item) => item.href));
-  const toolsActive = isPrefixActive(path, "/tools");
-  const modelsActive = isPrefixActive(path, "/models");
-  const videosActive = isPrefixActive(path, "/videos");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -157,38 +184,29 @@ export function SiteHeader() {
           <LocaleLink href="/" className="shrink-0">
             <BrandLogo priority />
           </LocaleLink>
-          <nav className="hidden items-center gap-gutter-lg lg:flex" aria-label={t("home.kicker")}>
-            <LocaleLink href="/" className={navLinkClass(radarActive)} aria-current={radarActive ? "page" : undefined}>
-              {t("nav.radar")}
-            </LocaleLink>
-            <LocaleLink href="/trending" className={navLinkClass(trendingActive)}>
-              {t("nav.trending")}
+          <nav className="hidden items-center gap-3 xl:flex xl:gap-4" aria-label={t("home.kicker")}>
+            <NavDropdown label={t("nav.radar")} active={radarActive} items={RADAR_GROUP} t={t} />
+            <LocaleLink href="/news" className={navLinkClass(newsActive)} aria-current={newsActive ? "page" : undefined}>
+              {t("nav.news")}
             </LocaleLink>
             <NavDropdown label={t("nav.ecosystem")} active={ecosystemActive} items={ECOSYSTEM} t={t} />
-            <LocaleLink href="/tools" className={navLinkClass(toolsActive)}>
-              {t("nav.tools")}
-            </LocaleLink>
-            <LocaleLink href="/models" className={navLinkClass(modelsActive)}>
-              {t("nav.models")}
-            </LocaleLink>
-            <LocaleLink href="/videos" className={navLinkClass(videosActive)}>
-              {t("nav.videos")}
-            </LocaleLink>
+            <NavDropdown label={t("nav.trending")} active={trendingActive} items={TRENDING} t={t} />
           </nav>
         </div>
 
-        <div className="hidden items-center gap-gutter-md lg:flex">
+        <div className="hidden items-center gap-gutter-md xl:flex">
           <SearchField
             id={searchId}
             locale={locale}
             label={t("header.search")}
-            placeholder={locale === "en" ? "Search models, repos, MCP..." : "Buscar modelos, repos, MCP..."}
+            placeholder={locale === "en" ? "Search the radar" : "Buscar en el radar"}
+            className="hidden xl:block"
           />
           <ThemeToggle />
           <LanguageSwitcher />
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2 xl:hidden">
           <ThemeToggle />
           <button
             type="button"
@@ -222,17 +240,14 @@ export function SiteHeader() {
             </button>
           </div>
           <nav className="mt-6 space-y-5 text-base" aria-label={t("home.kicker")}>
-            <LocaleLink href="/" className={cn("block", navLinkClass(radarActive))} onClick={() => setOpen(false)}>
-              {t("nav.radar")}
-            </LocaleLink>
             <div>
-              <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.trendingGroup")}</p>
+              <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.radar")}</p>
               <ul className="mt-2 space-y-2 border-l border-outline-variant pl-4">
-                {TRENDING.map((item) => (
+                {RADAR_GROUP.map((item) => (
                   <li key={item.href}>
                     <LocaleLink
                       href={item.href}
-                      className={navLinkClass(isPrefixActive(path, item.href))}
+                      className={mobileSubLinkClass(isMobileItemActive(path, item.href))}
                       onClick={() => setOpen(false)}
                     >
                       {t(item.key)}
@@ -241,6 +256,9 @@ export function SiteHeader() {
                 ))}
               </ul>
             </div>
+            <LocaleLink href="/news" className={mobileLinkClass(newsActive)} onClick={() => setOpen(false)}>
+              {t("nav.news")}
+            </LocaleLink>
             <div>
               <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.ecosystem")}</p>
               <ul className="mt-2 space-y-2 border-l border-outline-variant pl-4">
@@ -248,7 +266,7 @@ export function SiteHeader() {
                   <li key={item.href}>
                     <LocaleLink
                       href={item.href}
-                      className={navLinkClass(isPrefixActive(path, item.href))}
+                      className={mobileSubLinkClass(isMobileItemActive(path, item.href))}
                       onClick={() => setOpen(false)}
                     >
                       {t(item.key)}
@@ -257,15 +275,22 @@ export function SiteHeader() {
                 ))}
               </ul>
             </div>
-            <LocaleLink href="/tools" className={cn("block", navLinkClass(toolsActive))} onClick={() => setOpen(false)}>
-              {t("nav.tools")}
-            </LocaleLink>
-            <LocaleLink href="/models" className={cn("block", navLinkClass(modelsActive))} onClick={() => setOpen(false)}>
-              {t("nav.models")}
-            </LocaleLink>
-            <LocaleLink href="/videos" className={cn("block", navLinkClass(videosActive))} onClick={() => setOpen(false)}>
-              {t("nav.videos")}
-            </LocaleLink>
+            <div>
+              <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.trendingGroup")}</p>
+              <ul className="mt-2 space-y-2 border-l border-outline-variant pl-4">
+                {TRENDING.map((item) => (
+                  <li key={item.href}>
+                    <LocaleLink
+                      href={item.href}
+                      className={mobileSubLinkClass(isMobileItemActive(path, item.href))}
+                      onClick={() => setOpen(false)}
+                    >
+                      {t(item.key)}
+                    </LocaleLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </nav>
           <div className="mt-8 space-y-4 border-t border-outline-variant pt-5">
             <SearchField

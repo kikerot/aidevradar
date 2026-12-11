@@ -18,14 +18,14 @@ export function RadarDailySummary({
     .filter(Boolean);
 
   return (
-    <section className="mt-10 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-6 md:px-8">
+    <section className="mt-10 rounded-2xl border border-outline-variant bg-surface-container-low px-5 py-6 md:px-8">
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
         <Sparkles className="size-3.5" aria-hidden="true" />
         {kicker}
       </div>
-      <h2 className="mt-2 text-lg font-semibold text-zinc-50">{title}</h2>
+      <h2 className="mt-2 text-lg font-semibold text-on-surface">{title}</h2>
       {paragraphs.length ? (
-        <div className="mt-4 max-w-3xl space-y-4 text-base leading-relaxed text-zinc-300">
+        <div className="mt-4 max-w-3xl space-y-4 text-base leading-relaxed text-on-surface-variant">
           {paragraphs.map((paragraph, index) => (
             <p key={index}>{paragraph}</p>
           ))}

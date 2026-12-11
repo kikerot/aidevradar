@@ -34,9 +34,12 @@ export function ToolMobileCard({
   item: RadarCatalogItem;
   rank: number;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const level = radarLevelFrom(item.radar_score, item.radar_priority);
-  const blurb = item.short_description || item.description;
+  const localizedSummary = locale === "es"
+    ? item.ai_summary_es?.trim() || item.ai_summary?.trim()
+    : item.ai_summary?.trim() || item.ai_summary_es?.trim();
+  const blurb = localizedSummary || item.short_description || item.description;
   return (
     <article
       className={cn(
@@ -153,7 +156,7 @@ export function ToolDirectoryList({
                 <tr
                   key={item.id}
                   className={cn(
-                    "border-t border-white/5 hover:bg-surface-container-low",
+                    "border-t border-outline-variant/60 hover:bg-surface-container-low",
                     level === "breakout" && "bg-primary/10 hover:bg-primary/15",
                     level === "must_try" && "bg-primary/5",
                   )}

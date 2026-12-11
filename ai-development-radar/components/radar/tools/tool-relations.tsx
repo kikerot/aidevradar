@@ -22,12 +22,12 @@ export function ToolRelations({ relations }: { relations: ToolRelationRow[] }) {
     <div className="mt-10 space-y-10">
       {alternatives.length ? (
         <section>
-          <h2 className="text-lg font-semibold text-zinc-50">{t("tools.alternatives")}</h2>
+          <h2 className="text-lg font-semibold text-on-surface">{t("tools.alternatives")}</h2>
           <ul className="mt-4 grid gap-3 md:grid-cols-3">
             {alternatives.map((row) => (
-              <li key={row.item.id} className="rounded-2xl border border-white/10 p-4">
+              <li key={row.item.id} className="rounded-2xl border border-outline-variant p-4">
                 <ItemLink name={row.item.name} type={row.item.type} slug={row.item.slug} href={row.item.url} />
-                <p className="mt-2 text-sm text-zinc-500">
+                <p className="mt-2 text-sm text-on-surface-variant">
                   Radar {row.item.radar_score == null ? "—" : Math.round(Number(row.item.radar_score))}
                 </p>
               </li>
@@ -37,10 +37,10 @@ export function ToolRelations({ relations }: { relations: ToolRelationRow[] }) {
       ) : null}
       {[...relatedGroups.entries()].map(([type, rows]) => (
         <section key={type}>
-          <h2 className="text-lg font-semibold text-zinc-50">{t(relationTypeMessageKey(type))}</h2>
+          <h2 className="text-lg font-semibold text-on-surface">{t(relationTypeMessageKey(type))}</h2>
           <ul className="mt-4 grid gap-3 md:grid-cols-3">
             {rows.map((row) => (
-              <li key={`${type}-${row.item.id}`} className="rounded-2xl border border-white/10 p-4">
+              <li key={`${type}-${row.item.id}`} className="rounded-2xl border border-outline-variant p-4">
                 <ItemLink name={row.item.name} type={row.item.type} slug={row.item.slug} href={row.item.url} />
               </li>
             ))}
