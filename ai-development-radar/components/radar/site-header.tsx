@@ -17,16 +17,28 @@ import {
 import { splitLocalePath, withLocalePath } from "@/lib/i18n/routing";
 import { cn } from "@/lib/utils";
 
+// Radar: lo diario + su archivo.
+const RADAR_GROUP = [
+  { href: "/", key: "nav.radarToday" },
+  { href: "/hemeroteca", key: "nav.hemeroteca" },
+] as const;
+
+// Señales de descubrimiento.
 const TRENDING = [
   { href: "/trending", key: "nav.trending" },
   { href: "/new", key: "nav.nuevo" },
   { href: "/price-drops", key: "nav.drops" },
 ] as const;
 
+// Catálogo por tipo de entidad.
 const ECOSYSTEM = [
   { href: "/repositories", key: "nav.repos" },
   { href: "/skills", key: "nav.skills" },
   { href: "/mcp", key: "nav.mcp" },
+  { href: "/models", key: "nav.models" },
+  { href: "/tools", key: "nav.tools" },
+  { href: "/videos", key: "nav.videos" },
+  { href: "/recursos", key: "nav.recursos" },
 ] as const;
 
 function stripPath(pathname: string) {
@@ -43,6 +55,10 @@ function isPrefixActive(path: string, href: string) {
 
 function isGroupActive(path: string, hrefs: readonly string[]) {
   return hrefs.some((href) => isPrefixActive(path, href));
+}
+
+function isMobileItemActive(path: string, href: string) {
+  return href === "/" ? isExactHome(path) : isPrefixActive(path, href);
 }
 
 function navLinkClass(active: boolean) {
@@ -145,15 +161,10 @@ export function SiteHeader() {
   const mobileSearchId = useId();
   const drawerId = useId();
 
-  const radarActive = isExactHome(path);
+  const radarActive = isExactHome(path) || isPrefixActive(path, "/hemeroteca");
   const newsActive = isPrefixActive(path, "/news");
-  const hemerotecaActive = isPrefixActive(path, "/hemeroteca");
   const trendingActive = isGroupActive(path, TRENDING.map((item) => item.href));
   const ecosystemActive = isGroupActive(path, ECOSYSTEM.map((item) => item.href));
-  const toolsActive = isPrefixActive(path, "/tools");
-  const recursosActive = isPrefixActive(path, "/recursos");
-  const modelsActive = isPrefixActive(path, "/models");
-  const videosActive = isPrefixActive(path, "/videos");
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -174,35 +185,12 @@ export function SiteHeader() {
             <BrandLogo priority />
           </LocaleLink>
           <nav className="hidden items-center gap-3 xl:flex xl:gap-4" aria-label={t("home.kicker")}>
-            <LocaleLink href="/" className={navLinkClass(radarActive)} aria-current={radarActive ? "page" : undefined}>
-              {t("nav.radar")}
-            </LocaleLink>
+            <NavDropdown label={t("nav.radar")} active={radarActive} items={RADAR_GROUP} t={t} />
             <LocaleLink href="/news" className={navLinkClass(newsActive)} aria-current={newsActive ? "page" : undefined}>
               {t("nav.news")}
             </LocaleLink>
-            <LocaleLink
-              href="/hemeroteca"
-              className={navLinkClass(hemerotecaActive)}
-              aria-current={hemerotecaActive ? "page" : undefined}
-            >
-              {t("nav.hemeroteca")}
-            </LocaleLink>
-            <LocaleLink href="/trending" className={navLinkClass(trendingActive)}>
-              {t("nav.trending")}
-            </LocaleLink>
             <NavDropdown label={t("nav.ecosystem")} active={ecosystemActive} items={ECOSYSTEM} t={t} />
-            <LocaleLink href="/tools" className={navLinkClass(toolsActive)}>
-              {t("nav.tools")}
-            </LocaleLink>
-            <LocaleLink href="/recursos" className={navLinkClass(recursosActive)}>
-              {t("nav.recursos")}
-            </LocaleLink>
-            <LocaleLink href="/models" className={navLinkClass(modelsActive)}>
-              {t("nav.models")}
-            </LocaleLink>
-            <LocaleLink href="/videos" className={navLinkClass(videosActive)}>
-              {t("nav.videos")}
-            </LocaleLink>
+            <NavDropdown label={t("nav.trending")} active={trendingActive} items={TRENDING} t={t} />
           </nav>
         </div>
 
@@ -252,27 +240,14 @@ export function SiteHeader() {
             </button>
           </div>
           <nav className="mt-6 space-y-5 text-base" aria-label={t("home.kicker")}>
-            <LocaleLink href="/" className={mobileLinkClass(radarActive)} onClick={() => setOpen(false)}>
-              {t("nav.radar")}
-            </LocaleLink>
-            <LocaleLink href="/news" className={mobileLinkClass(newsActive)} onClick={() => setOpen(false)}>
-              {t("nav.news")}
-            </LocaleLink>
-            <LocaleLink
-              href="/hemeroteca"
-              className={mobileLinkClass(hemerotecaActive)}
-              onClick={() => setOpen(false)}
-            >
-              {t("nav.hemeroteca")}
-            </LocaleLink>
             <div>
-              <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.trendingGroup")}</p>
+              <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.radar")}</p>
               <ul className="mt-2 space-y-2 border-l border-outline-variant pl-4">
-                {TRENDING.map((item) => (
+                {RADAR_GROUP.map((item) => (
                   <li key={item.href}>
                     <LocaleLink
                       href={item.href}
-                      className={mobileSubLinkClass(isPrefixActive(path, item.href))}
+                      className={mobileSubLinkClass(isMobileItemActive(path, item.href))}
                       onClick={() => setOpen(false)}
                     >
                       {t(item.key)}
@@ -281,6 +256,9 @@ export function SiteHeader() {
                 ))}
               </ul>
             </div>
+            <LocaleLink href="/news" className={mobileLinkClass(newsActive)} onClick={() => setOpen(false)}>
+              {t("nav.news")}
+            </LocaleLink>
             <div>
               <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.ecosystem")}</p>
               <ul className="mt-2 space-y-2 border-l border-outline-variant pl-4">
@@ -288,7 +266,7 @@ export function SiteHeader() {
                   <li key={item.href}>
                     <LocaleLink
                       href={item.href}
-                      className={mobileSubLinkClass(isPrefixActive(path, item.href))}
+                      className={mobileSubLinkClass(isMobileItemActive(path, item.href))}
                       onClick={() => setOpen(false)}
                     >
                       {t(item.key)}
@@ -297,18 +275,22 @@ export function SiteHeader() {
                 ))}
               </ul>
             </div>
-            <LocaleLink href="/tools" className={mobileLinkClass(toolsActive)} onClick={() => setOpen(false)}>
-              {t("nav.tools")}
-            </LocaleLink>
-            <LocaleLink href="/recursos" className={mobileLinkClass(recursosActive)} onClick={() => setOpen(false)}>
-              {t("nav.recursos")}
-            </LocaleLink>
-            <LocaleLink href="/models" className={mobileLinkClass(modelsActive)} onClick={() => setOpen(false)}>
-              {t("nav.models")}
-            </LocaleLink>
-            <LocaleLink href="/videos" className={mobileLinkClass(videosActive)} onClick={() => setOpen(false)}>
-              {t("nav.videos")}
-            </LocaleLink>
+            <div>
+              <p className="font-mono text-mono-sm uppercase text-primary">{t("nav.trendingGroup")}</p>
+              <ul className="mt-2 space-y-2 border-l border-outline-variant pl-4">
+                {TRENDING.map((item) => (
+                  <li key={item.href}>
+                    <LocaleLink
+                      href={item.href}
+                      className={mobileSubLinkClass(isMobileItemActive(path, item.href))}
+                      onClick={() => setOpen(false)}
+                    >
+                      {t(item.key)}
+                    </LocaleLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </nav>
           <div className="mt-8 space-y-4 border-t border-outline-variant pt-5">
             <SearchField

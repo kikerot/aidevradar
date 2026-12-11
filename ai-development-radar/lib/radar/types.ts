@@ -658,6 +658,7 @@ export type DesignResource = {
   source_label: string | null;
   source_url: string | null;
   logo_url: string | null;
+  votes: number;
   sort_order: number;
   active: boolean;
   created_at: string;

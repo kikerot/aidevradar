@@ -12,7 +12,7 @@ export const getActiveDesignResources = cache(async (): Promise<DesignResource[]
       select
         id, slug, name, url, tagline_es, tagline_en, description_es, description_en,
         seo_description_es, seo_description_en,
-        pricing, tags, source_label, source_url, logo_url, sort_order, active,
+        pricing, tags, source_label, source_url, logo_url, votes, sort_order, active,
         created_at::text as created_at, updated_at::text as updated_at
       from public.design_resources
       where active = true
@@ -29,7 +29,7 @@ export const getAllDesignResources = cache(async (): Promise<DesignResource[]> =
       select
         id, slug, name, url, tagline_es, tagline_en, description_es, description_en,
         seo_description_es, seo_description_en,
-        pricing, tags, source_label, source_url, logo_url, sort_order, active,
+        pricing, tags, source_label, source_url, logo_url, votes, sort_order, active,
         created_at::text as created_at, updated_at::text as updated_at
       from public.design_resources
       order by sort_order asc, name asc

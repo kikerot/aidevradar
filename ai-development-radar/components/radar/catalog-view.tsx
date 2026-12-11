@@ -7,6 +7,7 @@ import { useI18n } from "@/components/radar/language-provider";
 import { displayRadarScore } from "@/lib/radar/trust/display-score";
 import { skillCategoryLabel } from "@/lib/radar/skills";
 import { ResourceLogo } from "@/components/radar/resources/resource-logo";
+import { ResourceVoteButton } from "@/components/radar/resources/resource-vote-button";
 import {
   resourcePricingBadgeClass,
   resourcePricingLabel,
@@ -172,17 +173,19 @@ export function CatalogView({
           <ul className="grid grid-cols-1 gap-gutter-md md:grid-cols-2 xl:grid-cols-3">
             {matchingResources.map((resource) => (
               <li key={resource.id}>
-                <a
-                  href={resource.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex h-full flex-col gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-md transition-colors duration-state-change hover:border-outline"
-                >
+                <div className="group flex h-full flex-col gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-md transition-colors duration-state-change hover:border-outline">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <ResourceLogo name={resource.name} logoUrl={resource.logo_url} />
-                      <h3 className="font-sans text-title-sm text-on-surface group-hover:text-primary">
-                        {resource.name}
+                      <h3 className="font-sans text-title-sm text-on-surface">
+                        <a
+                          href={resource.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="transition-colors duration-state-change hover:text-primary"
+                        >
+                          {resource.name}
+                        </a>
                       </h3>
                     </div>
                     <span
@@ -196,16 +199,19 @@ export function CatalogView({
                       ? resource.tagline_en || resource.tagline_es
                       : resource.tagline_es || resource.tagline_en}
                   </p>
-                  {resource.tags.length ? (
-                    <div className="mt-auto flex flex-wrap gap-1.5">
-                      {resource.tags.map((tag) => (
-                        <span key={tag} className="rounded bg-surface-container-high px-2 py-0.5 font-mono text-mono-sm text-on-surface-variant">
-                          {resourceTagLabel(tag, locale)}
-                        </span>
-                      ))}
-                    </div>
-                  ) : null}
-                </a>
+                  <div className="mt-auto flex items-center justify-between gap-2">
+                    <ResourceVoteButton slug={resource.slug} initialVotes={resource.votes} />
+                    {resource.tags.length ? (
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {resource.tags.map((tag) => (
+                          <span key={tag} className="rounded bg-surface-container-high px-2 py-0.5 font-mono text-mono-sm text-on-surface-variant">
+                            {resourceTagLabel(tag, locale)}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
               </li>
             ))}
           </ul>

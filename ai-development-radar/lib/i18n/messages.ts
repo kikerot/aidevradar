@@ -7,6 +7,7 @@ export const messages = {
     },
     nav: {
       radar: "Radar",
+      radarToday: "Hoy",
       trending: "Tendencias",
       trendingGroup: "Tendencias",
       ecosystem: "Ecosistema",
@@ -378,6 +379,8 @@ export const messages = {
       allLabel: "Todo",
       empty: "Sin recursos con esos filtros.",
       sourcePrefix: "Visto en",
+      vote: "Útil",
+      voted: "Votado",
     },
     methodology: {
       kicker: "Confianza",
@@ -700,6 +703,7 @@ export const messages = {
     },
     nav: {
       radar: "Radar",
+      radarToday: "Today",
       trending: "Trending",
       trendingGroup: "Trending",
       ecosystem: "Ecosystem",
@@ -1071,6 +1075,8 @@ export const messages = {
       allLabel: "All",
       empty: "No resources match those filters.",
       sourcePrefix: "Spotted on",
+      vote: "Useful",
+      voted: "Voted",
     },
     methodology: {
       kicker: "Trust",

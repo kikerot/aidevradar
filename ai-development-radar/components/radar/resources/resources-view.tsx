@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { JsonLd } from "@/components/radar/json-ld";
 import { SectionHeader } from "@/components/radar/section-header";
 import { ResourceLogo } from "@/components/radar/resources/resource-logo";
+import { ResourceVoteButton } from "@/components/radar/resources/resource-vote-button";
 import { useI18n } from "@/components/radar/language-provider";
 import {
   RESOURCE_TAG_ORDER,
@@ -188,18 +189,19 @@ export function ResourcesView({ resources }: { resources: DesignResource[] }) {
                   ) : null}
 
                   <div className="mt-auto flex items-center justify-between gap-3 border-t border-outline-variant pt-3">
-                    {source ? (
-                      <a
-                        href={source.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-mono text-mono-sm text-on-surface-variant hover:text-primary"
-                      >
-                        {t("handy.sourcePrefix")}: {source.label}
-                      </a>
-                    ) : (
-                      <span />
-                    )}
+                    <div className="flex items-center gap-3">
+                      <ResourceVoteButton slug={resource.slug} initialVotes={resource.votes} />
+                      {source ? (
+                        <a
+                          href={source.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-mono-sm text-on-surface-variant hover:text-primary"
+                        >
+                          {t("handy.sourcePrefix")}: {source.label}
+                        </a>
+                      ) : null}
+                    </div>
                     <a
                       href={resource.url}
                       target="_blank"
