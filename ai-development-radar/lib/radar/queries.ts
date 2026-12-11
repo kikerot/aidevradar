@@ -152,6 +152,40 @@ export async function getCatalog(
   }, [] as RadarCatalogItem[]);
 }
 
+/**
+ * Server-side search across the whole catalog (the list pages only load a page
+ * of items, so a client-side filter cannot find the rest of the archive).
+ */
+export async function searchCatalog(
+  options: { q: string; type?: RadarType; limit?: number },
+): Promise<RadarCatalogItem[]> {
+  const term = options.q.trim();
+  if (term.length < 2) return [];
+  const escaped = term.replace(/[%_\\]/g, (match) => `\\${match}`);
+  const like = `%${escaped}%`;
+  const prefix = `${escaped}%`;
+  const limit = options.limit ?? 60;
+
+  return withDbTimeout(async () => {
+    const sql = getSql();
+    const publishedTools = sql`and (type <> 'tool' or coalesce(publish_status, 'published') = 'published')`;
+    return (await sql`
+      select * from public.radar_catalog
+      where slug is not null
+        ${options.type ? sql`and type = ${options.type}` : sql``}
+        ${publishedTools}
+        and (
+          name ilike ${like}
+          or coalesce(description, '') ilike ${like}
+          or coalesce(external_id, '') ilike ${like}
+          or coalesce(category, '') ilike ${like}
+        )
+      order by (name ilike ${prefix}) desc, radar_score desc nulls last
+      limit ${limit}
+    `) as RadarCatalogItem[];
+  }, [] as RadarCatalogItem[]);
+}
+
 export async function getItemBySlug(type: RadarType, slug: string) {
   return withDbTimeoutStrict(async () => {
     const sql = getSql();

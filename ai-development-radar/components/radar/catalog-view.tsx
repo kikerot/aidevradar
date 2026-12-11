@@ -57,6 +57,8 @@ export function CatalogView({
   titleValues,
   jsonLdNameKey,
   resources,
+  initialQuery,
+  searchTerm,
 }: {
   items: RadarCatalogItem[];
   columns: "home" | "repos" | "skills" | "models" | "generic";
@@ -65,10 +67,12 @@ export function CatalogView({
   titleValues?: Record<string, string | number>;
   jsonLdNameKey?: string;
   resources?: DesignResource[];
+  initialQuery?: string;
+  searchTerm?: string;
 }) {
   const { t, locale } = useI18n();
   const site = getSiteUrl();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
   const jsonLd = jsonLdNameKey
     ? {
         "@context": "https://schema.org",
@@ -92,7 +96,7 @@ export function CatalogView({
           ? item.ai_summary_es || item.why_it_matters_es || item.ai_summary || item.description || ""
           : item.ai_summary || item.why_it_matters || item.description || "";
       const category = item.type === "skill" ? skillCategoryLabel(item.category, locale) : item.category;
-      return `${item.name} ${item.category ?? ""} ${category ?? ""} ${signal}`.toLowerCase().includes(term);
+      return `${item.name} ${item.category ?? ""} ${category ?? ""} ${item.description ?? ""} ${item.external_id ?? ""} ${signal}`.toLowerCase().includes(term);
     });
   }, [items, query, locale]);
 
@@ -114,9 +118,15 @@ export function CatalogView({
       <section className="flex flex-col gap-gutter-lg border-b border-outline-variant pb-gutter-lg">
         <div className="flex flex-wrap items-end justify-between gap-gutter-lg">
           <div className="flex flex-col gap-gutter-xs">
-            <span className="font-mono text-mono-sm uppercase text-primary">{t(kickerKey)}</span>
+            <span className="font-mono text-mono-sm uppercase text-primary">
+              {searchTerm ? (locale === "en" ? "Search" : "Búsqueda") : t(kickerKey)}
+            </span>
             <h1 className="max-w-3xl text-balance font-display text-headline-lg-mobile text-on-surface md:text-headline-lg">
-              {t(titleKey, titleValues)}
+              {searchTerm
+                ? locale === "en"
+                  ? `Results for “${searchTerm}”`
+                  : `Resultados para «${searchTerm}»`
+                : t(titleKey, titleValues)}
             </h1>
           </div>
           <span className="font-mono text-mono-md text-on-surface-variant tabular-nums">

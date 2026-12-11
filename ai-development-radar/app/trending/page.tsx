@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogView } from "@/components/radar/catalog-view";
-import { getActiveDesignResources, getCatalog } from "@/lib/radar/server";
+import { getActiveDesignResources, getCatalog, searchCatalog } from "@/lib/radar/server";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { PAGE_COPY, pageMetadata } from "@/lib/seo";
 
@@ -19,11 +19,18 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   });
 }
 
-export default async function TrendingPage() {
-  let items = await getCatalog({ indexable: true, limit: 25 });
-  if (!items.length) {
+export default async function TrendingPage({ searchParams }: Props) {
+  const { q } = await searchParams;
+  const term = (q ?? "").trim();
+  const searching = term.length >= 2;
+
+  let items = searching
+    ? await searchCatalog({ q: term, limit: 60 })
+    : await getCatalog({ indexable: true, limit: 25 });
+  if (!searching && !items.length) {
     items = await getCatalog({ limit: 25 });
   }
+
   const resources = await getActiveDesignResources();
   return (
     <CatalogView
@@ -33,6 +40,8 @@ export default async function TrendingPage() {
       titleKey="pages.trendingTitle"
       jsonLdNameKey="home.jsonLd"
       resources={resources}
+      initialQuery={searching ? term : undefined}
+      searchTerm={searching ? term : undefined}
     />
   );
 }
