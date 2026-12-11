@@ -265,7 +265,7 @@ npm run tools:visuals           # solo herramientas sin logo o cabecera
 npm run tools:visuals -- --force
 ```
 
-`scripts/enrich-tool-visuals.mjs` busca `og:image`, `apple-touch-icon` y favicons, descarga los originales y los normaliza con `sharp` en `public/tools/hero/<slug>.webp` y `public/tools/logo/<slug>.webp`. Nunca se enlazan imágenes de terceros en caliente: la web sirve siempre los archivos locales. Si no hay imagen de cabecera se usa un degradado editorial con el logo de marca.
+`scripts/enrich-tool-visuals.mjs` busca `og:image`, `apple-touch-icon` y favicons, descarga los originales y los normaliza con `sharp` en `public/tools/hero/<slug>.webp` y `public/tools/logo/<slug>.webp`. Nunca se enlazan imágenes de terceros en caliente: la web sirve siempre los archivos locales. Para cada cabecera se calcula además `hero_color` muestreando los bordes de la imagen: la ficha usa ese color para completar el ancho de pantalla y centrar la imagen sin recortarla. Si no hay imagen de cabecera se usa un degradado editorial con el logo de marca.
 
 Las herramientas de código abierto sin precio público se marcan como `OPEN_SOURCE`, `BYOK` o `SELF_HOSTED_FREE`, y las de precio a medida como `ENTERPRISE`.
 

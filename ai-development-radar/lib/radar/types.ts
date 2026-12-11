@@ -129,6 +129,7 @@ export type RadarCatalogItem = {
   last_changed_at?: string | null;
   logo_url?: string | null;
   hero_image_url?: string | null;
+  hero_color?: string | null;
   requires_payment_method?: boolean | null;
   free_limit_notes?: string | null;
   publish_status?: "candidate" | "published" | "rejected" | string | null;

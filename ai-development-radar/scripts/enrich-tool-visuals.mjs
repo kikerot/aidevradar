@@ -138,6 +138,40 @@ async function hasTransparency(buffer) {
   return false;
 }
 
+async function edgeColor(webp) {
+  const meta = await sharp(webp).metadata();
+  const w = meta.width ?? 0;
+  const h = meta.height ?? 0;
+  if (!w || !h) return null;
+  const left = Math.round(w * 0.1);
+  const width = Math.max(4, Math.round(w * 0.8));
+  const bandHeight = Math.max(2, Math.round(h * 0.06));
+  const bands = [
+    { left, top: Math.max(0, Math.round(h * 0.02)), width, height: bandHeight },
+    { left, top: Math.max(0, h - bandHeight - Math.round(h * 0.02)), width, height: bandHeight },
+  ];
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let n = 0;
+  for (const region of bands) {
+    const { data, info } = await sharp(webp)
+      .removeAlpha()
+      .extract(region)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    for (let i = 0; i + info.channels - 1 < data.length; i += info.channels) {
+      r += data[i];
+      g += data[i + 1];
+      b += data[i + 2];
+      n += 1;
+    }
+  }
+  if (!n) return null;
+  const hex = (value) => Math.round(value / n).toString(16).padStart(2, "0");
+  return `#${hex(r)}${hex(g)}${hex(b)}`;
+}
+
 async function toLogoWebp(buffer) {
   let image = sharp(buffer, { animated: false }).rotate();
   if (await hasTransparency(buffer)) {
@@ -196,13 +230,17 @@ for (const tool of tools) {
   const heroes = heroCandidates(page.html, page.finalUrl);
   if (github) heroes.push(`https://opengraph.githubassets.com/1/${github[1]}/${github[2]}`);
   let heroSaved = false;
+  let heroColor = null;
   for (const candidate of heroes) {
     try {
       const buffer = await fetchBuffer(candidate, page.finalUrl);
       const webp = await toHeroWebp(buffer);
       if (webp.byteLength < 4_000) throw new Error("image too small");
+      heroColor = await edgeColor(webp);
       if (!DRY_RUN) await writeFile(path.join(heroDir, `${tool.slug}.webp`), webp);
-      console.log(`  hero <- ${candidate.slice(0, 80)} (${Math.round(webp.byteLength / 1024)} KB)`);
+      console.log(
+        `  hero <- ${candidate.slice(0, 80)} (${Math.round(webp.byteLength / 1024)} KB, ${heroColor ?? "no color"})`,
+      );
       heroSaved = true;
       break;
     } catch (error) {
@@ -241,7 +279,8 @@ for (const tool of tools) {
   await sql`
     update public.radar_items set
       logo_url = ${logoSaved ? `/tools/logo/${tool.slug}.webp` : tool.logo_url},
-      hero_image_url = ${heroSaved ? `/tools/hero/${tool.slug}.webp` : tool.hero_image_url}
+      hero_image_url = ${heroSaved ? `/tools/hero/${tool.slug}.webp` : tool.hero_image_url},
+      hero_color = ${heroSaved ? heroColor : null}
     where id = ${tool.id}
   `;
 }

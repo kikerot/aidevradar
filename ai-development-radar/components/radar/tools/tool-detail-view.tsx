@@ -91,52 +91,57 @@ export function ToolDetailView({
   }
 
   return (
-    <article className="mx-auto max-w-6xl px-5 py-10">
+    <>
       <JsonLd data={breadcrumb} />
       <JsonLd data={software} />
-      <section className="relative aspect-[16/9] overflow-hidden rounded-3xl border border-outline-variant bg-surface-container-high md:aspect-[2.4/1]">
+      <section
+        className="relative isolate h-[220px] w-full overflow-hidden border-b border-outline-variant bg-surface-container-high md:h-[320px] lg:h-[400px]"
+        style={item.hero_image_url && item.hero_color ? { backgroundColor: item.hero_color } : undefined}
+      >
         {item.hero_image_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={item.hero_image_url}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-center"
+            className="relative z-10 h-full w-full object-contain"
             loading="eager"
           />
         ) : (
-          <div
-            className="absolute inset-0 bg-gradient-to-br from-surface-container-high via-surface-container-low to-primary/15"
-            aria-hidden
-          />
+          <>
+            <div
+              className="absolute inset-0 bg-gradient-to-br from-surface-container-high via-surface-container-low to-primary/15"
+              aria-hidden
+            />
+            {logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logo} alt="" className="absolute inset-0 m-auto size-28 opacity-60" aria-hidden />
+            ) : null}
+          </>
         )}
-        {!item.hero_image_url && logo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo} alt="" className="absolute inset-0 m-auto size-28 opacity-60" aria-hidden />
-        ) : null}
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-surface/70 to-transparent" aria-hidden />
       </section>
 
-      <div className="mt-6 flex items-center gap-3">
-        {logo ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={logo}
-            alt=""
-            width={48}
-            height={48}
-            className="size-12 shrink-0 rounded-xl border border-outline-variant bg-surface object-contain p-1.5"
-          />
-        ) : null}
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
-            {t(typeMessageKey("tool"))}
-          </p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-on-surface md:text-4xl">{item.name}</h1>
-          {item.provider ? (
-            <p className="mt-1 text-sm text-on-surface-variant">{t("entity.provider", { name: item.provider })}</p>
+      <article className="mx-auto max-w-6xl px-5 py-10">
+        <div className="flex items-center gap-3">
+          {logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={logo}
+              alt=""
+              width={48}
+              height={48}
+              className="size-12 shrink-0 rounded-xl border border-outline-variant bg-surface object-contain p-1.5"
+            />
           ) : null}
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-signal">
+              {t(typeMessageKey("tool"))}
+            </p>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-on-surface md:text-4xl">{item.name}</h1>
+            {item.provider ? (
+              <p className="mt-1 text-sm text-on-surface-variant">{t("entity.provider", { name: item.provider })}</p>
+            ) : null}
+          </div>
         </div>
-      </div>
       <div className="mt-4 flex flex-wrap gap-4 text-sm">
         {item.url ? (
           <a href={item.url} target="_blank" rel="noopener noreferrer" className="text-signal hover:underline">
@@ -292,5 +297,6 @@ export function ToolDetailView({
         </LocaleLink>
       </p>
     </article>
+    </>
   );
 }
