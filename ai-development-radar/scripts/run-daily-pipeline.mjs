@@ -7,6 +7,7 @@
  *   node ... --dry-run        # fetch + build prompt, but do NOT write
  *   node ... --skip-translate # collectors + builder only
  */
+import { readFile } from "node:fs/promises";
 import postgres from "postgres";
 
 const DRY_RUN = process.argv.includes("--dry-run");
@@ -132,10 +133,17 @@ async function skillsCollector() {
 async function mcpCollector() {
   const since = new Date(Date.now() - 2 * 86400000).toISOString();
   const url = `https://registry.modelcontextprotocol.io/v0.1/servers?version=latest&limit=100&updated_since=${encodeURIComponent(since)}`;
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`MCP registry HTTP ${res.status}`);
-  const data = await res.json();
-  const servers = data?.servers || [];
+  // The registry paginates: one page only was missing most servers updated in the window.
+  const servers = [];
+  let cursor = null;
+  for (let page = 0; page < 20; page++) {
+    const res = await fetch(cursor ? `${url}&cursor=${encodeURIComponent(cursor)}` : url);
+    if (!res.ok) throw new Error(`MCP registry HTTP ${res.status}`);
+    const data = await res.json();
+    for (const entry of data?.servers || []) servers.push(entry);
+    cursor = data?.metadata?.nextCursor || null;
+    if (!cursor) break;
+  }
   const md = madridDate();
   let count = 0;
   for (const entry of servers) {
@@ -425,6 +433,97 @@ async function translateToday() {
   return pending.length;
 }
 
+// ================= WATCHLIST =================
+// Items we refresh every day even when their registry entry has not changed.
+// Writes the daily metric (what the trend scores read) plus stars/forks/version.
+// Note: radar_items has a BEFORE UPDATE trigger that bumps last_seen, so these
+// rows are "seen" again; they only surface in /new if they rank in the top 40.
+const WATCHLIST_PATH = new URL("./radar-watchlist.json", import.meta.url);
+
+async function fetchRegistryEntry(name) {
+  const res = await fetch(
+    `https://registry.modelcontextprotocol.io/v0.1/servers?search=${encodeURIComponent(name)}&version=latest&limit=50`,
+  );
+  if (!res.ok) return null;
+  const data = await res.json();
+  return (
+    (data?.servers || []).find(
+      (e) =>
+        e.server?.name === name &&
+        e._meta?.["io.modelcontextprotocol.registry/official"]?.isLatest !== false,
+    ) ?? null
+  );
+}
+
+async function watchlistRefresh() {
+  let list;
+  try {
+    list = JSON.parse(await readFile(WATCHLIST_PATH, "utf8"));
+  } catch {
+    return 0;
+  }
+  const md = madridDate();
+  const items = [...(list.mcps || []), ...(list.repos || [])];
+  let count = 0;
+  for (const entry of items) {
+    try {
+      const [row] = await sql`select id from public.radar_items where type = ${entry.type} and external_id = ${entry.external_id} limit 1`;
+      if (!row) {
+        console.log(`  [watchlist] not in DB: ${entry.external_id}`);
+        continue;
+      }
+
+      let stats = null;
+      if (entry.github) {
+        const gr = await fetch(`https://api.github.com/repos/${entry.github}`, {
+          headers: { Authorization: `Bearer ${GITHUB_TOKEN}`, Accept: "application/vnd.github+json" },
+        });
+        if (gr.ok) stats = await gr.json();
+      }
+
+      let registry = null;
+      if (entry.type === "mcp") registry = await fetchRegistryEntry(entry.external_id);
+
+      if (DRY_RUN) {
+        count++;
+        continue;
+      }
+
+      if (registry) {
+        const s = registry.server;
+        const meta = registry._meta?.["io.modelcontextprotocol.registry/official"] || {};
+        await sql`update public.radar_items set
+          version = ${s.version ?? null},
+          description = coalesce(${s.description ?? null}, description),
+          source_updated_at = ${meta.updatedAt ?? null},
+          repository_url = ${s.repository?.url ?? null},
+          website_url = ${s.websiteUrl ?? null},
+          package_registry = ${s.packages?.[0]?.registryType ?? null},
+          is_remote = ${(s.remotes?.length || 0) > 0},
+          raw_data = ${sql.json(registry)}
+          where id = ${row.id}::uuid`;
+      }
+
+      if (stats) {
+        await sql`update public.radar_items set
+          stars = ${stats.stargazers_count ?? null},
+          forks = ${stats.forks_count ?? null},
+          language = ${stats.language ?? null}
+          where id = ${row.id}::uuid`;
+        await upsertMetrics(row.id, {
+          metric_date: md,
+          stars: stats.stargazers_count ?? null,
+          forks: stats.forks_count ?? null,
+        });
+      }
+      count++;
+    } catch (e) {
+      console.log(`  [watchlist] failed ${entry.external_id}: ${e?.message ?? e}`);
+    }
+  }
+  return count;
+}
+
 // ================= MAIN =================
 const t0 = Date.now();
 const log = (...a) => console.log(...a);
@@ -433,6 +532,7 @@ try {
   log("=== GITHUB ==="); log("repos:", await githubCollector());
   log("=== SKILLS ==="); log("skills:", await skillsCollector());
   log("=== MCP ==="); log("mcps:", await mcpCollector());
+  log("=== WATCHLIST ==="); log("tracked:", await watchlistRefresh());
   log("=== LLM ==="); log("models:", await llmCollector());
   log("=== BUILDER ===");
   const edition = await builder();

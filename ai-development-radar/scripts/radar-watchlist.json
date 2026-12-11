@@ -1,0 +1,15 @@
+{
+  "$comment": "Items refreshed every day by run-daily-pipeline.mjs. Metrics only: last_seen is never touched, so they do not flood /new. Add a row here when an item is worth tracking even if its registry entry stops changing.",
+  "mcps": [
+    { "type": "mcp", "external_id": "io.github.mifsopo1/mifblender", "github": "mifsopo1/MifBlender" },
+    { "type": "mcp", "external_id": "com.blenderbridge/blender-bridge" },
+    { "type": "mcp", "external_id": "io.github.Ker102/vipermesh-blender", "github": "Ker102/vipermesh-blender" },
+    { "type": "mcp", "external_id": "io.github.khoap1220-hue/blender-mcp-suite", "github": "khoap1220-hue/blender-mcp-suite" },
+    { "type": "mcp", "external_id": "io.github.mohakmalviya/frugal-blender-mcp", "github": "mohakmalviya/frugal-blender-mcp" },
+    { "type": "mcp", "external_id": "io.github.nirholas/blender-mcp", "github": "nirholas/three.ws" },
+    { "type": "mcp", "external_id": "io.github.pzalutski-pixel/blenderlens", "github": "pzalutski-pixel/blenderlens-mcp" }
+  ],
+  "repos": [
+    { "type": "repo", "external_id": "ahujasid/mcp-for-blender", "github": "ahujasid/mcp-for-blender" }
+  ]
+}
