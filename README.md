@@ -11,7 +11,7 @@ AI Development Radar es un boletín técnico diario y un archivo consultable sob
 | Pieza | Dónde vive |
 |---|---|
 | Web pública | Vercel, proyecto `ensilvestre-6788s-projects/ai-development-radar`, región `cdg1` |
-| Dominio | `aidevradar.com` (apex). `www` sigue pendiente de certificado |
+| Dominio | `aidevradar.com` (apex, canonical). `www.aidevradar.com` redirige 308 al apex. El dominio `.vercel.app` está protegido para no indexarse |
 | Base de datos de producción | Supabase Postgres, proyecto `aitfyczmsncskujcdveh`, región `eu-west-3` |
 | Base de datos local | Postgres de Docker en `127.0.0.1:55432` (`n8n/docker-compose.yml`) |
 | Colectores y workflows | n8n local en `http://127.0.0.1:5678` |
