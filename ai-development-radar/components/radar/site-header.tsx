@@ -97,8 +97,14 @@ function SearchField({
   placeholder: string;
   className?: string;
 }) {
+  const pathname = usePathname();
+  // Keep the search inside the section the reader is already in (MCP, repos...),
+  // so "blender" on /mcp searches the MCP catalog instead of jumping to trending.
+  const section = splitLocalePath(pathname).pathname;
+  const searchable = ["/trending", "/repositories", "/skills", "/mcp", "/models"];
+  const action = searchable.includes(section) ? pathname : withLocalePath("/trending", locale);
   return (
-    <form action={withLocalePath("/trending", locale)} className={cn("relative", className)}>
+    <form action={action} className={cn("relative", className)}>
       <label className="sr-only" htmlFor={id}>
         {label}
       </label>

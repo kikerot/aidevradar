@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { LocaleLink } from "@/components/radar/locale-link";
 import { JsonLd } from "@/components/radar/item-table";
 import { useI18n } from "@/components/radar/language-provider";
@@ -14,6 +15,7 @@ import {
   resourceTagLabel,
 } from "@/lib/radar/resource-labels";
 import type { DesignResource, RadarCatalogItem } from "@/lib/radar/types";
+import { withLocalePath } from "@/lib/i18n/routing";
 import { typeMessageKey } from "@/lib/i18n";
 import { formatCompact, formatContext, formatPct, formatUsd, getSiteUrl, itemPath, itemUrl } from "@/lib/site";
 
@@ -72,7 +74,26 @@ export function CatalogView({
 }) {
   const { t, locale } = useI18n();
   const site = getSiteUrl();
+  const pathname = usePathname();
+  const router = useRouter();
   const [query, setQuery] = useState(initialQuery ?? "");
+
+  // The list only holds one page of items, so filtering locally cannot find the
+  // rest of the catalog. From two characters on we send the term to the server
+  // (?q=) through the URL, which queries the whole archive.
+  const searchBase =
+    pathname === "/" || pathname === "/en" ? withLocalePath("/trending", locale) : pathname;
+
+  useEffect(() => {
+    const term = query.trim();
+    if (term.length === 1) return;
+    if (term === (searchTerm ?? "")) return;
+    const handle = setTimeout(() => {
+      const target = term.length >= 2 ? `${searchBase}?q=${encodeURIComponent(term)}` : searchBase;
+      router.replace(target, { scroll: false });
+    }, 400);
+    return () => clearTimeout(handle);
+  }, [query, searchTerm, searchBase, router]);
   const jsonLd = jsonLdNameKey
     ? {
         "@context": "https://schema.org",
@@ -148,8 +169,8 @@ export function CatalogView({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={locale === "en" ? "Filter by name or signal..." : "Filtrar por nombre o señal..."}
-              aria-label={locale === "en" ? "Filter archive" : "Filtrar archivo"}
+              placeholder={locale === "en" ? "Search the archive..." : "Buscar en el archivo..."}
+              aria-label={locale === "en" ? "Search archive" : "Buscar en el archivo"}
               className="w-full rounded border border-outline-variant bg-surface-container-low py-1.5 pl-3 pr-3 font-sans text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
             />
           </div>
