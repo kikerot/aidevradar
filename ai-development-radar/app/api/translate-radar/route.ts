@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { backfillDailyEn } from "@/lib/radar/translate-en";
 
-export const maxDuration = 120;
+export const maxDuration = 60;
 
 // Authorized by either:
 // - Vercel cron (Authorization: Bearer $CRON_SECRET), or
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
   if (!isAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const result = await backfillDailyEn(2);
+  const result = await backfillDailyEn(1);
   return NextResponse.json({ ok: true, ...result });
 }
 
@@ -30,6 +30,6 @@ export async function POST(request: Request) {
   if (!isAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const result = await backfillDailyEn(2);
+  const result = await backfillDailyEn(1);
   return NextResponse.json({ ok: true, ...result });
 }
