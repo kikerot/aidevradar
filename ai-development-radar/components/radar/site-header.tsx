@@ -151,6 +151,7 @@ export function SiteHeader() {
   const trendingActive = isGroupActive(path, TRENDING.map((item) => item.href));
   const ecosystemActive = isGroupActive(path, ECOSYSTEM.map((item) => item.href));
   const toolsActive = isPrefixActive(path, "/tools");
+  const recursosActive = isPrefixActive(path, "/recursos");
   const modelsActive = isPrefixActive(path, "/models");
   const videosActive = isPrefixActive(path, "/videos");
 
@@ -192,6 +193,9 @@ export function SiteHeader() {
             <NavDropdown label={t("nav.ecosystem")} active={ecosystemActive} items={ECOSYSTEM} t={t} />
             <LocaleLink href="/tools" className={navLinkClass(toolsActive)}>
               {t("nav.tools")}
+            </LocaleLink>
+            <LocaleLink href="/recursos" className={navLinkClass(recursosActive)}>
+              {t("nav.recursos")}
             </LocaleLink>
             <LocaleLink href="/models" className={navLinkClass(modelsActive)}>
               {t("nav.models")}
@@ -295,6 +299,9 @@ export function SiteHeader() {
             </div>
             <LocaleLink href="/tools" className={mobileLinkClass(toolsActive)} onClick={() => setOpen(false)}>
               {t("nav.tools")}
+            </LocaleLink>
+            <LocaleLink href="/recursos" className={mobileLinkClass(recursosActive)} onClick={() => setOpen(false)}>
+              {t("nav.recursos")}
             </LocaleLink>
             <LocaleLink href="/models" className={mobileLinkClass(modelsActive)} onClick={() => setOpen(false)}>
               {t("nav.models")}

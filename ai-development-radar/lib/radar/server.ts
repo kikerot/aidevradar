@@ -55,3 +55,8 @@ export {
   getRssNews,
   getTopNewsCandidates,
 } from "@/lib/radar/news-queries";
+
+export {
+  getActiveDesignResources,
+  getAllDesignResources,
+} from "@/lib/radar/resource-queries";

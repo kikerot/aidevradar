@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogView } from "@/components/radar/catalog-view";
-import { getCatalog } from "@/lib/radar/server";
+import { getActiveDesignResources, getCatalog } from "@/lib/radar/server";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { PAGE_COPY, pageMetadata } from "@/lib/seo";
 
@@ -24,6 +24,7 @@ export default async function TrendingPage() {
   if (!items.length) {
     items = await getCatalog({ limit: 25 });
   }
+  const resources = await getActiveDesignResources();
   return (
     <CatalogView
       items={items}
@@ -31,6 +32,7 @@ export default async function TrendingPage() {
       kickerKey="pages.trendingKicker"
       titleKey="pages.trendingTitle"
       jsonLdNameKey="home.jsonLd"
+      resources={resources}
     />
   );
 }

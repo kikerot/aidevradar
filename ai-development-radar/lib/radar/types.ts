@@ -639,3 +639,24 @@ export type ItemExtras = {
   installation_difficulty: number | null;
   is_remote: boolean | null;
 };
+
+export type DesignResourcePricing = "gratis" | "freemium" | "de_pago";
+
+export type DesignResource = {
+  id: string;
+  slug: string;
+  name: string;
+  url: string;
+  tagline_es: string | null;
+  tagline_en: string | null;
+  description_es: string | null;
+  description_en: string | null;
+  pricing: DesignResourcePricing;
+  tags: string[];
+  source_label: string | null;
+  source_url: string | null;
+  sort_order: number;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+};

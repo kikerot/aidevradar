@@ -150,6 +150,18 @@ export const PAGE_COPY: Record<string, Record<Locale, PageCopy>> = {
         "AI ecosystem changes developers actually need to know: official launches, infrastructure, agents, and high-signal events — not a generic news portal.",
     },
   },
+  recursos: {
+    es: {
+      title: "Recursos de diseño con IA",
+      description:
+        "Recursos de diseño con IA vistos en redes sociales, verificados y etiquetados a mano: inspiración, prompts, tipografías y herramientas. Buscables por etiqueta y precio.",
+    },
+    en: {
+      title: "AI design resources",
+      description:
+        "AI design resources spotted on social media, verified and tagged by hand: inspiration, prompts, typefaces and tools. Searchable by tag and pricing.",
+    },
+  },
   drops: {
     es: {
       title: "Bajadas de precio de modelos IA",

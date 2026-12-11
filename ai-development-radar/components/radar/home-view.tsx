@@ -4,10 +4,11 @@ import Image from "next/image";
 import { LocaleLink } from "@/components/radar/locale-link";
 import { BinarySilhouette } from "@/components/radar/editorial/binary-silhouette";
 import { NewsRadarCard } from "@/components/radar/news/news-radar-card";
+import { SiempreAMano } from "@/components/radar/home/siempre-a-mano";
 import { useI18n } from "@/components/radar/language-provider";
 import { newsEditorial } from "@/lib/radar/news-map";
 import { displayRadarScore } from "@/lib/radar/trust/display-score";
-import type { HomeExecutive } from "@/lib/radar/types";
+import type { DesignResource, HomeExecutive } from "@/lib/radar/types";
 import { typeMessageKey } from "@/lib/i18n";
 import { getSiteUrl, itemPath } from "@/lib/site";
 import { faqJsonLd, itemListJsonLd } from "@/lib/seo";
@@ -31,7 +32,13 @@ function score(item: { radar_score?: number | null }) {
   return displayRadarScore(item as never) ?? item.radar_score ?? null;
 }
 
-export function HomeView({ data }: { data: HomeExecutive }) {
+export function HomeView({
+  data,
+  handyResources,
+}: {
+  data: HomeExecutive;
+  handyResources: DesignResource[];
+}) {
   const { t, locale } = useI18n();
   const site = getSiteUrl();
   const story = data.topNews ?? data.bigStory;
@@ -381,6 +388,8 @@ export function HomeView({ data }: { data: HomeExecutive }) {
           </table>
         </div>
       </section>
+
+      <SiempreAMano resources={handyResources} />
 
       <section className="max-w-3xl border-t border-outline-variant pt-gutter-lg">
         <h2 className="text-balance font-sans text-title-lg text-on-surface">{t("home.faqTitle")}</h2>

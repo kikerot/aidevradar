@@ -6,7 +6,8 @@ import { JsonLd } from "@/components/radar/item-table";
 import { useI18n } from "@/components/radar/language-provider";
 import { displayRadarScore } from "@/lib/radar/trust/display-score";
 import { skillCategoryLabel } from "@/lib/radar/skills";
-import type { RadarCatalogItem } from "@/lib/radar/types";
+import { resourcePricingLabel, resourceTagLabel } from "@/lib/radar/resource-labels";
+import type { DesignResource, RadarCatalogItem } from "@/lib/radar/types";
 import { typeMessageKey } from "@/lib/i18n";
 import { formatCompact, formatContext, formatPct, formatUsd, getSiteUrl, itemPath, itemUrl } from "@/lib/site";
 
@@ -49,6 +50,7 @@ export function CatalogView({
   titleKey,
   titleValues,
   jsonLdNameKey,
+  resources,
 }: {
   items: RadarCatalogItem[];
   columns: "home" | "repos" | "skills" | "models" | "generic";
@@ -56,6 +58,7 @@ export function CatalogView({
   titleKey: string;
   titleValues?: Record<string, string | number>;
   jsonLdNameKey?: string;
+  resources?: DesignResource[];
 }) {
   const { t, locale } = useI18n();
   const site = getSiteUrl();
@@ -86,6 +89,17 @@ export function CatalogView({
       return `${item.name} ${item.category ?? ""} ${category ?? ""} ${signal}`.toLowerCase().includes(term);
     });
   }, [items, query, locale]);
+
+  const matchingResources = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    if (!term || !resources?.length) return [];
+    return resources.filter((resource) => {
+      const tagText = resource.tags.map((tag) => resourceTagLabel(tag, locale)).join(" ");
+      return `${resource.name} ${resource.tagline_es ?? ""} ${resource.tagline_en ?? ""} ${resource.description_es ?? ""} ${resource.description_en ?? ""} ${tagText} ${resourcePricingLabel(resource.pricing, locale)}`
+        .toLowerCase()
+        .includes(term);
+    });
+  }, [resources, query, locale]);
 
   return (
     <main className="mx-auto flex max-w-[1440px] flex-col gap-gutter-xl px-4 py-gutter-xl md:px-page-margin">
@@ -134,6 +148,65 @@ export function CatalogView({
           </span>
         </div>
       </section>
+
+      {matchingResources.length ? (
+        <section aria-labelledby="recursos-search-heading" className="rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
+          <div className="mb-gutter-md flex flex-wrap items-end justify-between gap-gutter-md">
+            <div>
+              <span className="font-mono text-mono-sm uppercase text-primary">
+                {locale === "en" ? "Always at hand" : "Siempre a mano"}
+              </span>
+              <h2 id="recursos-search-heading" className="mt-1 font-sans text-title-md text-on-surface">
+                {locale === "en" ? "Design resources matching your search" : "Recursos de diseño que coinciden con tu búsqueda"}
+              </h2>
+            </div>
+            <LocaleLink href="/recursos" className="font-sans text-label-md text-primary hover:text-on-primary-container">
+              {locale === "en" ? "View all resources →" : "Ver todos los recursos →"}
+            </LocaleLink>
+          </div>
+          <ul className="grid grid-cols-1 gap-gutter-md md:grid-cols-2 xl:grid-cols-3">
+            {matchingResources.map((resource) => (
+              <li key={resource.id}>
+                <a
+                  href={resource.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex h-full flex-col gap-gutter-sm rounded border border-outline-variant bg-surface p-gutter-md transition-colors duration-state-change hover:border-outline"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="font-sans text-title-sm text-on-surface group-hover:text-primary">
+                      {resource.name}
+                    </h3>
+                    <span
+                      className={`shrink-0 rounded border px-2 py-0.5 font-mono text-mono-sm ${
+                        resource.pricing === "gratis"
+                          ? "border-success/40 text-success"
+                          : "border-outline text-on-surface-variant"
+                      }`}
+                    >
+                      {resourcePricingLabel(resource.pricing, locale)}
+                    </span>
+                  </div>
+                  <p className="line-clamp-2 text-pretty font-sans text-body-sm text-on-surface-variant">
+                    {locale === "en"
+                      ? resource.tagline_en || resource.tagline_es
+                      : resource.tagline_es || resource.tagline_en}
+                  </p>
+                  {resource.tags.length ? (
+                    <div className="mt-auto flex flex-wrap gap-1.5">
+                      {resource.tags.map((tag) => (
+                        <span key={tag} className="rounded bg-surface-container-high px-2 py-0.5 font-mono text-mono-sm text-on-surface-variant">
+                          {resourceTagLabel(tag, locale)}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section aria-label={locale === "en" ? "Dense signal list" : "Listado denso de señales"}>
         <div className="w-full overflow-x-auto">

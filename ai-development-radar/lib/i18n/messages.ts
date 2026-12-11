@@ -20,6 +20,7 @@ export const messages = {
       news: "Noticias",
       drops: "Bajadas",
       hemeroteca: "Hemeroteca",
+      recursos: "Recursos",
     },
     header: {
       search: "Buscar",
@@ -365,6 +366,19 @@ export const messages = {
         },
       },
     },
+    handy: {
+      kicker: "Siempre a mano",
+      title:
+        "Lo ves en tus redes sociales, aquí te los vamos a mostrar y siempre lo podrás encontrar desde nuestro buscador y etiquetado",
+      viewAll: "Ver todos los recursos",
+      searchLabel: "Buscar recursos",
+      searchPlaceholder: "Buscar por nombre o etiqueta…",
+      pricingLabel: "Precio",
+      tagsLabel: "Etiquetas",
+      allLabel: "Todo",
+      empty: "Sin recursos con esos filtros.",
+      sourcePrefix: "Visto en",
+    },
     methodology: {
       kicker: "Confianza",
       title: "Metodología y scoring",
@@ -699,6 +713,7 @@ export const messages = {
       news: "News",
       drops: "Drops",
       hemeroteca: "Archive",
+      recursos: "Resources",
     },
     header: {
       search: "Search",
@@ -1043,6 +1058,19 @@ export const messages = {
           losing_momentum: "Losing momentum",
         },
       },
+    },
+    handy: {
+      kicker: "Always at hand",
+      title:
+        "You see it on your social feeds — here we show it to you, and you can always find it through our search and tags",
+      viewAll: "View all resources",
+      searchLabel: "Search resources",
+      searchPlaceholder: "Search by name or tag…",
+      pricingLabel: "Pricing",
+      tagsLabel: "Tags",
+      allLabel: "All",
+      empty: "No resources match those filters.",
+      sourcePrefix: "Spotted on",
     },
     methodology: {
       kicker: "Trust",

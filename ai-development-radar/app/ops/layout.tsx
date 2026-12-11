@@ -25,6 +25,9 @@ export default async function OpsLayout({ children }: { children: React.ReactNod
               <Link href="/ops/tools" className="text-zinc-300 hover:text-signal">
                 Tools
               </Link>
+              <Link href="/ops/resources" className="text-zinc-300 hover:text-signal">
+                Recursos
+              </Link>
               <Link href="/ops/sources" className="text-zinc-300 hover:text-signal">
                 Fuentes
               </Link>
