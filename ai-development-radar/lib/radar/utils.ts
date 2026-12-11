@@ -414,7 +414,8 @@ export function parseVideos(
       const name = firstString(row.title, row.name);
       const item = lookupCatalog(rawId, name, cats, catsName);
       const extraRow = lookupExtras(rawId, name, extra, extraName);
-      if (!isAllowedContentLanguage(firstString(row.language, item?.language))) return [];
+      const language = firstString(row.language, item?.language);
+      if (language && !isAllowedContentLanguage(language)) return [];
       const base = baseFromRow({ ...row, name: name ?? row.name }, item, extraRow);
       const videoId = firstString(row.video_id, row.external_id, item?.external_id, item?.video_id);
       if (!videoId) return [];
