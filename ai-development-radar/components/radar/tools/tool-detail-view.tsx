@@ -95,7 +95,7 @@ export function ToolDetailView({
       <JsonLd data={breadcrumb} />
       <JsonLd data={software} />
       <section
-        className="relative isolate h-[220px] w-full overflow-hidden border-b border-outline-variant bg-surface-container-high md:h-[320px] lg:h-[400px]"
+        className="relative isolate h-[176px] w-full overflow-hidden border-b border-outline-variant bg-surface-container-high md:h-[256px] lg:h-[320px]"
         style={item.hero_image_url && item.hero_color ? { backgroundColor: item.hero_color } : undefined}
       >
         {item.hero_image_url ? (
