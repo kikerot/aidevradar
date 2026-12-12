@@ -18,7 +18,8 @@
     "skills:refresh": "npm run skills:enrich:missing && npm run skills:translate:missing && npm run skills:clean && npm run skills:classify",
     "tools:analyze": "node --env-file=../.env --env-file=.env.local scripts/analyze-tools.mjs",
     "tools:visuals": "node --env-file=.env.local scripts/enrich-tool-visuals.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "audit:seo": "node scripts/audit-seo.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.3.1",
