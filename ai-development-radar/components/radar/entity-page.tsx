@@ -11,7 +11,8 @@ import {
 } from "@/lib/radar/server";
 import type { RadarCatalogItem } from "@/lib/radar/types";
 import { getFrontierModel } from "@/lib/radar/frontier-models";
-import { findComparison } from "@/lib/radar/comparisons";
+import { COMPARISONS, findComparison } from "@/lib/radar/comparisons";
+import { withLocalePath } from "@/lib/i18n/routing";
 import { itemPath, type RadarType } from "@/lib/site";
 import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { entitySeoDescription, entitySeoTitle, pageMetadata } from "@/lib/seo";
@@ -68,7 +69,10 @@ export async function EntityPage({ type, slug }: { type: RadarType; slug: string
       ? comparisons.map((other) => findComparison(slug, other.slug ?? "")).find(Boolean) ?? null
       : null;
 
+  const related = type === "llm" ? COMPARISONS.filter((entry) => entry.left === slug || entry.right === slug) : [];
+  const locale = await getRequestLocale();
   return (
+    <>
     <EntityView
       type={type}
       item={toClientData(item)}
@@ -79,5 +83,10 @@ export async function EntityPage({ type, slug }: { type: RadarType; slug: string
       comparisonSlug={comparison?.slug ?? null}
       skillProfile={toClientData(skillProfile)}
     />
+    {related.length > 0 && <section className="mx-auto max-w-[1440px] px-4 pb-10 md:px-page-margin">
+      <h2 className="text-xl font-semibold text-on-surface">{locale === "en" ? "Head-to-head comparisons" : "Comparativas de este modelo"}</h2>
+      <ul className="mt-3 space-y-2 text-sm">{related.map((entry) => <li key={entry.slug}><a className="text-primary underline" href={withLocalePath(`/compare/${entry.slug}`, locale)}>{locale === "en" ? entry.titleEn : entry.titleEs}</a></li>)}</ul>
+    </section>}
+    </>
   );
 }
