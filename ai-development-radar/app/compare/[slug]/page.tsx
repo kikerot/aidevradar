@@ -6,6 +6,7 @@ import { getRequestLocale } from "@/lib/i18n/locale-server";
 import { pageMetadata } from "@/lib/seo";
 import { formatContext, formatUsd, getSiteUrl, itemPath } from "@/lib/site";
 import { withLocalePath } from "@/lib/i18n/routing";
+import { estimateTokenCost, safeSourceUrl } from "@/lib/radar/comparison-cost";
 import type { RadarCatalogItem } from "@/lib/radar/types";
 
 export const dynamic = "force-dynamic";
@@ -105,6 +106,11 @@ export default async function ComparePage({ params }: Props) {
   const verdict = es ? comparison.verdictEs : comparison.verdictEn;
   const site = getSiteUrl();
   const url = `${site}${withLocalePath(`/compare/${comparison.slug}`, locale)}`;
+  const related = COMPARISONS.filter((other) => other.slug !== slug && [other.left, other.right].some((model) => model === comparison.left || model === comparison.right));
+  const sources = [left, right].flatMap((model) => {
+    const source = safeSourceUrl(model.url);
+    return source ? [{ name: model.name.replace(" (batch)", ""), url: source }] : [];
+  });
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
@@ -120,6 +126,7 @@ export default async function ComparePage({ params }: Props) {
       url: site,
       logo: { "@type": "ImageObject", url: `${site}/icon.png` },
     },
+    citation: sources.map((source) => source.url),
     about: [
       { "@type": "SoftwareApplication", name: left.name.replace(" (batch)", ""), applicationCategory: "DeveloperApplication" },
       { "@type": "SoftwareApplication", name: right.name.replace(" (batch)", ""), applicationCategory: "DeveloperApplication" },
@@ -137,14 +144,15 @@ export default async function ComparePage({ params }: Props) {
 
   return (
     <main className="mx-auto max-w-4xl px-5 py-14">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
 
       <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
         {es ? "Comparativa" : "Comparison"}
       </p>
       <h1 className="mt-3 font-display text-headline-lg text-on-surface">{title}</h1>
       <p className="mt-5 text-lg leading-relaxed text-on-surface-variant">{intro}</p>
+      <p className="mt-3 text-sm text-on-surface-variant">{es ? "Orientación editorial, no un benchmark de rendimiento. Contrasta las capacidades y prueba ambos modelos con tus propias tareas." : "Editorial guidance, not a performance benchmark. Verify capabilities and test both models on your own tasks."}</p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-2">
         <ModelColumn item={left} locale={locale} />
@@ -186,6 +194,18 @@ export default async function ComparePage({ params }: Props) {
         </div>
       </section>
 
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold text-on-surface">{es ? "Coste estimado por tarea" : "Estimated cost per task"}</h2>
+        <p className="mt-3 text-sm text-on-surface-variant">{es ? "Ejemplo: 10.000 tokens de entrada y 2.000 de salida por tarea, en USD. No incluye caché, reintentos, herramientas ni descuentos." : "Example: 10,000 input and 2,000 output tokens per task, in USD. Excludes caching, retries, tools and discounts."}</p>
+        <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+          {[left, right].map((model) => <div key={model.id} className="rounded border border-outline-variant p-4">
+            <dt className="text-sm text-on-surface-variant">{model.name.replace(" (batch)", "")}</dt>
+            <dd className="mt-2 font-mono text-lg text-on-surface">{formatUsd(estimateTokenCost(model.price_input, model.price_output, 10000, 2000))}</dd>
+          </div>)}
+        </dl>
+        <p className="mt-3 text-sm text-on-surface-variant">{es ? "Un precio desconocido se muestra como —, no como gratis. El coste real depende del uso y del proveedor." : "Unknown prices are shown as —, not as free. Actual cost depends on usage and provider."}</p>
+      </section>
+
       <section className="mt-10 rounded border border-outline-variant bg-surface-container-low p-gutter-lg">
         <h2 className="text-xl font-semibold text-on-surface">{es ? "Veredicto" : "Verdict"}</h2>
         <p className="mt-3 text-on-surface-variant leading-relaxed">{verdict}</p>
@@ -202,6 +222,20 @@ export default async function ComparePage({ params }: Props) {
         />
       </div>
 
+      <section className="mt-10">
+        <h2 className="text-xl font-semibold text-on-surface">{es ? "Fuentes y metodología" : "Sources and methodology"}</h2>
+        <p className="mt-3 text-sm text-on-surface-variant">{es ? "Consulta las fichas de origen para confirmar precios y capacidades actuales; Radar Score no mide precisión ni velocidad." : "Check the original listings for current prices and capabilities; Radar Score does not measure accuracy or speed."}</p>
+        <ul className="mt-3 space-y-2 text-sm">
+          {sources.map((source) => <li key={source.url}><a href={source.url} className="text-primary underline">{source.name}</a></li>)}
+          <li><a href={withLocalePath("/methodology", locale)} className="text-primary underline">{es ? "Metodología del Radar Score" : "Radar Score methodology"}</a></li>
+        </ul>
+      </section>
+      {related.length > 0 && <section className="mt-10">
+        <h2 className="text-xl font-semibold text-on-surface">{es ? "Comparativas relacionadas" : "Related comparisons"}</h2>
+        <ul className="mt-3 space-y-2 text-sm">
+          {related.map((other) => <li key={other.slug}><a className="text-primary underline" href={withLocalePath(`/compare/${other.slug}`, locale)}>{es ? other.titleEs : other.titleEn}</a></li>)}
+        </ul>
+      </section>}
       <nav className="mt-10 flex flex-wrap gap-3 text-sm">
         <a
           href={withLocalePath(itemPath("llm", left.slug!), locale)}
