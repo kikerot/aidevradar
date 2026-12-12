@@ -5,8 +5,8 @@ import { languageAlternates, localizedUrl } from "@/lib/seo";
 import { TYPE_SECTION, type RadarType } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 
-// Revalidate hourly so new daily editions enter the sitemap without a deploy.
-export const revalidate = 3600;
+// Read the current eligibility flags, just like the dynamic detail pages.
+export const dynamic = "force-dynamic";
 
 function entry(
   path: string,
@@ -40,7 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const section = TYPE_SECTION[(item.type as RadarType)] ?? "models";
     const path = `/${section}/${item.slug}`;
     return entry(path, {
-      lastModified: item.content_updated_at ? new Date(item.content_updated_at) : new Date(),
+      lastModified: item.content_updated_at ? new Date(item.content_updated_at) : undefined,
       changeFrequency: "daily",
       priority: 0.6,
     });
@@ -48,7 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const newsDetailRoutes = newsRows.flatMap((row) =>
     entry(`/news/${row.slug}`, {
-      lastModified: row.updatedAt ? new Date(row.updatedAt) : new Date(),
+      lastModified: row.updatedAt ? new Date(row.updatedAt) : undefined,
       changeFrequency: "hourly",
       priority: 0.6,
     }),
@@ -70,25 +70,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   return [
-    ...entry("/", { lastModified: new Date(), priority: 1, changeFrequency: "hourly" }),
-    ...entry("/radar", { lastModified: new Date(), priority: 0.9, changeFrequency: "daily" }),
-    ...entry("/hemeroteca", { lastModified: new Date(), priority: 0.8, changeFrequency: "daily" }),
-    ...entry("/trending", { lastModified: new Date(), priority: 0.9, changeFrequency: "hourly" }),
-    ...entry("/new", { lastModified: new Date(), priority: 0.9, changeFrequency: "hourly" }),
-    ...entry("/news", { lastModified: new Date(), priority: 0.9, changeFrequency: "hourly" }),
+    ...entry("/", { priority: 1, changeFrequency: "hourly" }),
+    ...entry("/radar", { priority: 0.9, changeFrequency: "daily" }),
+    ...entry("/hemeroteca", { priority: 0.8, changeFrequency: "daily" }),
+    ...entry("/trending", { priority: 0.9, changeFrequency: "hourly" }),
+    ...entry("/new", { priority: 0.9, changeFrequency: "hourly" }),
+    ...entry("/news", { priority: 0.9, changeFrequency: "hourly" }),
     ...entry("/methodology", { priority: 0.8, changeFrequency: "monthly" }),
     ...entry("/about", { priority: 0.7, changeFrequency: "monthly" }),
     ...entry("/how-we-test", { priority: 0.8, changeFrequency: "monthly" }),
-    ...entry("/changes", { lastModified: new Date(), priority: 0.6, changeFrequency: "daily" }),
-    ...entry("/rising", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
-    ...entry("/price-drops", { lastModified: new Date(), priority: 0.6, changeFrequency: "daily" }),
-    ...entry("/repositories", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
-    ...entry("/skills", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
-    ...entry("/mcp", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
-    ...entry("/models", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
+    ...entry("/changes", { priority: 0.6, changeFrequency: "daily" }),
+    ...entry("/rising", { priority: 0.7, changeFrequency: "daily" }),
+    ...entry("/price-drops", { priority: 0.6, changeFrequency: "daily" }),
+    ...entry("/repositories", { priority: 0.7, changeFrequency: "daily" }),
+    ...entry("/skills", { priority: 0.7, changeFrequency: "daily" }),
+    ...entry("/mcp", { priority: 0.7, changeFrequency: "daily" }),
+    ...entry("/models", { priority: 0.7, changeFrequency: "daily" }),
     ...entry("/compare", { priority: 0.8, changeFrequency: "monthly" }),
-    ...entry("/tools", { lastModified: new Date(), priority: 0.7, changeFrequency: "daily" }),
-    ...entry("/videos", { lastModified: new Date(), priority: 0.7, changeFrequency: "hourly" }),
+    ...entry("/tools", { priority: 0.7, changeFrequency: "daily" }),
+    ...entry("/videos", { priority: 0.7, changeFrequency: "hourly" }),
     ...entry("/legal", { priority: 0.2, changeFrequency: "yearly" }),
     ...entry("/privacy", { priority: 0.2, changeFrequency: "yearly" }),
     ...editionRoutes,
